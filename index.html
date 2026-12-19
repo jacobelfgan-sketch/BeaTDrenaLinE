@@ -1256,5 +1256,155 @@
   }
 })();
 </script>
+  <script>
+(function () {
+  function getActiveBlockIndex() {
+    // Cari tombol alur 1-17 yang sedang aktif (mis. punya kelas active / btn-primary / aria-pressed)
+    const blockButtons = Array.from(document.querySelectorAll("button"))
+      .filter((btn) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)/i.test(btn.textContent.trim()));
+
+    const activeBtn = blockButtons.find((btn) => {
+      const cls = btn.className || "";
+      const bg = getComputedStyle(btn).backgroundColor || "";
+      return /active|selected|current|primary|rose|red|indigo/i.test(cls) ||
+        btn.getAttribute("aria-pressed") === "true" ||
+        /rgb\(225|rgb\(244|rgb\(79|rgb\(59|rgb\(239/i.test(bg);
+    });
+
+    if (activeBtn) {
+      const m = activeBtn.textContent.trim().match(/^(1[0-7]|[1-9])\./);
+      if (m) return Number(m[1]);
+    }
+
+    // Fallback dari heading "1. Intro — [INTRO]"
+    const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4,div"))
+      .find((el) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)\s*—/i.test((el.textContent || "").trim()));
+    if (heading) {
+      const m = heading.textContent.trim().match(/^(1[0-7]|[1-9])\./);
+      if (m) return Number(m[1]);
+    }
+
+    return Number(window.activeBlockIndex || window.currentBlockIndex || 1);
+  }
+
+  function setSelectToNone(sel) {
+    if (!sel || sel.tagName !== "SELECT") return;
+    const opts = Array.from(sel.options || []);
+    const noneOpt = opts.find((o) => {
+      const v = String(o.value || "").trim().toLowerCase();
+      const t = String(o.textContent || "").trim().toLowerCase();
+      return v === "none" || v === "" || t === "none" || t === "— none —";
+    });
+    if (noneOpt) {
+      sel.value = noneOpt.value;
+    } else if (opts.length > 0) {
+      sel.selectedIndex = 0;
+    }
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function findActiveBlockContainer() {
+    const copyBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
+    if (!copyBtn) return null;
+
+    let node = copyBtn.parentElement;
+    for (let i = 0; i < 5 && node; i++) {
+      if (node.querySelector("select") || node.querySelector("textarea")) {
+        // Naik satu tingkat lagi jika masih membungkus header tombol saja
+        const parent = node.parentElement;
+        if (parent && parent.querySelectorAll("select, textarea").length >= 2) {
+          return parent;
+        }
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return copyBtn.parentElement;
+  }
+
+  window.resetCurrentFlowOnly = function () {
+    const idx = getActiveBlockIndex();
+    const container = findActiveBlockContainer();
+
+    if (container) {
+      container.querySelectorAll("select").forEach(setSelectToNone);
+      container.querySelectorAll("textarea, input[type='text'], input[type='search']").forEach((el) => {
+        el.value = "";
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+
+    // Update state khusus indeks blok aktif saja (bukan semua 17)
+    const zeroIdx = idx - 1;
+    const emptyBlock = {
+      lyrics: "",
+      direction: "",
+      vocal1: "none",
+      vocal2: "none",
+      vocal3: "none",
+      humming: "none",
+      arrangement: "none",
+      chorusEnding: "none",
+      translation: ""
+    };
+
+    if (Array.isArray(window.blocksState) && window.blocksState[zeroIdx]) {
+      Object.assign(window.blocksState[zeroIdx], emptyBlock);
+    }
+    if (window.state && Array.isArray(window.state.blocks) && window.state.blocks[zeroIdx]) {
+      Object.assign(window.state.blocks[zeroIdx], emptyBlock);
+    }
+
+    // Hapus cache key per blok jika ada
+    [
+      `beatdrenaline_block_${idx}`,
+      `beatdrenaline_flow_${idx}`,
+      `btd_block_${idx}`
+    ].forEach((k) => localStorage.removeItem(k));
+
+    // Render ulang preview blok aktif saja (tanpa memanggil resetAll)
+    if (typeof window.renderActiveBlock === "function") {
+      try { window.renderActiveBlock(idx); } catch (_) {}
+    }
+    if (typeof window.renderPreview === "function") {
+      try { window.renderPreview(); } catch (_) {}
+    }
+  };
+
+  function injectPerFlowResetButton() {
+    if (document.getElementById("btn-reset-flow-only")) return;
+    const copyBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
+    if (!copyBtn || !copyBtn.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btn-reset-flow-only";
+    btn.className = copyBtn.className;
+    btn.textContent = "Reset Alur Ini";
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      window.resetCurrentFlowOnly();
+    });
+
+    copyBtn.insertAdjacentElement("afterend", btn);
+  }
+
+  function boot() {
+    injectPerFlowResetButton();
+    const obs = new MutationObserver(injectPerFlowResetButton);
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
