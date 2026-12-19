@@ -1065,5 +1065,96 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch (_) {}
 });
 </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    const out = document.getElementById("out");
+    if (!out || document.getElementById("bdLineChordPanel")) return;
+
+    const panel = document.createElement("div");
+    panel.id = "bdLineChordPanel";
+    panel.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px;border:1px solid #2f3342;border-radius:10px;";
+    panel.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;">
+        <input id="bdChIntro" type="text" placeholder="Intro (mis: Em C G D)" value="Em C G D" style="padding:6px 8px;border-radius:8px;">
+        <input id="bdChVerse" type="text" placeholder="Verse (mis: Em C G D)" value="Em C G D" style="padding:6px 8px;border-radius:8px;">
+        <input id="bdChChorus" type="text" placeholder="Chorus (mis: C G D Em)" value="C G D Em" style="padding:6px 8px;border-radius:8px;">
+        <input id="bdChTrans" type="text" placeholder="Transisi (mis: Am B Em)" value="Am B Em" style="padding:6px 8px;border-radius:8px;">
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="bdApplyLineChords" class="pill">Pasang Atas Baris</button>
+        <button type="button" id="bdClearLineChords" class="pill">Hapus Chord Baris</button>
+      </div>
+    `;
+
+    const anchor = document.getElementById("bdUltimateChord") || document.getElementById("bdChordEngine") || document.getElementById("bdPuncBar") || out;
+    anchor.insertAdjacentElement("afterend", panel);
+
+    const parseChords = (val, fallback) => {
+      const list = (val || "").replace(/\|/g, " ").replace(/-/g, " ").trim().split(/\s+/).filter(Boolean);
+      return list.length ? list : fallback;
+    };
+    const isTag = (line) => /^\[[^\]]+\]$/.test(line.trim());
+    const isChordLine = (line) => {
+      const t = line.trim();
+      if (!t || isTag(t)) return false;
+      const tokens = t.split(/\s+/);
+      return tokens.every(tok => /^[A-G][#b]?(m|maj|min|sus|add|dim|aug|alt|\d|\(|\)|\/)*$/i.test(tok));
+    };
+
+    const alignAbove = (lyricLine, chords) => {
+      const clean = lyricLine.replace(/\s+$/, "");
+      if (!clean) return "";
+      const words = [...clean.matchAll(/\S+/g)];
+      if (!words.length) return clean;
+      let line = "";
+      chords.forEach((ch, i) => {
+        const targetPos = words[i % words.length].index;
+        if (line.length < targetPos) line += " ".repeat(targetPos - line.length);
+        else if (line.length > 0 && !line.endsWith(" ")) line += " ";
+        line += ch;
+      });
+      return `${line.trimEnd()}\n${clean}`;
+    };
+
+    document.getElementById("bdApplyLineChords").onclick = () => {
+      if (!out.value) return;
+      const chMap = {
+        intro: parseChords(document.getElementById("bdChIntro").value, ["Em","C","G","D"]),
+        verse: parseChords(document.getElementById("bdChVerse").value, ["Em","C","G","D"]),
+        chorus: parseChords(document.getElementById("bdChChorus").value, ["C","G","D","Em"]),
+        trans: parseChords(document.getElementById("bdChTrans").value, ["Am","B","Em"])
+      };
+
+      const rawLines = out.value.split("\n").filter(l => !isChordLine(l));
+      let section = "verse";
+      const result = [];
+
+      for (const line of rawLines) {
+        const t = line.trim().toLowerCase();
+        if (isTag(line)) {
+          if (t.includes("intro")) section = "intro";
+          else if (t.includes("chorus") || t.includes("reff")) section = "chorus";
+          else if (t.includes("bridge") || t.includes("pre") || t.includes("trans") || t.includes("outro") || t.includes("breakdown")) section = "trans";
+          else if (t.includes("verse")) section = "verse";
+          result.push(line);
+          continue;
+        }
+        if (!line.trim()) {
+          result.push(line);
+          continue;
+        }
+        result.push(alignAbove(line, chMap[section]));
+      }
+      out.value = result.join("\n");
+    };
+
+    document.getElementById("bdClearLineChords").onclick = () => {
+      if (!out.value) return;
+      out.value = out.value.split("\n").filter(l => !isChordLine(l)).join("\n");
+    };
+  } catch (_) {}
+});
+</script>
 </body>
 </html>
