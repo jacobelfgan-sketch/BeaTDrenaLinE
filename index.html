@@ -736,25 +736,16 @@ $("modeSeg").onclick = e => {
   });
   genOut();
 };
-    const puncSet = new Set(["auto"]);
+    const puncSet = new Set(["dot"]);
 $("puncPills").onclick = e => {
   const btn = e.target.closest("button[data-p]");
   if (!btn) return;
   const p = btn.dataset.p;
 
-  if (p === "clean") {
-    puncSet.clear();
-    puncSet.add("clean");
-  } else if (p === "auto") {
-    puncSet.clear();
-    puncSet.add("auto");
-  } else {
-    puncSet.delete("auto");
-    puncSet.delete("clean");
-    if (puncSet.has(p)) puncSet.delete(p);
-    else puncSet.add(p);
-    if (puncSet.size === 0) puncSet.add("auto");
-  }
+  if (puncSet.has(p)) puncSet.delete(p);
+  else puncSet.add(p);
+
+  if (puncSet.size === 0) puncSet.add("dot");
 
   $("puncPills").querySelectorAll("button").forEach(b => {
     b.classList.toggle("on", puncSet.has(b.dataset.p));
@@ -763,29 +754,49 @@ $("puncPills").onclick = e => {
 };
 
 window.applyMultiPunc = function (line, i, n) {
-  let s = String(line || "").trim();
+  const s = String(line || "").trim();
   if (!s) return "";
-  if (puncSet.has("clean")) return s.replace(/[.,!?;:—-]+$/g, "");
-  if (puncSet.has("auto") && puncSet.size === 1) return s;
 
+  const hasDot   = puncSet.has("dot");
   const hasComma = puncSet.has("comma");
-  const hasDash = puncSet.has("dash");
+  const hasQuest = puncSet.has("quest");
+  const hasExcl  = puncSet.has("excl");
+
+  let base = s.replace(/[.,!?;:—]+$/g, "");
 
   if (hasComma) {
-    const words = s.split(/\s+/);
-    if (!s.includes(",") && words.length >= 4) {
+    const words = base.split(/\s+/);
+    if (!base.includes(",") && words.length >= 4) {
       const mid = Math.floor(words.length / 2);
-      s = words.slice(0, mid).join(" ") + ", " + words.slice(mid).join(" ");
+      base = words.slice(0, mid).join(" ") + ", " + words.slice(mid).join(" ");
     }
   }
 
-  let base = s.replace(/[.,!?;:—-]+$/g, "");
-  if (hasDash) {
-    if (i % 4 === 2) return base + "?";
-    if (i % 4 === 3) return base + "!";
-    return base + (i % 2 === 0 ? " —" : ".");
+  const active = [];
+  if (hasQuest) active.push("?");
+  if (hasExcl)  active.push("!");
+  if (hasDot)   active.push(".");
+
+  if (active.length === 0) return base;
+  if (active.length === 1) return base + active[0];
+
+  if (hasQuest && hasExcl && hasDot) {
+    if (i % 3 === 0) return base + "?";
+    if (i % 3 === 1) return base + "!";
+    return base + ".";
   }
-  return base + (hasComma ? (i === n - 1 ? "." : ",") : ".");
+  if (hasQuest && hasExcl) return base + (i % 2 === 0 ? "?" : "!");
+  if (hasQuest && hasDot)  return base + (i % 2 === 0 ? "?" : ".");
+  return base + (i % 2 === 0 ? "!" : ".");
+};
+
+const _origGenOut = genOut;
+genOut = function () {
+  _origGenOut();
+  const el = $("out");
+  if (!el || !el.value) return;
+  const lines = el.value.split("\n");
+  el.value = lines.map((line, i) => applyMultiPunc(line, i, lines.length)).join("\n");
 };
     function renderDraftSel(pick){
       const ks=Object.keys(dMap);
