@@ -1618,5 +1618,100 @@
   }
 })();
 </script>
+  <script>
+(function () {
+  // Cegah handler reset-all bawaan kepanggil dari tombol "Reset Alur Ini"
+  let allowResetAll17 = false;
+
+  function getActiveIndex() {
+    const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4,div"))
+      .find((el) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)\s*—/i.test((el.textContent || "").trim()));
+    if (heading) {
+      const m = heading.textContent.trim().match(/^(1[0-7]|[1-9])\./);
+      if (m) return Number(m[1]);
+    }
+    return Number(window.activeBlockIndex || window.currentBlockIndex || 1);
+  }
+
+  function resetOnlyActiveBlock(idx) {
+    const i = idx - 1;
+    const emptyBlock = {
+      lyrics: "",
+      direction: "",
+      vocal1: "none",
+      vocal2: "none",
+      vocal3: "none",
+      humming: "none",
+      arrangement: "none",
+      chorusEnding: "none",
+      translation: ""
+    };
+
+    if (window.state && Array.isArray(window.state.blocks) && window.state.blocks[i]) {
+      Object.assign(window.state.blocks[i], emptyBlock);
+    }
+    if (Array.isArray(window.blocksState) && window.blocksState[i]) {
+      Object.assign(window.blocksState[i], emptyBlock);
+    }
+
+    // Kosongkan select & textarea di card blok aktif saja
+    const copyBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
+    const root = copyBtn ? copyBtn.closest("section, .card, [class*='space-y']") : null;
+    if (root) {
+      root.querySelectorAll("select").forEach((sel) => {
+        const noneOpt = Array.from(sel.options).find((o) => /none|no vocal/i.test(o.textContent || o.value));
+        if (noneOpt) sel.value = noneOpt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      root.querySelectorAll("textarea").forEach((ta) => {
+        ta.value = "";
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    }
+
+    // Sembunyikan teks "17 blok direset" jika muncul akibat reset per-alur
+    document.querySelectorAll("*").forEach((el) => {
+      if (el.children.length === 0 && /17 blok direset/i.test((el.textContent || "").trim())) {
+        el.textContent = `Blok ${idx} direset`;
+      }
+    });
+
+    if (typeof window.renderActiveBlock === "function") {
+      try { window.renderActiveBlock(idx); } catch (_) {}
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const label = (btn.textContent || "").trim().toLowerCase();
+
+    if (label === "reset 17 blok") {
+      allowResetAll17 = true;
+      setTimeout(() => { allowResetAll17 = false; }, 300);
+      return;
+    }
+
+    if (label === "reset alur ini") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      allowResetAll17 = false;
+      resetOnlyActiveBlock(getActiveIndex());
+    }
+  }, true);
+
+  // Guard untuk fungsi reset semua bawaan jika terpanggil tanpa izin
+  const origResetAll = window.resetAllBlocks || window.resetLyricsAll;
+  if (typeof origResetAll === "function") {
+    const guarded = function (...args) {
+      if (!allowResetAll17) return;
+      return origResetAll.apply(this, args);
+    };
+    if (window.resetAllBlocks) window.resetAllBlocks = guarded;
+    if (window.resetLyricsAll) window.resetLyricsAll = guarded;
+  }
+})();
+</script>
 </body>
 </html>
