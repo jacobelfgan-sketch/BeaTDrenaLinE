@@ -1406,5 +1406,144 @@
   }
 })();
 </script>
+  <script>
+(function () {
+  const SEED_MAP = {
+    wanita: { id: "wanita", en: "woman", jv: "wadon" },
+    perempuan: { id: "perempuan", en: "woman", jv: "wadon" },
+    api: { id: "api", en: "fire", jv: "geni" },
+    jump: { id: "lompat", en: "jump", jv: "mlumpat" },
+    "jump around": { id: "lompat ke mana-mana", en: "jump around", jv: "mlumpat mubeng" },
+    "above all": { id: "di atas segalanya", en: "above all", jv: "ngungkuli kabeh" }
+  };
+
+  function normalizeSeed(raw, lang) {
+    const clean = String(raw || "").trim().toLowerCase();
+    const firstLine = clean.split(/\r?\n/)[0].trim();
+    if (!firstLine) return lang === "en" ? "fire" : lang === "jv" ? "geni" : "api";
+    if (SEED_MAP[firstLine]) return SEED_MAP[firstLine][lang] || SEED_MAP[firstLine].en;
+    const firstWord = firstLine.split(/\s+/)[0];
+    if (SEED_MAP[firstWord]) return SEED_MAP[firstWord][lang] || SEED_MAP[firstWord].en;
+    return firstLine;
+  }
+
+  function pickVocab(lang, idx) {
+    const bank = Array.isArray(window.loadedVocab) ? window.loadedVocab : [];
+    if (!bank.length) return lang === "en" ? "static" : lang === "jv" ? "swara" : "bising";
+    const item = bank[idx % bank.length] || {};
+    if (lang === "en") return item.en_meaning || item.term || "static";
+    if (lang === "jv") return item.jv_meaning || item.term || "swara";
+    return item.term || item.id_meaning || "bising";
+  }
+
+  function buildLines(seed, lang, count) {
+    const v1 = pickVocab(lang, 1);
+    const v2 = pickVocab(lang, 2);
+    const v3 = pickVocab(lang, 3);
+
+    const bank = {
+      en: [
+        `No crown for ${seed}, she owns the static`,
+        `Heavy riff tears through ${v1} tonight`,
+        `Every scar still echoes ${seed} in the dark`,
+        `Turn it up, ${v2} never breaks`,
+        `Stand above the noise, ${v3} stays loud`
+      ],
+      id: [
+        `Bukan sekadar ${seed}, suaranya membelah bising`,
+        `Riff berat menghantam ${v1} malam ini`,
+        `Tiap luka menyimpan jejak ${seed} di gelap`,
+        `Naikkan volume, ${v2} takkan padam`,
+        `Berdiri di atas ${v3}, tetap membara`
+      ],
+      jv: [
+        `Ora mung ${seed}, swarane nembus rame`,
+        `Riff abot ngantem ${v1} wengi iki`,
+        `Saben tatu nyimpen jejak ${seed} ing peteng`,
+        `Gas volumené, ${v2} ora bakal mati`,
+        `Ngadeg ing ndhuwur ${v3}, tetep murub`
+      ]
+    };
+
+    const pool = bank[lang] || bank.en;
+    return pool.slice(0, Math.max(1, Math.min(count || 4, pool.length))).join("\n");
+  }
+
+  function findLyricsTextarea() {
+    const genBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /generate lirik blok/i.test((b.textContent || "").trim()));
+    if (genBtn) {
+      let node = genBtn.parentElement;
+      for (let i = 0; i < 6 && node; i++) {
+        const ta = node.querySelector("textarea");
+        if (ta) return ta;
+        node = node.parentElement;
+      }
+    }
+    return document.querySelector("textarea");
+  }
+
+  function ensureLangSelect() {
+    if (document.getElementById("btd-gen-lang")) return;
+    const genBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /generate lirik blok/i.test((b.textContent || "").trim()));
+    if (!genBtn || !genBtn.parentElement) return;
+
+    const sel = document.createElement("select");
+    sel.id = "btd-gen-lang";
+    sel.className = "px-3 py-2 rounded-lg bg-slate-800 text-white border border-slate-600 text-sm";
+    sel.innerHTML = `
+      <option value="en" selected>Gen: EN</option>
+      <option value="id">Gen: ID</option>
+      <option value="jv">Gen: JV</option>
+    `;
+    genBtn.insertAdjacentElement("beforebegin", sel);
+  }
+
+  function hookGenerateButton() {
+    const genBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /generate lirik blok/i.test((b.textContent || "").trim()));
+    if (!genBtn || genBtn.dataset.btdLangHooked) return;
+    genBtn.dataset.btdLangHooked = "1";
+
+    genBtn.addEventListener(
+      "click",
+      (e) => {
+        const sel = document.getElementById("btd-gen-lang");
+        const lang = sel ? sel.value : "en";
+        const ta = findLyricsTextarea();
+        if (!ta) return;
+
+        // Cegah handler lama menimpa balik ke Bahasa Indonesia
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const seed = normalizeSeed(ta.value, lang);
+        const lineCount = Number(document.querySelector("select[id*='line' i], input[id*='line' i]")?.value || 4);
+        ta.value = buildLines(seed, lang, lineCount);
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        ta.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      true
+    );
+  }
+
+  function boot() {
+    ensureLangSelect();
+    hookGenerateButton();
+    const obs = new MutationObserver(() => {
+      ensureLangSelect();
+      hookGenerateButton();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
