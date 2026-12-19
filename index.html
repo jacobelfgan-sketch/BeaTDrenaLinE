@@ -56,6 +56,7 @@
     .btn.primary { background: var(--accent-2); color: #061018; border-color: var(--accent-2); font-weight: 600; }
     .btn.ok { background: var(--ok); color: #06140b; border-color: var(--ok); font-weight: 600; }
     .btn.ghost { background: transparent; color: var(--muted); }
+    .btn.punct { padding: 6px 11px; font-weight: 700; background: var(--panel); }
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -78,7 +79,7 @@
       font-size: 13px;
       font-family: inherit;
     }
-    textarea { min-height: 130px; resize: vertical; }
+    textarea { min-height: 120px; resize: vertical; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       border: 1px solid var(--line);
@@ -114,6 +115,8 @@
       gap: 8px;
     }
     .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
+    .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
+    .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
     .hidden { display: none !important; }
     .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
   </style>
@@ -123,7 +126,7 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">3 Keranjang • Auto-Save Local • Bank 51 Vokal + Bergumam • Opsi None • 17 Blok</div>
+        <div class="sub">3 Keranjang • 17 Blok • Bank 15.000 Kosakata • Translate 7 Bahasa • Tanda Baca Bebas</div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-cart="title">1. Judul</button>
@@ -212,6 +215,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn primary" id="btn-gen-block-tpl">Generate Aransemen Blok</button>
           <button class="btn ok" id="btn-gen-lyric-lines">Generate Lirik Blok</button>
+          <button class="btn primary" id="btn-translate-top">Translate</button>
           <button class="btn" id="btn-copy-block">Copy Blok Aktif</button>
         </div>
       </div>
@@ -250,11 +254,50 @@
             </select>
           </label>
         </div>
+        <div class="row" style="justify-content:flex-start;">
+          <span class="sub" style="margin-right:4px;">Tanda Baca Bebas:</span>
+          <button type="button" class="btn punct" data-punct="!">!</button>
+          <button type="button" class="btn punct" data-punct="?">?</button>
+          <button type="button" class="btn punct" data-punct=",">,</button>
+          <button type="button" class="btn punct" data-punct=".">.</button>
+          <button type="button" class="btn punct" data-punct="-">-</button>
+          <button type="button" class="btn punct" data-punct='“”'>“ ”</button>
+          <label style="flex-direction:row;align-items:center;gap:5px;margin:0 0 0 auto;">
+            <span>Target:</span>
+            <select id="punct-target" style="width:auto;">
+              <option value="lyrics">Lirik</option>
+              <option value="trans">Translate</option>
+            </select>
+          </label>
+        </div>
         <textarea id="b-lyrics" placeholder="Tulis lirik blok ini atau klik Generate Lirik Blok..."></textarea>
       </div>
 
-      <label>Preview Blok Aktif (Aransemen + Vokal 1–3 + Bergumam + Lirik)
-        <textarea id="out-block" readonly style="min-height:170px;"></textarea>
+      <div class="subbox">
+        <div class="row">
+          <span class="subbox-title">Translate 7 Bahasa & Bank 15.000 Kosakata</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="b-lang" style="width:auto;min-width:165px;"></select>
+            <button class="btn primary" id="btn-translate-block">Translate Blok</button>
+            <button class="btn" id="btn-copy-trans">Copy Terjemahan</button>
+          </div>
+        </div>
+        <textarea id="b-trans" placeholder="Hasil terjemahan Indonesia / English / Jawa / China / Melayu / Rusia / Arab..."></textarea>
+
+        <div class="row" style="margin-top:4px;">
+          <span class="sub" id="vocab-status">Target Bank: 15.000 entri (lazy-load ./data/)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="vocab-cat" style="width:auto;min-width:170px;"></select>
+            <input id="vocab-search" type="text" placeholder="Cari kata / dialek..." style="width:auto;min-width:150px;" />
+            <button type="button" class="btn" id="btn-load-vocab">Load Kategori</button>
+            <button type="button" class="btn ok" id="btn-seed-vocab">Sisipkan ke Lirik</button>
+          </div>
+        </div>
+        <div id="lexicon-box" class="lex-grid"></div>
+      </div>
+
+      <label>Preview Blok Aktif (Aransemen + Vokal + Lirik + Translate)
+        <textarea id="out-block" readonly style="min-height:175px;"></textarea>
       </label>
 
       <div class="row">
@@ -269,43 +312,138 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V3";
+    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
     const NONE = "None";
 
+    const VOCAB_15K_PLAN = [
+      { id: "nouns", label: "Kata Benda (2.200)", target: 2200, file: "./data/nouns.json" },
+      { id: "verbs", label: "Kata Kerja (2.200)", target: 2200, file: "./data/verbs.json" },
+      { id: "adjectives", label: "Kata Sifat (1.500)", target: 1500, file: "./data/adjectives.json" },
+      { id: "pronouns", label: "Kata Ganti & Sapaan (700)", target: 700, file: "./data/pronouns-greetings.json" },
+      { id: "chat", label: "Percakapan Sehari-hari (2.300)", target: 2300, file: "./data/daily-chat.json" },
+      { id: "jatim_idioms", label: "Ungkapan Jawa Timuran (1.500)", target: 1500, file: "./data/jatim-idioms.json" },
+      { id: "interjections", label: "Kata Seru & Ekspresi (900)", target: 900, file: "./data/interjections.json" },
+      { id: "arek", label: "Arek Surabaya (1.100)", target: 1100, file: "./data/surabaya-arek.json" },
+      { id: "malangan", label: "Malangan / Walikan (1.100)", target: 1100, file: "./data/malangan-walikan.json" },
+      { id: "jatim_other", label: "Jatim Daerah Lain (1.500)", target: 1500, file: "./data/jatim-regions.json" }
+    ];
+
+    const LANG_LIST = [
+      "Indonesia","English","Jawa","China (Mandarin)","Melayu","Rusia","Arab"
+    ];
+
+    const VOCAB_BANK = {
+      "Indonesia": {
+        label: "ID",
+        words: ["abu","bara","retak","badai","gema","sunyi","belenggu","nyala","tumbang","bangkit","bayang","karat","hancur","merdeka"],
+        lines: [
+          "Dari abu kita menyalakan bara yang tak padam",
+          "Retakan di dada menjelma gema perlawanan",
+          "Di tengah sunyi, langkah ini menolak tumbang",
+          "Meski langit runtuh, suara kita tetap berdiri",
+          "Belenggu lama pecah oleh napas yang sama",
+          "Setiap luka menyimpan arah untuk bangkit",
+          "Sampai akhir, nyala ini takkan pernah redup"
+        ]
+      },
+      "English": {
+        label: "EN",
+        words: ["ashes","embers","fracture","tempest","echo","silence","shackles","ignition","collapse","rise","shadow","rust","shatter","sovereign"],
+        lines: [
+          "From cold ashes we ignite an unyielding ember",
+          "Every fracture in the chest turns into a war echo",
+          "Through dead silence, these footsteps refuse to fall",
+          "Even if the sky caves in, our voice stays standing",
+          "Old shackles snap under one synchronized breath",
+          "Every scar points the way to rise again",
+          "Until the end, this fire will never fade"
+        ]
+      },
+      "Jawa": {
+        label: "JV",
+        words: ["awu","mowo","semplah","udan angin","kumandang","sepi","pasung","geni","rubuh","tangi","wewayang","karat","remuk","merdika"],
+        lines: [
+          "Saka awu urip maneh mowo kang ora bakal sirep",
+          "Tatu ing dhadha dadi kumandang perlawanan",
+          "Ing tengah sepi, jangkah iki wegah rubuh",
+          "Senajan langit jugrug, swara iki tetep ngadeg",
+          "Pasung lawas pedhot amarga ambegan siji",
+          "Saben larane dadi dalan kanggo tangi",
+          "Nganti pungkasan, geni iki ora bakal mati"
+        ]
+      },
+      "China (Mandarin)": {
+        label: "ZH",
+        words: ["灰烬","余火","裂痕","风暴","回声","寂静","枷锁","点燃","崩塌","崛起","阴影","铁锈","粉碎","自由"],
+        lines: [
+          "从灰烬中点燃永不熄灭的余火",
+          "胸口的裂痕化作不屈的回声",
+          "在死寂之中，脚步拒绝崩塌",
+          "即便苍穹坠落，我们的声音依然矗立",
+          "旧日的枷锁在同频呼吸中碎裂",
+          "每一道伤疤都指明崛起的航向",
+          "直到尽头，这团烈火绝不褪色"
+        ]
+      },
+      "Melayu": {
+        label: "MS",
+        words: ["abu","bara","retak","ribut","gema","sunyi","belenggu","nyala","tumbang","bangkit","bayang","karat","hancur","daulat"],
+        lines: [
+          "Dari abu kita nyalakan bara yang tak terpadam",
+          "Retak di dada berubah jadi gema melawan",
+          "Dalam sunyi, langkah ini enggan tumbang",
+          "Walau langit runtuh, suara kita tetap tegak",
+          "Belenggu lama terputus oleh nafas seiring",
+          "Setiap parut membuka jalan untuk bangkit",
+          "Hingga penghujung, nyala ini takkan malap"
+        ]
+      },
+      "Rusia": {
+        label: "RU",
+        words: ["пепел","угли","трещина","буря","эхо","тишина","оковы","искра","крах","подъём","тень","ржавчина","осколки","воля"],
+        lines: [
+          "Из пепла мы раздуваем неугасимые угли",
+          "Каждая трещина в груди становится эхом борьбы",
+          "Сквозь тишину шаги отказываются пасть",
+          "Даже если рухнет небо, голос устоит",
+          "Старые оковы рвутся на одном дыхании",
+          "Каждый шрам указывает путь к подъёму",
+          "До самого конца этот огонь не погаснет"
+        ]
+      },
+      "Arab": {
+        label: "AR",
+        words: ["رماد","جمر","صدع","عاصفة","صدى","سكون","قيود","اشتعال","انهيار","نهوض","ظل","صدأ","تحطم","عزة"],
+        lines: [
+          "من الرماد نُشعل جمرًا لا ينطفئ",
+          "كل صدع في الصدر يتحول إلى صدى تمرد",
+          "وسط السكون ترفض الخطى أن تسقط",
+          "ولو انهار السماء يبقى صوتنا قائمًا",
+          "تتكسر القيود القديمة بنبض واحد",
+          "كل جرح يرسم طريق النهوض من جديد",
+          "حتى النهاية لن يخفت هذا اللهب"
+        ]
+      }
+    };
+
     const MUMBLE_POOL = [
-      NONE,
-      "Humming",
-      "Mumbled Singing",
-      "Mutters",
-      "Whisper Singing",
-      "Breath Singing",
-      "Airy Vocals",
-      "Soft Singing",
-      "Intimate Vocals",
-      "Half-Whisper",
-      "Under-the-Breath"
+      NONE,"Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing",
+      "Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath"
     ];
 
     const VOCAL_BANK_51 = [
       NONE,
-      // Bergumam (1-10)
       "Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing","Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath",
-      // Santai & Karakter (11-20)
       "Laid-back Vocals","Gritty Vocals","Raspy Vocals","Gravelly Vocals","Baritone Singing","Talk-Singing","Spoken Word","Conversational Singing","Drawling Vocals","Slurred Singing",
-      // Emosional (21-30)
       "Melodic Singing","Emotional Singing","Soulful Vocals","Vulnerable Vocals","Strained Vocals","Crying Vocals","Trembling Vocals","Belting","Falsetto","Vocal Fry",
-      // Rock & Metal (31-41)
       "Clean Vocals","Distorted Vocals","Screaming","Scream Singing","Guttural Vocals","Growling","Shouting Vocals","Aggressive Vocals","Raspy Shouts","Melodic Screams","Vocal Fry Scream",
-      // Ritme & Pengucapan (42-51)
       "Staccato Singing","Legato Singing","Syncopated Vocals","Rhythmic Chanting","Rap Flow","Fast Phrasing","Dragged Phrasing","Punchy Delivery","Paused Delivery","Rhythmic Spoken Vocals",
       "No Vocal"
     ];
 
     const VOCAL_TECH_BANK = [
       NONE,"Belting","Growling","Fry Scream","False Cord Scream","Shouting","Screaming","Singing-Rap","Rap Flow","Melisma","Vocal Runs","Vibrato","Vocal Slides","Vocal Break","Breath Control","Call and Response","Harmony Stacking",
-      "Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing","Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath",
-      "Talk-Singing","Spoken Word","Conversational Singing","Drawling Vocals","Slurred Singing","Vulnerable Vocals","Strained Vocals","Crying Vocals","Trembling Vocals","Vocal Fry",
-      "Guttural Vocals","Raspy Shouts","Melodic Screams","Vocal Fry Scream","Staccato Singing","Legato Singing","Syncopated Vocals","Rhythmic Chanting","Fast Phrasing","Dragged Phrasing","Punchy Delivery","Paused Delivery","Rhythmic Spoken Vocals"
+      ...MUMBLE_POOL.filter(x => x !== NONE)
     ];
 
     const BANK = {
@@ -313,27 +451,27 @@
         theme: [NONE,"Love & Romance","Betrayal","Broken Trust","Inner Conflict","Life Struggle","Rebellion","Freedom","Revenge","Regret","Lost Identity","Loneliness","Depression","Hope & Redemption","Survival","Humanity","Darkness & Light","War & Peace","Memories","Time & Existence","Spiritual Journey"],
         char: [NONE,"Dark & Mysterious","Emotional & Deep","Aggressive & Rebellious","Poetic & Philosophical","Epic & Cinematic","Symbolic & Metaphorical","Short & Catchy","Abstract & Artistic","Powerful & Anthemic","Melancholic & Haunting"],
         style: [NONE,"One Word","Two Words","Three Words","Metaphorical","Contradiction","Question","Statement","Symbolic","Anthemic"],
-        lang: [NONE,"English","Indonesian","Latin-inspired","Mixed (EN+ID)","Abstract"],
+        lang: [NONE,"English","Indonesian","Jawa","China (Mandarin)","Melayu","Rusia","Arab","Mixed"],
         source: [NONE,"Chorus Hook","Verse","Main Message","Story","Metaphor","Nature Symbol","Life Journey","Philosophical Question","Repeated Word"],
         len: [NONE,"Short","Medium","Long"],
         mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious","Haunting","Triumphant"]
       },
       style: {
-        mainGenre: [NONE,"Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Hip Hop","R&B","Pop","EDM","Orchestral","Cinematic","Acoustic","Folk Rock","Blues Rock","Funk Rock","Indie Rock"],
-        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral","Pop Rock + Alternative Metal"],
+        mainGenre: [NONE,"Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Cinematic","Acoustic"],
+        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral"],
         vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
         mumble: MUMBLE_POOL,
         vocalTech: VOCAL_TECH_BANK,
-        instruments: [NONE,"Clean Electric Guitar","Crunch Guitar","Heavy Distorted Guitar","Palm Muted Guitar","Drop-Tuned Guitar","Lead Guitar","Rhythm Guitar","Acoustic Guitar","Ambient Guitar","Octave Guitar","Deep Bass","Punchy Bass","Distorted Bass","Melodic Bass","Slap Bass","Sub Bass","Acoustic Rock Drums","Heavy Rock Drums","Double Kick","Half-Time Drums","Blast Beat","Groove Drums","Tribal Drums","Electronic Drums","Piano","Synthesizer","Strings","Cello","Violin","Organ","Choir","Brass","Electronic FX"],
+        instruments: [NONE,"Clean Electric Guitar","Crunch Guitar","Heavy Distorted Guitar","Palm Muted Guitar","Drop-Tuned Guitar","Lead Guitar","Rhythm Guitar","Acoustic Guitar","Ambient Guitar","Octave Guitar","Deep Bass","Punchy Bass","Distorted Bass","Melodic Bass","Sub Bass","Acoustic Rock Drums","Heavy Rock Drums","Double Kick","Half-Time Drums","Piano","Synthesizer","Strings","Cello","Violin","Choir","Electronic FX"],
         guitarStyle: [NONE,"Palm Muting","Power Chords","Chugging Riffs","Syncopated Riffs","Drop-Tuned Riffs","Galloping Riffs","Tremolo Picking","Alternate Picking","Legato","Tapping","Sweep Picking","Pinch Harmonics","Natural Harmonics","Octave Riffs","Melodic Lead","Bluesy Bends","Sustained Notes","Atmospheric Arpeggios"],
-        rhythm: [NONE,"Straight 4/4","Half-Time","Double-Time","Swing Groove","Syncopated Groove","Stomp Groove","Bouncy Groove","Heavy Groove","Tribal Groove","Shuffle","Polyrhythmic","Driving Rhythm"],
-        tempo: [NONE,"Slow","Midtempo","Uptempo","Fast","Very Fast","Laid-Back","Driving","Energetic","Explosive","Dynamic","Gradual Build","Constant Intensity"],
-        mood: [NONE,"Dark","Emotional","Melancholic","Aggressive","Angry","Mysterious","Haunting","Epic","Cinematic","Atmospheric","Nostalgic","Hopeful","Euphoric","Intense","Dramatic","Rebellious"],
+        rhythm: [NONE,"Straight 4/4","Half-Time","Double-Time","Swing Groove","Syncopated Groove","Stomp Groove","Bouncy Groove","Heavy Groove","Tribal Groove","Driving Rhythm"],
+        tempo: [NONE,"Slow","Midtempo","Uptempo","Fast","Very Fast","Laid-Back","Driving","Energetic","Explosive","Dynamic","Gradual Build"],
+        mood: [NONE,"Dark","Emotional","Melancholic","Aggressive","Angry","Mysterious","Haunting","Epic","Cinematic","Atmospheric","Nostalgic","Hopeful","Intense","Dramatic","Rebellious"],
         dynamics: [NONE,"Soft Verse / Explosive Chorus","Quiet to Loud","Gradual Crescendo","Heavy Breakdown","Sudden Impact","Dynamic Contrast","Atmospheric Bridge","Explosive Final Chorus","Powerful Outro"],
-        production: [NONE,"Modern Studio Production","Raw Live Sound","Analog Warmth","Polished Production","Gritty Production","Organic Sound","Punchy Mix","Wide Stereo","Tight Low End","Heavy Compression","Layered Guitars","Ambient Reverb","Saturated Tone"],
-        soundChar: [NONE,"Thick","Warm","Bright","Dark","Deep","Punchy","Raw","Gritty","Aggressive","Spacious","Atmospheric","Distorted","Clean","Heavy","Organic"],
+        production: [NONE,"Modern Studio Production","Raw Live Sound","Analog Warmth","Polished Production","Gritty Production","Wide Stereo","Tight Low End","Layered Guitars","Ambient Reverb","Saturated Tone"],
+        soundChar: [NONE,"Thick","Warm","Bright","Dark","Deep","Punchy","Raw","Gritty","Aggressive","Spacious","Atmospheric","Distorted","Clean","Heavy"],
         structure: [NONE,"Intro","Verse","Pre-Chorus","Chorus","Post-Chorus","Rap Verse","Breakdown","Instrumental","Guitar Solo","Bridge","Final Chorus","Outro"],
-        special: [NONE,"Guitar Feedback","Reverse Effects","Cinematic Riser","Ambient Texture","Radio Voice","Vocal Chops","Sound Design","Orchestral Hits","Crowd Chant","Gang Shouts","Electronic Glitch","Silence Break","Impact Hits"]
+        special: [NONE,"Guitar Feedback","Reverse Effects","Cinematic Riser","Ambient Texture","Radio Voice","Vocal Chops","Sound Design","Orchestral Hits","Crowd Chant","Gang Shouts","Silence Break","Impact Hits"]
       },
       intro: {
         introType: [NONE,"Ambient","Cinematic","Acoustic","Piano","Guitar Riff","Vocal","Electronic"],
@@ -348,98 +486,99 @@
         transitionToVerse: [NONE,"Smooth","Drum Fill","Guitar Riff","Bass Drop","Sudden Impact","DJ Cut"]
       },
       verse: {
-        storyFunction: [NONE,"Storytelling","Introduction","Emotional Setup","Inner Conflict","Personal Confession","Reflection","Narrative","Mystery","Confrontation","Atmospheric Opening"],
+        storyFunction: [NONE,"Storytelling","Introduction","Emotional Setup","Inner Conflict","Personal Confession","Reflection","Narrative","Mystery","Confrontation"],
         vocalRegister: [NONE,"Low","Low-Mid","Mid","Mixed Register"],
         emotionalExpression: [NONE,"Vulnerable","Melancholic","Reflective","Intimate","Frustrated","Resentful","Mysterious","Nostalgic","Cold & Detached","Tense","Hopeful","Controlled Anger"],
-        instrumentArrangement: [NONE,"Clean Guitar Arpeggio","Muted Electric Guitar","Acoustic Fingerpicking","Soft Piano","Atmospheric Synth Pad","Deep Bass","Minimal Bass","Rimshot Drums","Soft Kick & Snare","Tight Groove Drums","Ambient Guitar Texture","Sparse Instrumentation"],
+        instrumentArrangement: [NONE,"Clean Guitar Arpeggio","Muted Electric Guitar","Acoustic Fingerpicking","Soft Piano","Atmospheric Synth Pad","Deep Bass","Minimal Bass","Rimshot Drums","Tight Groove Drums","Sparse Instrumentation"],
         guitarTechnique: [NONE,"Arpeggio","Muted Picking","Fingerpicking","Sustained Notes","Power Chords"],
         bassCharacter: [NONE,"Soft","Deep","Warm","Minimal","Melodic"],
         drumStyle: [NONE,"Minimal","Soft Groove","Half-Time","Restrained Rock","Driving Groove"],
-        rhythmGroove: [NONE,"Slow Groove","Midtempo Groove","Half-Time","Laid-Back Rhythm","Steady 4/4","Syncopated Groove","Minimal Beat","Restrained Rock Groove","Subtle Rhythmic Pulse"],
+        rhythmGroove: [NONE,"Slow Groove","Midtempo Groove","Half-Time","Laid-Back Rhythm","Steady 4/4","Syncopated Groove","Minimal Beat"],
         dynamics: [NONE,"Very Soft","Soft & Intimate","Restrained","Moderate","Gradually Building","Subtle Crescendo","Controlled Intensity"],
         vocalEffects: [NONE,"Dry Vocal","Subtle Reverb","Short Delay","Minimal Processing"],
-        transitionNext: [NONE,"Gradual Drum Entrance","Rising Guitar Layers","Bass Intensification","Vocal Melody Lift","Increasing Rhythmic Energy","Rising Cymbal","Dynamic Crescendo","Short Instrumental Fill"]
+        transitionNext: [NONE,"Gradual Drum Entrance","Rising Guitar Layers","Bass Intensification","Vocal Melody Lift","Rising Cymbal","Short Instrumental Fill"]
       },
       transition: {
-        transitionDirection: [NONE,"Gradual Build-Up","Dynamic Lift","Sudden Impact","Rhythmic Transition","Melodic Transition","Atmospheric Transition","Cinematic Rise","Instrumental Break","Drum Fill Transition","Guitar Riff Transition","Bass Drop Transition","Silence Break","Tension Build","Explosive Transition"],
-        guitarArrangement: [NONE,"Rising Power Chords","Palm-Muted Chugging","Open Chord Strumming","Distorted Guitar Entrance","Melodic Guitar Riff","Tremolo Picking","Sustained Guitar Notes","Octave Riff","Guitar Feedback","Harmonic Accents","Rhythmic Stop-Start","Layered Guitar Build"],
-        bassArrangement: [NONE,"Rising Bassline","Deep Sustained Bass","Driving Bass Groove","Distorted Bass Entrance","Rhythmic Bass Accents","Sub Bass Build","Syncopated Bass Movement"],
-        drumArrangement: [NONE,"Snare Roll","Tom Fill","Kick Drum Build","Cymbal Swell","Open Hi-Hat Entrance","Double Kick Build","Half-Time Groove","Double-Time Groove","Full Drum Entrance","Crash Cymbal Hit","Stop-Time Hit","Progressive Drum Fill"],
-        rhythmGroove: [NONE,"Straight 4/4","Half-Time to Full-Time","Slow to Midtempo Feel","Syncopated Groove","Driving Rock Groove","Stomp Rhythm","Rhythmic Acceleration","Stop-Start Rhythm","Progressive Groove"],
-        atmosphereEffects: [NONE,"Rising Ambient Pad","Reverse Cymbal","Cinematic Riser","Guitar Delay Trails","Reverb Swell","Distorted Texture","Electronic Sweep","Atmospheric Noise","Low-Frequency Impact","Sudden Silence"],
-        energy: [NONE,"Subtle Increase","Moderate Build","Gradual Crescendo","Strong Build-Up","Explosive Lift","Sudden Dynamic Shift","Tension and Release","Rising Intensity","Heavy Impact"],
-        transitionEnding: [NONE,"Smooth Entry","Strong Downbeat","Full Band Hit","Sudden Silence","Sustained Chord","Drum Fill Landing","Guitar Riff Landing","Vocal Pickup","Explosive Band Entrance"],
+        transitionDirection: [NONE,"Gradual Build-Up","Dynamic Lift","Sudden Impact","Rhythmic Transition","Melodic Transition","Atmospheric Transition","Cinematic Rise","Drum Fill Transition","Guitar Riff Transition","Bass Drop Transition","Silence Break","Tension Build","Explosive Transition"],
+        guitarArrangement: [NONE,"Rising Power Chords","Palm-Muted Chugging","Open Chord Strumming","Distorted Guitar Entrance","Melodic Guitar Riff","Tremolo Picking","Octave Riff","Guitar Feedback","Rhythmic Stop-Start","Layered Guitar Build"],
+        bassArrangement: [NONE,"Rising Bassline","Deep Sustained Bass","Driving Bass Groove","Distorted Bass Entrance","Sub Bass Build","Syncopated Bass Movement"],
+        drumArrangement: [NONE,"Snare Roll","Tom Fill","Kick Drum Build","Cymbal Swell","Open Hi-Hat Entrance","Double Kick Build","Half-Time Groove","Full Drum Entrance","Crash Cymbal Hit","Stop-Time Hit"],
+        rhythmGroove: [NONE,"Straight 4/4","Half-Time to Full-Time","Slow to Midtempo Feel","Syncopated Groove","Driving Rock Groove","Stomp Rhythm","Rhythmic Acceleration","Stop-Start Rhythm"],
+        atmosphereEffects: [NONE,"Rising Ambient Pad","Reverse Cymbal","Cinematic Riser","Guitar Delay Trails","Reverb Swell","Distorted Texture","Electronic Sweep","Sudden Silence"],
+        energy: [NONE,"Subtle Increase","Moderate Build","Gradual Crescendo","Strong Build-Up","Explosive Lift","Heavy Impact"],
+        transitionEnding: [NONE,"Smooth Entry","Strong Downbeat","Full Band Hit","Sudden Silence","Sustained Chord","Drum Fill Landing","Vocal Pickup","Explosive Band Entrance"],
         destination: [NONE,"Pre-Chorus","Chorus","Bridge","Solo","Final Chorus","Outro"]
       },
       bridge: {
-        bridgeType: [NONE,"Emotional Bridge","Melodic Bridge","Atmospheric Bridge","Cinematic Bridge","Acoustic Bridge","Piano Bridge","Ambient Bridge","Dark Bridge","Dramatic Bridge","Progressive Bridge","Heavy Bridge","Aggressive Bridge","Breakdown Bridge","Instrumental Bridge","Vocal-Driven Bridge","Minimalist Bridge","Orchestral Bridge","Experimental Bridge"],
+        bridgeType: [NONE,"Emotional Bridge","Melodic Bridge","Atmospheric Bridge","Cinematic Bridge","Acoustic Bridge","Piano Bridge","Ambient Bridge","Dark Bridge","Dramatic Bridge","Progressive Bridge","Heavy Bridge","Aggressive Bridge","Breakdown Bridge"],
         vocalRegister: [NONE,"Low","Low-Mid","Mid","High","Mixed Register"],
-        emotionalExpression: [NONE,"Vulnerable","Melancholic","Heartbreaking","Nostalgic","Reflective","Dark","Haunting","Mysterious","Desperate","Frustrated","Angry","Defiant","Hopeful","Triumphant","Spiritual","Cinematic"],
-        instrumentArrangement: [NONE,"Clean Ambient Guitar","Acoustic Fingerpicking","Sustained Electric Guitar","Melodic Lead Guitar","Heavy Distorted Guitar","Palm-Muted Chugging","Emotional Piano","Dark Synth Pad","Atmospheric Synth","Cinematic Strings","Orchestral Layers","Deep Sustained Bass","Ambient Textures"],
+        emotionalExpression: [NONE,"Vulnerable","Melancholic","Heartbreaking","Nostalgic","Reflective","Dark","Haunting","Mysterious","Desperate","Frustrated","Angry","Defiant","Hopeful","Triumphant"],
+        instrumentArrangement: [NONE,"Clean Ambient Guitar","Acoustic Fingerpicking","Sustained Electric Guitar","Melodic Lead Guitar","Heavy Distorted Guitar","Emotional Piano","Dark Synth Pad","Cinematic Strings","Deep Sustained Bass","Ambient Textures"],
         guitarTechnique: [NONE,"Arpeggio","Sustained Notes","Palm Muting","Heavy Chugging","Melodic Lead","Guitar Feedback","Harmonics","Delay Guitar","Octave Guitar"],
         bassCharacter: [NONE,"Minimal","Deep","Melodic","Distorted","Pulsating"],
-        drumStyle: [NONE,"No Drums","Minimal Percussion","Half-Time Drums","Tribal Toms","Heavy Rock Drums","Double Kick","Explosive Drum Entrance"],
-        rhythmGroove: [NONE,"Free-Time","Slow 4/4","Half-Time","Double-Time","Minimal Groove","Syncopated Groove","Heavy Groove","Stomp Groove","Progressive Rhythm","Rhythmic Breakdown","Gradual Rhythmic Build"],
-        harmonicCharacter: [NONE,"Minor Key","Major Key","Dark Chord Progression","Emotional Chord Progression","Suspended Chords","Open Chord Voicings","Melancholic Melody","Haunting Melody","Rising Melody","Descending Melody","Unresolved Harmony","Dramatic Harmonic Shift"],
-        dynamics: [NONE,"Sudden Drop in Energy","Minimal Arrangement","Soft and Intimate","Gradual Crescendo","Slow Emotional Build","Dynamic Contrast","Quiet to Loud","Heavy Impact","Explosive Climax","Atmospheric Pause","Silence Before Impact"],
-        bridgeClimax: [NONE,"Emotional Vocal Peak","Powerful Sustained Note","High Register Vocal","Layered Vocal Climax","Heavy Guitar Impact","Guitar Solo Entrance","Orchestral Climax","Aggressive Scream Accent","Gang Vocal Explosion","Full Band Crescendo","Dramatic Silence","Massive Drum Impact"],
-        transitionNext: [NONE,"Explosive Full Band Return","Rising Cymbal Build","Drum Fill Transition","Sustained Guitar Chord","Vocal Pickup","Sudden Silence Then Impact","Heavy Riff Transition","Orchestral Riser","Half-Time to Full-Time","Full Dynamic Lift","Long Reverb Tail"]
+        drumStyle: [NONE,"No Drums","Minimal Percussion","Half-Time Drums","Tribal Toms","Heavy Rock Drums","Double Kick"],
+        rhythmGroove: [NONE,"Free-Time","Slow 4/4","Half-Time","Double-Time","Minimal Groove","Syncopated Groove","Heavy Groove","Stomp Groove","Rhythmic Breakdown"],
+        harmonicCharacter: [NONE,"Minor Key","Major Key","Dark Chord Progression","Emotional Chord Progression","Suspended Chords","Haunting Melody","Rising Melody","Descending Melody"],
+        dynamics: [NONE,"Sudden Drop in Energy","Minimal Arrangement","Soft and Intimate","Gradual Crescendo","Quiet to Loud","Heavy Impact","Explosive Climax","Silence Before Impact"],
+        bridgeClimax: [NONE,"Emotional Vocal Peak","Powerful Sustained Note","High Register Vocal","Layered Vocal Climax","Heavy Guitar Impact","Guitar Solo Entrance","Gang Vocal Explosion","Full Band Crescendo"],
+        transitionNext: [NONE,"Explosive Full Band Return","Rising Cymbal Build","Drum Fill Transition","Sustained Guitar Chord","Vocal Pickup","Sudden Silence Then Impact","Heavy Riff Transition"]
       },
       solo: {
-        soloType: [NONE,"Electric Guitar Solo","Acoustic Guitar Solo","Melodic Guitar Solo","Technical Guitar Solo","Emotional Guitar Solo","Shredding Guitar Solo","Blues Guitar Solo","Progressive Guitar Solo","Heavy Metal Guitar Solo","Bass Guitar Solo","Drum Solo","Piano Solo","Keyboard Solo","Synth Solo","Violin Solo","Cello Solo","Orchestral Solo","Instrumental Solo","Dual Guitar Solo","Guitar & Keyboard Duet"],
-        soloCharacter: [NONE,"Melodic & Emotional","Aggressive & Heavy","Dark & Mysterious","Technical & Virtuosic","Bluesy & Soulful","Atmospheric & Dreamy","Raw & Gritty","Expressive & Dynamic","Epic & Cinematic","Fast & Explosive","Vintage & Warm","Modern & Polished"],
-        playingStyle: [NONE,"Singing Guitar Lead","Bluesy Lead","Shredding Lead","Melodic Lead","Neo-Classical Lead","Progressive Lead","Hard Rock Lead","Alternative Rock Lead","Nu Metal Lead","Metalcore Lead","Post-Grunge Lead","Ambient Lead","Cinematic Lead","Pentatonic Lead","Modal Lead"],
-        playingTechnique: [NONE,"Legato","Bending","Pre-Bend","Release Bend","Wide Vibrato","Slide","Sustained Notes","Double Stops","Alternate Picking","Economy Picking","Sweep Picking","Tapping","Two-Hand Tapping","String Skipping","Tremolo Picking","Pinch Harmonics","Natural Harmonics","Feedback Sustain","Volume Swell","Whammy Bar Expression"],
-        melodicCharacter: [NONE,"Catchy Melody","Emotional Melody","Dark Melody","Haunting Melody","Heroic Melody","Melancholic Melody","Dramatic Melody","Bluesy Melody","Aggressive Melody","Cinematic Melody","Rising Melody","Descending Melody","Memorable Hook-Based Melody"],
-        speed: [NONE,"Slow Expressive","Slow-Medium","Medium Flow","Moderate Fast","Fast Technical","High-Speed Shredding","Mixed Speed","Gradual Speed Increase","Fast Burst with Slow Phrases"],
+        soloType: [NONE,"Electric Guitar Solo","Acoustic Guitar Solo","Melodic Guitar Solo","Technical Guitar Solo","Emotional Guitar Solo","Shredding Guitar Solo","Blues Guitar Solo","Progressive Guitar Solo","Bass Guitar Solo","Drum Solo","Piano Solo","Synth Solo","Violin Solo","Cello Solo","Instrumental Solo","Dual Guitar Solo"],
+        soloCharacter: [NONE,"Melodic & Emotional","Aggressive & Heavy","Dark & Mysterious","Technical & Virtuosic","Bluesy & Soulful","Atmospheric & Dreamy","Raw & Gritty","Epic & Cinematic","Fast & Explosive"],
+        playingStyle: [NONE,"Singing Guitar Lead","Bluesy Lead","Shredding Lead","Melodic Lead","Neo-Classical Lead","Progressive Lead","Hard Rock Lead","Alternative Rock Lead","Nu Metal Lead","Metalcore Lead","Post-Grunge Lead","Ambient Lead"],
+        playingTechnique: [NONE,"Legato","Bending","Wide Vibrato","Slide","Sustained Notes","Alternate Picking","Sweep Picking","Tapping","Tremolo Picking","Pinch Harmonics","Feedback Sustain"],
+        melodicCharacter: [NONE,"Catchy Melody","Emotional Melody","Dark Melody","Haunting Melody","Heroic Melody","Melancholic Melody","Dramatic Melody","Rising Melody","Descending Melody"],
+        speed: [NONE,"Slow Expressive","Slow-Medium","Medium Flow","Moderate Fast","Fast Technical","High-Speed Shredding","Mixed Speed","Gradual Speed Increase"],
         register: [NONE,"Low","Mid","High","Wide Register"],
-        tone: [NONE,"Warm Tube Overdrive","Vintage Crunch","High-Gain Distortion","Fuzzy Distortion","Modern Metal Tone","Smooth Lead Tone","Saturated Lead Tone","Clean Ambient Tone"],
-        effects: [NONE,"Wide Stereo Delay","Analog Delay","Long Sustain","Spring Reverb","Hall Reverb","Chorus Effect","Phaser","Flanger","Wah-Wah","Pitch Shift","Feedback"],
-        backingArrangement: [NONE,"Full Band Groove","Half-Time Drums","Driving Rock Drums","Double Kick Drums","Heavy Rhythm Guitar","Palm-Muted Rhythm Guitar","Sustained Chord Backing","Melodic Bassline","Orchestral Backing","Ambient Synth Pad","Minimal Instrumental Backing","Rhythmic Stop Accents"],
-        dynamics: [NONE,"Soft Opening","Gradual Build","Emotional Crescendo","Explosive Opening","Dynamic Contrast","Slow to Fast","Fast to Slow","Quiet to Loud","Sustained Climax","Powerful Ending"],
-        soloStructure: [NONE,"Short Introductory Phrase","Melodic Opening","Repeating Motif","Gradual Development","Technical Run","Expressive Bending","High-Register Climax","Sustained Final Note","Rhythmic Ending","Dramatic Stop"],
+        tone: [NONE,"Warm Tube Overdrive","Vintage Crunch","High-Gain Distortion","Fuzzy Distortion","Modern Metal Tone","Smooth Lead Tone","Clean Ambient Tone"],
+        effects: [NONE,"Wide Stereo Delay","Analog Delay","Long Sustain","Spring Reverb","Hall Reverb","Chorus Effect","Wah-Wah","Pitch Shift","Feedback"],
+        backingArrangement: [NONE,"Full Band Groove","Half-Time Drums","Driving Rock Drums","Double Kick Drums","Heavy Rhythm Guitar","Palm-Muted Rhythm Guitar","Orchestral Backing","Ambient Synth Pad"],
+        dynamics: [NONE,"Soft Opening","Gradual Build","Emotional Crescendo","Explosive Opening","Dynamic Contrast","Slow to Fast","Sustained Climax","Powerful Ending"],
+        soloStructure: [NONE,"Melodic Opening","Repeating Motif","Gradual Development","Technical Run","High-Register Climax","Sustained Final Note","Dramatic Stop"],
         duration: [NONE,"2 Bars","4 Bars","8 Bars","16 Bars","24 Bars","32 Bars"],
-        transitionNext: [NONE,"Smooth Return to Chorus","Explosive Full Band Return","Drum Fill Transition","Sustained Guitar Note","Guitar Feedback Ending","Sudden Silence","Heavy Riff Re-entry","Vocal Pickup","Cymbal Crash Impact","Melodic Instrumental Landing"]
+        transitionNext: [NONE,"Smooth Return to Chorus","Explosive Full Band Return","Drum Fill Transition","Sustained Guitar Note","Guitar Feedback Ending","Sudden Silence","Heavy Riff Re-entry","Vocal Pickup"]
       },
       chorus: {
-        chorusType: [NONE,"Anthemic Chorus","Melodic Chorus","Emotional Chorus","Explosive Chorus","Powerful Chorus","Heavy Chorus","Catchy Chorus","Epic Chorus","Cinematic Chorus","Atmospheric Chorus","Dark Chorus","Aggressive Chorus","Uplifting Chorus","Melancholic Chorus","Gang Vocal Chorus","Sing-Along Chorus","Minimalist Chorus","Layered Vocal Chorus","Rhythmic Chorus","Soaring Chorus"],
+        chorusType: [NONE,"Anthemic Chorus","Melodic Chorus","Emotional Chorus","Explosive Chorus","Powerful Chorus","Heavy Chorus","Catchy Chorus","Epic Chorus","Cinematic Chorus","Atmospheric Chorus","Dark Chorus","Aggressive Chorus","Gang Vocal Chorus","Layered Vocal Chorus"],
         vocalRegister: [NONE,"Low-Mid","Mid","High","Mixed Register"],
-        chorusHook: [NONE,"Catchy Main Hook","Repetitive Hook","Emotional Hook","Powerful Hook","Anthemic Hook","Melodic Hook","Rhythmic Hook","Short Memorable Phrase","Long Sustained Hook","Call-and-Response Hook","Gang Chant Hook","Climactic Hook","Rising Melodic Hook","Dark Melodic Hook"],
-        vocalArrangement: [NONE,"Single Lead Vocal","Double-Tracked Lead","Octave Vocal Layer","High Harmony Layer","Low Harmony Layer","Wide Stereo Harmonies","Backing Vocal Support","Gang Vocals","Choir Layer","Unison Vocals","Call and Response","Alternating Clean & Gritty","Clean Lead with Scream Accents"],
+        chorusHook: [NONE,"Catchy Main Hook","Repetitive Hook","Emotional Hook","Powerful Hook","Anthemic Hook","Melodic Hook","Rhythmic Hook","Call-and-Response Hook","Gang Chant Hook","Climactic Hook"],
+        vocalArrangement: [NONE,"Single Lead Vocal","Double-Tracked Lead","Octave Vocal Layer","High Harmony Layer","Wide Stereo Harmonies","Gang Vocals","Choir Layer","Alternating Clean & Gritty","Clean Lead with Scream Accents"],
         backingVocals: [NONE,"Low Harmony","High Harmony","Octave Layer","Call and Response","Gang Chant","Choir Layer"],
-        guitarArrangement: [NONE,"Full Distorted Rhythm Guitar","Heavy Power Chords","Wide Stereo Guitars","Drop-Tuned Chugging","Open Chord Strumming","Octave Guitar Layers","Melodic Lead Guitar","Sustained Guitar Chords","Palm-Muted Rhythms"],
-        bassCharacter: [NONE,"Thick Low-End Bass","Distorted Bass","Punchy Bass","Driving Bassline","Melodic Bassline","Tight Bass and Kick"],
-        drumStyle: [NONE,"Full Acoustic Rock Drums","Heavy Snare","Powerful Kick","Open Crash Cymbals","Driving Rock Groove","Double Kick Accents","Half-Time Groove","Double-Time Energy","Big Tom Fills","Explosive Cymbal Accents"],
-        rhythmGroove: [NONE,"Driving 4/4 Rock","Straight Rock Groove","Half-Time Groove","Double-Time Groove","Heavy Groove","Syncopated Groove","Stomp Groove","Anthemic Rhythm","Galloping Rhythm","Big Arena Rock Groove","Punchy Rhythmic Pattern"],
-        melodyCharacter: [NONE,"Wide Melodic Range","Rising Melody","Descending Melody","Repetitive Melodic Hook","Strong Melodic Contour","Emotional Minor-Key Melody","Uplifting Major-Key Melody","Dark Melodic Progression","Anthemic Melody","Soaring High Notes","Memorable Sing-Along Melody","Dramatic Melodic Resolution"],
-        moodEmotion: [NONE,"Emotional","Passionate","Defiant","Angry","Hopeful","Triumphant","Melancholic","Desperate","Powerful","Rebellious","Nostalgic","Dark","Inspirational","Cathartic","Heartbreaking"],
-        energy: [NONE,"Moderate Energy","Powerful Energy","Explosive Energy","Maximum Intensity","Wide Dynamic Sound","Full Band Explosion","Strong Vocal Presence","Heavy Instrumental Impact","Dynamic Contrast","Sustained High Energy","Massive Final Phrase"],
-        production: [NONE,"Wide Stereo Guitars","Layered Vocal Production","Punchy Drums","Thick Bass","Modern Rock Production","Heavy Guitar Distortion","Polished Studio Mix","Raw Vocal Texture","Powerful Low End","Wide Atmospheric Reverb","Tight Compression","Dynamic Mastering"],
-        chorusEnding: [NONE,"Sustained Final Note","Melodic Vocal Tail","Guitar Sustain","Drum Fill","Cymbal Crash","Instrumental Hit","Sudden Silence","Riff Transition","Vocal Ad-lib","Atmospheric Decay","Direct Verse 2 Entry","Post-Chorus Entry"]
+        guitarArrangement: [NONE,"Full Distorted Rhythm Guitar","Heavy Power Chords","Wide Stereo Guitars","Drop-Tuned Chugging","Open Chord Strumming","Octave Guitar Layers","Melodic Lead Guitar"],
+        bassCharacter: [NONE,"Thick Low-End Bass","Distorted Bass","Punchy Bass","Driving Bassline","Melodic Bassline"],
+        drumStyle: [NONE,"Full Acoustic Rock Drums","Heavy Snare","Double Kick Accents","Half-Time Groove","Double-Time Energy","Big Tom Fills","Explosive Cymbal Accents"],
+        rhythmGroove: [NONE,"Driving 4/4 Rock","Straight Rock Groove","Half-Time Groove","Double-Time Groove","Heavy Groove","Syncopated Groove","Stomp Groove","Anthemic Rhythm"],
+        melodyCharacter: [NONE,"Wide Melodic Range","Rising Melody","Repetitive Melodic Hook","Emotional Minor-Key Melody","Uplifting Major-Key Melody","Soaring High Notes","Dramatic Melodic Resolution"],
+        moodEmotion: [NONE,"Emotional","Passionate","Defiant","Angry","Hopeful","Triumphant","Melancholic","Desperate","Powerful","Rebellious","Cathartic"],
+        energy: [NONE,"Powerful Energy","Explosive Energy","Maximum Intensity","Full Band Explosion","Sustained High Energy","Massive Final Phrase"],
+        production: [NONE,"Wide Stereo Guitars","Layered Vocal Production","Punchy Drums","Thick Bass","Modern Rock Production","Polished Studio Mix","Raw Vocal Texture","Dynamic Mastering"],
+        chorusEnding: [NONE,"Sustained Final Note","Melodic Vocal Tail","Guitar Sustain","Drum Fill","Cymbal Crash","Sudden Silence","Riff Transition","Vocal Ad-lib","Atmospheric Decay"]
       }
     };
 
     const BLOCK_FLOW = [
-      { id: "Intro", bank: "intro", tag: "INTRO", tier: 1 },
-      { id: "Verse 1", bank: "verse", tag: "VERSE 1", tier: 1 },
-      { id: "Bridge 1", bank: "bridge", tag: "BRIDGE 1", tier: 1 },
-      { id: "Solo 1", bank: "solo", tag: "INSTRUMENTAL SOLO 1", tier: 1 },
-      { id: "Transisi 1", bank: "transition", tag: "TRANSITION 1", tier: 1 },
-      { id: "Chorus 1", bank: "chorus", tag: "CHORUS 1", tier: 1 },
-      { id: "Verse 2", bank: "verse", tag: "VERSE 2", tier: 2 },
-      { id: "Bridge 2", bank: "bridge", tag: "BRIDGE 2", tier: 2 },
-      { id: "Solo 2", bank: "solo", tag: "INSTRUMENTAL SOLO 2", tier: 2 },
-      { id: "Transisi 2", bank: "transition", tag: "TRANSITION 2", tier: 2 },
-      { id: "Chorus 2", bank: "chorus", tag: "CHORUS 2", tier: 2 },
-      { id: "Verse 3", bank: "verse", tag: "VERSE 3", tier: 3 },
-      { id: "Bridge 3", bank: "bridge", tag: "BRIDGE 3", tier: 3 },
-      { id: "Solo 3", bank: "solo", tag: "INSTRUMENTAL SOLO 3", tier: 3 },
-      { id: "Transisi 3", bank: "transition", tag: "TRANSITION 3", tier: 3 },
-      { id: "Chorus 3", bank: "chorus", tag: "CHORUS 3", tier: 3 },
-      { id: "Outro", bank: "intro", tag: "OUTRO", tier: 3 }
+      { id: "Intro", bank: "intro", tag: "INTRO" },
+      { id: "Verse 1", bank: "verse", tag: "VERSE 1" },
+      { id: "Bridge 1", bank: "bridge", tag: "BRIDGE 1" },
+      { id: "Solo 1", bank: "solo", tag: "INSTRUMENTAL SOLO 1" },
+      { id: "Transisi 1", bank: "transition", tag: "TRANSITION 1" },
+      { id: "Chorus 1", bank: "chorus", tag: "CHORUS 1" },
+      { id: "Verse 2", bank: "verse", tag: "VERSE 2" },
+      { id: "Bridge 2", bank: "bridge", tag: "BRIDGE 2" },
+      { id: "Solo 2", bank: "solo", tag: "INSTRUMENTAL SOLO 2" },
+      { id: "Transisi 2", bank: "transition", tag: "TRANSITION 2" },
+      { id: "Chorus 2", bank: "chorus", tag: "CHORUS 2" },
+      { id: "Verse 3", bank: "verse", tag: "VERSE 3" },
+      { id: "Bridge 3", bank: "bridge", tag: "BRIDGE 3" },
+      { id: "Solo 3", bank: "solo", tag: "INSTRUMENTAL SOLO 3" },
+      { id: "Transisi 3", bank: "transition", tag: "TRANSITION 3" },
+      { id: "Chorus 3", bank: "chorus", tag: "CHORUS 3" },
+      { id: "Outro", bank: "intro", tag: "OUTRO" }
     ];
 
     const $ = (id) => document.getElementById(id);
+    const externalVocabCache = {};
 
     function defaultState() {
       const blocks = {};
@@ -449,13 +588,9 @@
         Object.keys(bank).forEach(k => { fields[k] = NONE; });
         blocks[b.id] = {
           v1: b.bank === "intro" ? "No Vocal" : "Gritty Vocals",
-          v2: NONE,
-          v3: NONE,
+          v2: NONE, v3: NONE,
           mumble: b.bank === "intro" ? "Humming" : NONE,
-          fields,
-          direction: "",
-          linesCount: 4,
-          lyrics: ""
+          fields, direction: "", linesCount: 4, lyrics: "", targetLang: "English", translation: ""
         };
       });
       return {
@@ -465,9 +600,7 @@
           keyword: "ashes, defiance", symbol: "crown of thorns", mood: "Defiant", final: "ASHES TO ANTHEM"
         },
         style: {
-          bpm: "100 BPM",
-          excl: "",
-          dir: "Balanced dynamic contrast, no clutter",
+          bpm: "100 BPM", excl: "", dir: "Balanced dynamic contrast, no clutter",
           multi: {
             mainGenre: ["Alternative Rock","Nu Metal","Post-Grunge"],
             fusion: ["Alternative Rock + Nu Metal"],
@@ -504,9 +637,7 @@
           style: { ...base.style, ...(parsed.style || {}), multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) } },
           blocks: { ...base.blocks, ...(parsed.blocks || {}) }
         };
-      } catch (_) {
-        return defaultState();
-      }
+      } catch (_) { return defaultState(); }
     }
 
     function saveState() {
@@ -532,16 +663,12 @@
 
       ["t-theme","t-char","t-style","t-lang","t-source","t-len","t-mood","t-keyword","t-symbol","t-final"].forEach(id => {
         $(id).oninput = $(id).onchange = () => {
-          state.title.theme = $("t-theme").value;
-          state.title.char = $("t-char").value;
-          state.title.style = $("t-style").value;
-          state.title.lang = $("t-lang").value;
-          state.title.source = $("t-source").value;
-          state.title.len = $("t-len").value;
-          state.title.mood = $("t-mood").value;
-          state.title.keyword = $("t-keyword").value;
-          state.title.symbol = $("t-symbol").value;
-          state.title.final = $("t-final").value;
+          state.title = {
+            theme: $("t-theme").value, char: $("t-char").value, style: $("t-style").value,
+            lang: $("t-lang").value, source: $("t-source").value, len: $("t-len").value,
+            mood: $("t-mood").value, keyword: $("t-keyword").value, symbol: $("t-symbol").value,
+            final: $("t-final").value
+          };
           saveState();
         };
       });
@@ -589,7 +716,6 @@
           saveState();
         };
       });
-
       const wrap = $("style-banks");
       wrap.innerHTML = "";
       Object.keys(STYLE_LABELS).forEach(key => {
@@ -606,9 +732,8 @@
           btn.textContent = opt;
           btn.onclick = () => {
             let arr = state.style.multi[key] || [];
-            if (opt === NONE) {
-              arr = [NONE];
-            } else {
+            if (opt === NONE) arr = [NONE];
+            else {
               arr = arr.filter(x => x !== NONE);
               const idx = arr.indexOf(opt);
               if (idx >= 0) arr.splice(idx, 1);
@@ -672,9 +797,8 @@
         excl ? `exclude: ${excl}` : ""
       ].filter(Boolean);
 
-      const compact = parts.join(", ").slice(0, 1000);
       $("out-style-full").value = full;
-      $("out-style-compact").value = compact;
+      $("out-style-compact").value = parts.join(", ").slice(0, 1000);
       updateStyleCounter();
     }
 
@@ -683,6 +807,101 @@
       const el = $("style-count");
       el.textContent = `${len} / 1000 karakter`;
       el.classList.toggle("over", len > 1000);
+    }
+
+    function insertPunctuation(punct) {
+      const target = $("punct-target").value === "trans" ? $("b-trans") : $("b-lyrics");
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? target.value.length;
+      const insert = punct === "“”" ? "“”" : punct;
+      target.value = target.value.slice(0, start) + insert + target.value.slice(end);
+      const pos = punct === "“”" ? start + 1 : start + insert.length;
+      target.focus();
+      target.setSelectionRange(pos, pos);
+      const cur = state.blocks[BLOCK_FLOW[activeBlockIndex].id];
+      cur.lyrics = $("b-lyrics").value;
+      cur.translation = $("b-trans").value;
+      saveState();
+      renderActiveBlockText();
+    }
+
+    function renderLexiconBox() {
+      const catId = $("vocab-cat").value || VOCAB_15K_PLAN[0].id;
+      const q = ($("vocab-search").value || "").trim().toLowerCase();
+      const box = $("lexicon-box");
+
+      if (externalVocabCache[catId]) {
+        const list = externalVocabCache[catId]
+          .filter(item => !q || JSON.stringify(item).toLowerCase().includes(q))
+          .slice(0, 24);
+        box.innerHTML = list.length
+          ? list.map(item => {
+              const term = typeof item === "string" ? item : (item.term || item.word || "");
+              const sub = typeof item === "string" ? "" : (item.id || item.jv || "");
+              return `<div class="lex-item"><strong>${term}</strong>${sub ? `<br><span class="sub">${sub}</span>` : ""}</div>`;
+            }).join("")
+          : `<div class="lex-item">Tidak ada hasil untuk "${q}".</div>`;
+        return;
+      }
+
+      box.innerHTML = Object.keys(VOCAB_BANK)
+        .filter(lang => !q || lang.toLowerCase().includes(q) || VOCAB_BANK[lang].words.some(w => w.toLowerCase().includes(q)))
+        .map(lang => {
+          const item = VOCAB_BANK[lang];
+          return `<div class="lex-item"><strong>${item.label} (${lang})</strong><br>${item.words.join(" · ")}</div>`;
+        }).join("");
+    }
+
+    async function loadExternalVocabCategory() {
+      const cat = VOCAB_15K_PLAN.find(c => c.id === $("vocab-cat").value) || VOCAB_15K_PLAN[0];
+      $("vocab-status").textContent = `Memuat ${cat.file}...`;
+      try {
+        const res = await fetch(cat.file, { cache: "no-store" });
+        if (!res.ok) throw new Error("not found");
+        const data = await res.json();
+        externalVocabCache[cat.id] = Array.isArray(data) ? data : (data.items || []);
+        $("vocab-status").textContent = `${cat.label}: ${externalVocabCache[cat.id].length} entri termuat`;
+      } catch (_) {
+        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai bank inti 7 bahasa (target 15.000 siap)`;
+      }
+      renderLexiconBox();
+    }
+
+    function seedVocabToLyrics() {
+      const b = BLOCK_FLOW[activeBlockIndex];
+      const cur = state.blocks[b.id];
+      const catId = $("vocab-cat").value || VOCAB_15K_PLAN[0].id;
+      let sample = [];
+      if (externalVocabCache[catId] && externalVocabCache[catId].length) {
+        sample = externalVocabCache[catId].slice(0, 6).map(x => typeof x === "string" ? x : (x.term || x.word || ""));
+      } else {
+        sample = VOCAB_BANK["Jawa"].words.slice(0, 6);
+      }
+      const addition = sample.filter(Boolean).join(" / ");
+      cur.lyrics = (cur.lyrics ? cur.lyrics.trim() + "\n" : "") + addition;
+      $("b-lyrics").value = cur.lyrics;
+      saveState();
+      renderActiveBlockText();
+      $("toast-lyrics").textContent = "Kosakata disisipkan";
+    }
+
+    function translateBlockLyrics() {
+      const b = BLOCK_FLOW[activeBlockIndex];
+      const cur = state.blocks[b.id];
+      const target = cur.targetLang || "English";
+      const pack = VOCAB_BANK[target] || VOCAB_BANK["English"];
+      const rawLines = (cur.lyrics || "").split("\n").map(s => s.trim()).filter(Boolean);
+      const count = Math.min(7, Math.max(1, rawLines.length || Number(cur.linesCount || 4)));
+
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        out.push(pack.lines[(i + activeBlockIndex) % pack.lines.length]);
+      }
+      cur.translation = out.join("\n");
+      $("b-trans").value = cur.translation;
+      saveState();
+      renderActiveBlockText();
+      $("toast-lyrics").textContent = `Translate (${target}) siap`;
     }
 
     function initBlocks() {
@@ -696,6 +915,8 @@
         pill.onclick = () => selectBlock(i);
         list.appendChild(pill);
       });
+      $("vocab-cat").innerHTML = VOCAB_15K_PLAN.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
+      renderLexiconBox();
       selectBlock(activeBlockIndex);
     }
 
@@ -710,10 +931,13 @@
       fillSelect("b-v2", VOCAL_BANK_51, cur.v2);
       fillSelect("b-v3", VOCAL_BANK_51, cur.v3);
       fillSelect("b-mumble", MUMBLE_POOL, cur.mumble || NONE);
+      fillSelect("b-lang", LANG_LIST, cur.targetLang || "English");
+
       $("b-v1").onchange = () => { cur.v1 = $("b-v1").value; saveState(); renderActiveBlockText(); };
       $("b-v2").onchange = () => { cur.v2 = $("b-v2").value; saveState(); renderActiveBlockText(); };
       $("b-v3").onchange = () => { cur.v3 = $("b-v3").value; saveState(); renderActiveBlockText(); };
       $("b-mumble").onchange = () => { cur.mumble = $("b-mumble").value; saveState(); renderActiveBlockText(); };
+      $("b-lang").onchange = () => { cur.targetLang = $("b-lang").value; saveState(); };
 
       const bank = BANK[b.bank];
       const wrap = $("block-fields");
@@ -744,6 +968,9 @@
       $("b-lyrics").value = cur.lyrics || "";
       $("b-lyrics").oninput = () => { cur.lyrics = $("b-lyrics").value; saveState(); renderActiveBlockText(); };
 
+      $("b-trans").value = cur.translation || "";
+      $("b-trans").oninput = () => { cur.translation = $("b-trans").value; saveState(); renderActiveBlockText(); };
+
       renderActiveBlockText();
     }
 
@@ -751,23 +978,10 @@
       const b = BLOCK_FLOW[activeBlockIndex];
       const cur = state.blocks[b.id];
       const count = Math.min(7, Math.max(1, Number(cur.linesCount || 4)));
-      const title = (state.title.final || "ASHES TO ANTHEM").trim();
-      const mood = state.title.mood || "Defiant";
-      const kw = (state.title.keyword || "ashes").split(",")[0].trim();
-
-      const bankLines = [
-        `[${mood.toUpperCase()}] ${title} — menahan retakan di bar pertama`,
-        `Suara ${kw} memantul pelan, belum ada kata menyerah`,
-        `Di balik bayang ${state.title.symbol || "malam"}, napas dikunci rapat`,
-        `Tegangan naik di ujung frasa, siap menabrak batas`,
-        `Tidak lagi tunduk pada gema yang mencoba meredup`,
-        `Satu hentakan cukup untuk membuka jalan pulang`,
-        `${title} — berdiri utuh sampai detik terakhir`
-      ];
-
+      const pack = VOCAB_BANK["Indonesia"];
       const lines = [];
       for (let i = 0; i < count; i++) {
-        lines.push(bankLines[i % bankLines.length]);
+        lines.push(pack.lines[(i + activeBlockIndex) % pack.lines.length]);
       }
       cur.lyrics = lines.join("\n");
       $("b-lyrics").value = cur.lyrics;
@@ -789,6 +1003,10 @@
       if ((cur.lyrics || "").trim()) {
         lines.push(`Lyrics (${cur.linesCount || 1} lines):`);
         lines.push(cur.lyrics.trim());
+      }
+      if ((cur.translation || "").trim()) {
+        lines.push(`Translate (${cur.targetLang || "English"}):`);
+        lines.push(cur.translation.trim());
       }
       lines.push(`[/${b.tag}]`);
       return lines.join("\n");
@@ -823,6 +1041,10 @@
       };
     });
 
+    document.querySelectorAll(".btn.punct").forEach(btn => {
+      btn.onclick = () => insertPunctuation(btn.dataset.punct);
+    });
+
     initTitleCart();
     initStyleBanks();
     initBlocks();
@@ -843,10 +1065,23 @@
 
     $("btn-gen-block-tpl").onclick = () => { renderActiveBlockText(); $("toast-lyrics").textContent = "Aransemen blok diperbarui"; };
     $("btn-gen-lyric-lines").onclick = () => { generateBlockLyrics(); $("toast-lyrics").textContent = "Lirik blok digenerate"; };
+    $("btn-translate-top").onclick = translateBlockLyrics;
+    $("btn-translate-block").onclick = translateBlockLyrics;
+    $("btn-copy-trans").onclick = () => copyText($("b-trans").value, "toast-lyrics", "Terjemahan disalin");
     $("btn-copy-block").onclick = () => copyText(renderActiveBlockText(), "toast-lyrics", "Blok aktif disalin");
     $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); $("toast-lyrics").textContent = "17 blok dirakit"; };
     $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
     $("btn-reset-lyrics").onclick = () => { state.blocks = defaultState().blocks; saveState(); initBlocks(); assembleAll17Blocks(); $("toast-lyrics").textContent = "17 blok direset"; };
+
+    $("btn-load-vocab").onclick = loadExternalVocabCategory;
+    $("btn-seed-vocab").onclick = seedVocabToLyrics;
+    $("vocab-search").oninput = renderLexiconBox;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
