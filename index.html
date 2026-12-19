@@ -638,6 +638,49 @@
       $("fmtPills").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.f===fmt));
       genOut();
     };
+    if (typeof genMode === "undefined") var genMode = "Simple";
+if (typeof modePunc === "undefined") var modePunc = { Simple: [".", ","], Dramatic: [",", "?", "!"] };
+
+function trimSimple(line, maxWords = 8) {
+  const clean = String(line || "").replace(/[“”"]/g, "").replace(/[.!?,—]+$/g, "").trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  return words.length <= maxWords ? clean : words.slice(0, maxWords).join(" ");
+}
+function getEndKey(line) {
+  const words = String(line || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().split(/\s+/);
+  const last = words[words.length - 1] || "";
+  return last.slice(-2);
+}
+function pickRhymingLines(candidates, count, seed = 1) {
+  const groups = {};
+  candidates.forEach(line => {
+    const key = getEndKey(line);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(line);
+  });
+  let validKeys = Object.keys(groups).filter(k => groups[k].length >= 2);
+  if (!validKeys.length) validKeys = Object.keys(groups);
+  validKeys.sort((a, b) => groups[b].length - groups[a].length);
+  const chosenKey = validKeys[(seed - 1) % validKeys.length] || "";
+  const bestGroup = groups[chosenKey] || candidates;
+  const result = [];
+  for (let i = 0; i < count; i++) result.push(bestGroup[(i + seed) % bestGroup.length]);
+  return result;
+}
+function applyPunc(line, idx, total) {
+  const clean = String(line || "").replace(/[.!?,—\s]+$/g, "").trim();
+  const pool = (modePunc && modePunc[genMode]) ? modePunc[genMode] : [".", ","];
+  if (!pool.length) return clean;
+  if (genMode === "Simple") {
+    if (idx === total - 1 && pool.includes(".")) return `${clean}.`;
+    if (idx % 2 === 1 && pool.includes(",")) return `${clean},`;
+    return pool.includes(".") ? `${clean}.` : clean;
+  }
+  if (idx === total - 1 && pool.includes("!")) return `${clean}!`;
+  if (idx % 4 === 2 && pool.includes("?")) return `${clean}?`;
+  if (idx % 4 === 3 && pool.includes("!")) return `${clean}!`;
+  return pool.includes(",") ? `${clean},` : `${clean}${pool[idx % pool.length]}`;
+}
     function genOut(){
         if(genMode==="Simple"){
     const rawAll=[
