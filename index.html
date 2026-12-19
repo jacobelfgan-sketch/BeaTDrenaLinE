@@ -1030,5 +1030,40 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch (_) {}
 });
 </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    const addBtn = document.getElementById("bdAddSingle");
+    const lineInp = document.getElementById("bdProgLine");
+    const pSel = document.getElementById("bdProgSel");
+    if (!addBtn || !lineInp || document.getElementById("bdDelChord")) return;
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.id = "bdDelChord";
+    delBtn.className = "pill";
+    delBtn.textContent = "- Chord";
+
+    const rstBtn = document.createElement("button");
+    rstBtn.type = "button";
+    rstBtn.id = "bdRstChord";
+    rstBtn.className = "pill";
+    rstBtn.textContent = "Reset";
+
+    addBtn.insertAdjacentElement("afterend", delBtn);
+    delBtn.insertAdjacentElement("afterend", rstBtn);
+
+    delBtn.onclick = () => {
+      const parts = (lineInp.value || "").split(/\s*-\s*/).map(s => s.trim()).filter(Boolean);
+      parts.pop();
+      lineInp.value = parts.join(" - ");
+    };
+
+    rstBtn.onclick = () => {
+      lineInp.value = pSel ? (pSel.value || "") : "";
+    };
+  } catch (_) {}
+});
+</script>
 </body>
 </html>
