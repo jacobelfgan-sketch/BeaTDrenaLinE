@@ -639,15 +639,28 @@
       genOut();
     };
     function genOut(){
-      const n=+$("lenRng").value||16, a=curAlb(), t=curTit(), p=POOL[lang], lines=[];
-      $("takeChip").textContent=`TAKE #${oSeed}`;
-      for(let i=0;i<n;i++){
-        if(i===0)lines.push(p.o[(oSeed+i)%p.o.length](a,t));
-        else if(i===n-1)lines.push(p.c[(oSeed+i)%p.c.length](t));
-        else if(i%4===3)lines.push(p.h[(oSeed+i)%p.h.length](t));
-        else lines.push(p.m[(oSeed+i*3)%p.m.length](t));
-      }
-      $("out").value=lines.join("\n");
+        if(genMode==="Simple"){
+    const rawAll=[
+      ...p.o.map(fn=>fn(a,t)),
+      ...p.m.map(fn=>fn(t)),
+      ...p.c.map(fn=>fn(t)),
+      ...p.h.map(fn=>fn(t))
+    ];
+    const rotated=rawAll.map((_,i)=>trimSimple(rawAll[(i+oSeed)%rawAll.length],8));
+    const rhymed=pickRhymingLines(rotated,n,oSeed);
+    $("out").value=rhymed.map((ln,i)=>applyPunc(ln,i,n)).join("\n");
+    return;
+  }
+  const lines=[];
+  for(let i=0;i<n;i++){
+    let raw="";
+    if(i===0)raw=p.o[(oSeed+i)%p.o.length](a,t);
+    else if(i===n-1)raw=p.c[(oSeed+i)%p.c.length](t);
+    else if(i%4===3)raw=p.h[(oSeed+i)%p.h.length](t);
+    else raw=p.m[(oSeed+i*3)%p.m.length](t);
+    lines.push(applyPunc(raw,i,n));
+  }
+  $("out").value=lines.join("\n");
     }
     $("outGen").onclick=()=>{genOut();toast(`Generate TAKE #${oSeed}`)};
     $("outRef").onclick=()=>{oSeed++;genOut();toast(`TAKE #${oSeed}`)};
