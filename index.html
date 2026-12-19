@@ -744,6 +744,28 @@ $("puncPills").onclick = e => {
   $("puncPills").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   genOut();
 };
+    if (typeof applyPunc !== "function") {
+  window.applyPunc = function (line, i, n) {
+    let s = String(line || "").trim();
+    if (!s) return "";
+    if (puncMode === "clean") return s.replace(/[.,!?;:—-]+$/g, "");
+    if (puncMode === "dash") {
+      const base = s.replace(/[.,!?;:—-]+$/g, "");
+      if (i % 4 === 2) return base + "?";
+      if (i % 4 === 3) return base + "!";
+      return base + (i % 2 === 0 ? " —" : ".");
+    }
+    if (puncMode === "comma") {
+      const words = s.split(/\s+/);
+      if (!s.includes(",") && words.length >= 4) {
+        const mid = Math.floor(words.length / 2);
+        s = words.slice(0, mid).join(" ") + ", " + words.slice(mid).join(" ");
+      }
+      return s.replace(/[.!?]+$/g, "") + (i === n - 1 ? "." : ",");
+    }
+    return s;
+  };
+}
     function renderDraftSel(pick){
       const ks=Object.keys(dMap);
       $("draftSel").innerHTML=ks.length?ks.map(k=>{
