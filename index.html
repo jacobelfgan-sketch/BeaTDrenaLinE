@@ -2,1407 +2,647 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE — Studio Builder</title>
-  <meta name="theme-color" content="#0d0d12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeaTDrenaLinE — Master Song Builder</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f1117" />
   <style>
-    :root{
-      --bg:#0d0d12;--card:#16161f;--card2:#1e1e2b;--line:#2b2b3d;
-      --txt:#f2f2f7;--mut:#9a9ab0;--acc:#ff3355;--acc2:#ff5c77;--ok:#22c55e;
+    :root {
+      --bg: #0f1117;
+      --panel: #171a24;
+      --panel-2: #1e2331;
+      --line: #2d3448;
+      --text: #eef1f8;
+      --muted: #9aa4bc;
+      --accent: #e11d48;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
     }
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{
-      margin:0;background:var(--bg);color:var(--txt);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      padding:14px 12px 48px;display:flex;justify-content:center;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
     }
-    .app{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
-    header{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
-    .brand{font-size:1.25rem;font-weight:900;letter-spacing:.5px}
-    .brand span{color:var(--acc)}
-    .badge{
-      font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:999px;
-      background:#2a1520;color:var(--acc2);border:1px solid #4d1f30;
+    .app { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .card{
-      background:var(--card);border:1px solid var(--line);border-radius:16px;
-      padding:14px;display:flex;flex-direction:column;gap:10px;
-      box-shadow:0 8px 24px rgba(0,0,0,.35);
+    h1 { margin: 0; font-size: 18px; letter-spacing: .4px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab, .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .card-hd h2{margin:0;font-size:.9rem;letter-spacing:.6px;text-transform:uppercase;color:#fff}
-    .chip{
-      font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;
-      background:var(--card2);border:1px solid var(--line);color:#e4e4ef;white-space:nowrap;
+    .tab.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .btn.primary { background: var(--accent-2); color: #061018; border-color: var(--accent-2); font-weight: 600; }
+    .btn.ok { background: var(--ok); color: #06140b; border-color: var(--ok); font-weight: 600; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .chip.acc{background:#2d141e;border-color:#5c2036;color:var(--acc2)}
-    label{font-size:.76rem;color:var(--mut);font-weight:600;display:block;margin-bottom:4px}
-    input[type="text"],select,textarea{
-      width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);
-      border-radius:10px;padding:10px 11px;font-size:.9rem;outline:none;font-family:inherit;
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
     }
-    input[type="text"]:focus,select:focus,textarea:focus{border-color:var(--acc)}
-    textarea{resize:vertical;line-height:1.45}
-    .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-    button{
-      border:none;border-radius:10px;padding:10px 12px;font-size:.86rem;font-weight:700;
-      cursor:pointer;transition:.15s;color:#fff;background:var(--card2);border:1px solid var(--line);
+    textarea { min-height: 150px; resize: vertical; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
     }
-    button:active{transform:scale(.97)}
-    button.pri{background:var(--acc);border-color:var(--acc)}
-    button.dan{background:#2d161d;border-color:#522331;color:#ff8ea1}
-    button.gh{background:var(--card2);border-color:var(--line);color:#e7e7f2}
-    button.ok{background:#122d1f;border-color:#1f5e3b;color:#7cf0a7}
-    .hint{margin:0;font-size:.76rem;color:var(--mut);line-height:1.4}
-    .box{
-      background:#111119;border:1px solid var(--line);border-radius:12px;padding:10px;
-      display:flex;flex-direction:column;gap:8px;
+    .chip.on { background: rgba(225,29,72,.18); border-color: var(--accent); color: #fff; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .counter { font-size: 12px; color: var(--muted); }
+    .counter.over { color: var(--warn); font-weight: 700; }
+    .order-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .order-pill {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
     }
-    .tags{display:flex;flex-wrap:wrap;gap:6px;max-height:155px;overflow-y:auto;padding-right:2px}
-    .tag{
-      font-size:.74rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line);
-      background:var(--card2);color:var(--mut);cursor:pointer;user-select:none;font-weight:600;
-    }
-    .tag.on{background:#341321;border-color:var(--acc);color:#fff}
-    .ctrl{display:flex;align-items:center;gap:8px}
-    .ctrl input[type="range"]{flex:1;accent-color:var(--acc)}
-    .step{width:34px;height:34px;padding:0;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
-    .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .seg button.on{background:var(--acc);border-color:var(--acc)}
-    .pills{display:flex;gap:6px;flex-wrap:wrap}
-    .pills button{padding:6px 12px;border-radius:999px;font-size:.76rem}
-    .pills button.on{background:var(--acc);border-color:var(--acc)}
-    .pv-line{font-size:.78rem;color:#d6d6e6;line-height:1.45;margin:0}
-    .pv-line b{color:#fff}
-    .toast{
-      position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
-      background:#1d1d29;border:1px solid var(--acc);color:#fff;padding:9px 16px;
-      border-radius:999px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;
-      transition:.2s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.5);
-    }
-    .toast.show{opacity:1;bottom:24px}
-    .divider{height:1px;background:var(--line);margin:2px 0}
+    .order-pill.active { border-color: var(--accent-2); color: var(--accent-2); font-weight: 600; }
+    .hidden { display: none !important; }
+    .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand">BeaT<span>DrenaLinE</span></div>
-      <span class="badge">SUNO STUDIO</span>
+      <div>
+        <h1>BeaTDrenaLinE — Master Song Builder</h1>
+        <div class="sub">3 Keranjang Terpisah • Bank Kategori Suno • 17 Blok Alur Baku</div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-cart="title">1. Judul</button>
+        <button class="tab" data-cart="style">2. Style</button>
+        <button class="tab" data-cart="lyrics">3. Lirik (17 Blok)</button>
+      </div>
     </header>
 
-    <!-- 1. ALBUM & JUDUL -->
-    <section class="card">
-      <div class="card-hd">
-        <h2>1. Album & Judul</h2>
-        <span class="chip acc" id="songCount">0 JUDUL</span>
+    <!-- KERANJANG 1: JUDUL & EKSPRESI -->
+    <section id="cart-title" class="card">
+      <div class="row">
+        <strong>Keranjang 1 — Master Title Builder</strong>
+        <span class="toast" id="toast-title"></span>
       </div>
-      <div>
-        <label>Nama Album</label>
-        <input id="albInp" type="text" placeholder="Contoh: ALIVE" />
+      <div class="grid3">
+        <label>Main Theme
+          <select id="t-theme"></select>
+        </label>
+        <label>Title Character
+          <select id="t-char"></select>
+        </label>
+        <label>Title Style
+          <select id="t-style"></select>
+        </label>
+        <label>Language
+          <select id="t-lang"></select>
+        </label>
+        <label>Title Source
+          <select id="t-source"></select>
+        </label>
+        <label>Title Length
+          <select id="t-len"></select>
+        </label>
       </div>
-      <div class="row2">
-        <button id="albSave" class="pri" type="button">Simpan Album</button>
-        <button id="albDel" class="dan" type="button">Hapus Album</button>
+      <div class="grid2">
+        <label>Keyword / Core Message
+          <input id="t-keyword" type="text" placeholder="contoh: ashes, rebellion, bertahan" />
+        </label>
+        <label>Symbolism / Metaphor
+          <input id="t-symbol" type="text" placeholder="contoh: crown of thorns, static sky" />
+        </label>
+        <label>Emotional Character (Ekspresi Utama)
+          <select id="t-mood"></select>
+        </label>
+        <label>FINAL SONG TITLE
+          <input id="t-final" type="text" placeholder="Ketik atau klik Generate Judul" />
+        </label>
       </div>
-      <div>
-        <label>Album Tersimpan</label>
-        <select id="albSel"></select>
+      <div class="row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" id="btn-gen-title">Generate Judul & Template</button>
+          <button class="btn ok" id="btn-copy-title-final">Copy Judul Final</button>
+          <button class="btn" id="btn-copy-title-tpl">Copy [SONG TITLE BUILDER]</button>
+        </div>
       </div>
-      <div class="divider"></div>
-      <div>
-        <label>Judul Lagu</label>
-        <input id="titInp" type="text" placeholder="Contoh: Fake smile" />
-      </div>
-      <div class="row2">
-        <button id="titSave" class="pri" type="button">Simpan Judul</button>
-        <button id="titDel" class="dan" type="button">Hapus Judul</button>
-      </div>
-      <div>
-        <label>Judul di Album Aktif</label>
-        <select id="titSel"></select>
-      </div>
-      <p class="hint" id="albHint">Pilih/ganti judul untuk memuat 1 paket lagu utuh (Style, Vokal, BPM, Hook & Lirik).</p>
+      <textarea id="out-title" readonly></textarea>
     </section>
 
-    <!-- 2. SUNO STYLE BUILDER -->
-    <section class="card">
-      <div class="card-hd">
-        <h2>2. Suno Style Builder</h2>
-        <span class="chip acc" id="genreCount">0 GENRE</span>
+    <!-- KERANJANG 2: MASTER STYLE -->
+    <section id="cart-style" class="card hidden">
+      <div class="row">
+        <strong>Keranjang 2 — Master Style Builder (Bank 14 Kategori)</strong>
+        <span class="counter" id="style-count">0 / 1000 karakter</span>
       </div>
-
-      <!-- MULTI GENRE -->
-      <div class="box">
-        <div class="row2">
-          <input id="gSearch" type="text" placeholder="Cari genre (nu metal, synth...)" />
-          <button id="gClear" class="dan" type="button">Bersihkan Genre</button>
-        </div>
-        <div class="tags" id="gList"></div>
-        <div class="box" style="background:#0d0d14;padding:8px 10px">
-          <p class="pv-line" id="gInfo"><b>Info Genre:</b> Tap salah satu genre untuk melihat khas, karakter, dan kecocokannya.</p>
-        </div>
+      <div id="style-banks" class="grid2"></div>
+      <div class="grid3">
+        <label>BPM / Tempo Manual
+          <input id="s-bpm" type="text" value="100 BPM" />
+        </label>
+        <label>Vocal Arrangement
+          <input id="s-varr" type="text" value="Clean baritone lead, rap verse, power backing" />
+        </label>
+        <label>Overall Direction
+          <input id="s-dir" type="text" value="Balanced dynamic contrast, no clutter" />
+        </label>
       </div>
-
-      <!-- DUAL VOCAL -->
-      <div class="box">
-        <label style="margin:0">Vocal 1 (Utama — bebas &gt;3 tag)</label>
-        <div class="seg" id="v1Gender">
-          <button type="button" data-g="male" class="on">Male</button>
-          <button type="button" data-g="female">Female</button>
+      <div class="row">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" id="btn-build-style">Rakit Style (≤1000)</button>
+          <button class="btn ok" id="btn-copy-style-compact">Copy Style Suno</button>
+          <button class="btn" id="btn-copy-style-full">Copy [MUSIC STYLE]</button>
         </div>
-        <div class="tags" id="v1Tags"></div>
-
-        <div class="divider"></div>
-        <div class="card-hd">
-          <label style="margin:0">Vocal 2 (Duet Opsional)</label>
-          <button id="v2Toggle" type="button" style="padding:4px 10px;font-size:.74rem">OFF</button>
-        </div>
-        <div id="v2Wrap" style="display:none;flex-direction:column;gap:8px">
-          <div class="seg" id="v2Gender">
-            <button type="button" data-g="male">Male</button>
-            <button type="button" data-g="female" class="on">Female</button>
-          </div>
-          <select id="duetMode">
-            <option value="duet harmony">Duet / Harmoni</option>
-            <option value="call and response">Call & Response</option>
-            <option value="rap versus melodic chorus">Rap vs Melodic Chorus</option>
-            <option value="clean versus harsh contrast">Clean vs Harsh Contrast</option>
-          </select>
-          <div class="tags" id="v2Tags"></div>
-        </div>
+        <span class="toast" id="toast-style"></span>
       </div>
-
-      <!-- BPM 20-200 -->
-      <div class="box">
-        <label style="margin:0">Tempo BPM (20–200)</label>
-        <div class="ctrl">
-          <button class="step" id="bpmDec" type="button">-</button>
-          <input id="bpmRng" type="range" min="20" max="200" value="100" />
-          <button class="step" id="bpmInc" type="button">+</button>
-          <span class="chip acc" id="bpmVal">100 BPM</span>
-        </div>
-        <button id="bpmClickBtn" class="gh" type="button">Test Klik BPM</button>
-      </div>
-
-      <!-- LIVE PREVIEW & OUTPUT -->
-      <div class="box" id="stylePreview">
-        <p class="pv-line" id="pvGenre"><b>Genre:</b> -</p>
-        <p class="pv-line" id="pvVocal"><b>Vocal:</b> -</p>
-        <p class="pv-line" id="pvBpm"><b>Tempo:</b> 100 BPM · Mid / Groove</p>
-      </div>
-      <textarea id="styleOut" rows="4" placeholder="Style prompt Suno otomatis..."></textarea>
-      <div class="row2">
-        <button id="styleCopy" class="pri" type="button">Copy Style</button>
-        <button id="top5Copy" class="gh" type="button">Salin Top 5 Genre</button>
-      </div>
+      <label>Prompt Ringkas Suno (Siap Paste)
+        <textarea id="out-style-compact" style="min-height:86px;"></textarea>
+      </label>
+      <label>Arsip Lengkap [MUSIC STYLE]
+        <textarea id="out-style-full" readonly style="min-height:170px;"></textarea>
+      </label>
     </section>
 
-    <!-- 3. CHORUS HOOK -->
-    <section class="card">
-      <div class="card-hd">
-        <h2>3. Chorus Hook</h2>
-        <span class="chip acc" id="hookChip">4 BARIS</span>
+    <!-- KERANJANG 3: 17 BLOK LIRIK & ARANSEMEN -->
+    <section id="cart-lyrics" class="card hidden">
+      <div class="row">
+        <strong>Keranjang 3 — Alur 17 Blok</strong>
+        <span class="toast" id="toast-lyrics"></span>
       </div>
-      <div class="ctrl">
-        <button class="step" id="hookDec" type="button">-</button>
-        <input id="hookRng" type="range" min="4" max="10" value="4" />
-        <button class="step" id="hookInc" type="button">+</button>
+      <div id="block-order" class="order-list"></div>
+      <div class="row">
+        <strong id="active-block-title">Intro</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" id="btn-gen-block">Generate Blok Aktif</button>
+          <button class="btn" id="btn-copy-block">Copy Blok Aktif</button>
+          <button class="btn ok" id="btn-assemble-all">Rakit 17 Blok ke Bawah</button>
+          <button class="btn" id="btn-copy-all">Copy Semua Lirik</button>
+        </div>
       </div>
-      <div class="row2">
-        <button id="hookGen" class="pri" type="button">Generate Hook</button>
-        <button id="hookRef" class="gh" type="button">Refresh Hook</button>
-      </div>
-      <textarea id="hookOut" rows="4"></textarea>
-    </section>
-
-    <!-- 4. GENERATE & VARIASI -->
-    <section class="card">
-      <div class="card-hd">
-        <h2>4. Generate & Variasi</h2>
-        <span class="chip acc" id="takeChip">TAKE #1</span>
-      </div>
-      <div class="seg" id="langSeg">
-        <button type="button" data-l="ID">ID</button>
-        <button type="button" data-l="EN" class="on">EN</button>
-      </div>
-      <div class="pills" id="fmtPills">
-        <button type="button" data-f="Lirik" class="on">Lirik</button>
-        <button type="button" data-f="Cerita">Cerita</button>
-        <button type="button" data-f="Puisi">Puisi</button>
-        <button type="button" data-f="Pantun">Pantun</button>
-        <button type="button" data-f="Esai">Esai</button>
-      </div>
-      <div class="ctrl">
-        <button class="step" id="lenDec" type="button">-</button>
-        <input id="lenRng" type="range" min="6" max="32" value="16" />
-        <button class="step" id="lenInc" type="button">+</button>
-        <span class="chip" id="lenVal">16</span>
-      </div>
-      <div id="modeSeg" class="seg" role="group" aria-label="Mode Lirik" style="display:flex;gap:8px;margin:10px 0;">
-  <button type="button" data-m="Simple" class="on" style="flex:1;padding:10px;border-radius:10px;border:1px solid #3a3d4d;background:#e11d48;color:#fff;font-weight:700;">Simple</button>
-  <button type="button" data-m="Dramatic" style="flex:1;padding:10px;border-radius:10px;border:1px solid #3a3d4d;background:#181a22;color:#e5e7eb;font-weight:700;">Dramatic</button>
-</div>
-      <div class="pills" id="puncPills" style="margin-bottom:8px;">
-  <button type="button" class="pill on" data-p="auto">Auto</button>
-  <button type="button" class="pill" data-p="comma">Koma (,)</button>
-  <button type="button" class="pill" data-p="dash">Dash (—)</button>
-  <button type="button" class="pill" data-p="clean">Polos</button>
-</div>
-      <div class="row3">
-        <button id="outGen" class="pri" type="button">Generate</button>
-        <button id="outRef" class="gh" type="button">Refresh</button>
-        <button id="outPrev" class="gh" type="button">Prev Take</button>
-      </div>
-      <div class="row3">
-        <button id="draftSave" class="pri" type="button">Simpan Draft</button>
-        <button id="draftLoad" class="gh" type="button">Muat Draft</button>
-        <button id="draftDel" class="dan" type="button">Hapus Draft</button>
-      </div>
-      <div>
-        <label>Draft Paket Tersimpan</label>
-        <select id="draftSel"></select>
-      </div>
-      <textarea id="out" rows="9"></textarea>
-      <button id="copyAll" class="pri" type="button">Copy Hasil Lirik</button>
+      <div id="block-fields" class="grid3"></div>
+      <label>Catatan / Draf Teks Blok Aktif
+        <textarea id="out-block" style="min-height:140px;"></textarea>
+      </label>
+      <label>Master Arrangement (17 Blok Urut)
+        <textarea id="out-all-lyrics" style="min-height:240px;"></textarea>
+      </label>
     </section>
   </div>
 
-  <div class="toast" id="toast"></div>
-
   <script>
-    const $=id=>document.getElementById(id);
-    const toast=m=>{const el=$("toast");el.textContent=m;el.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove("show"),1800)};
-
-    const GENRE_DATA={
-      "Alternative Rock":"Dinamis clean-ke-distorsi, emosional. Cocok untuk verse introspektif & chorus lepas.",
-      "Hard Rock":"Riff gitar tebal, drum punchy, energi panggung. Cocok untuk lagu anthemic bertenaga.",
-      "Classic Rock":"Groove vintage, solo gitar melodis. Cocok untuk intro ikonik & reff mudah diingat.",
-      "Progressive Rock":"Struktur kompleks, perubahan tempo/birama. Cocok untuk bridge panjang & eksperimental.",
-      "Post-Grunge":"Baritone emosional, gitar berat tapi radio-friendly. Cocok untuk dinamika sedih-ke-meledak.",
-      "Grunge":"Mentah, kotor, penuh angst & gitar fuzz. Cocok untuk verse gelap dan chorus berteriak.",
-      "Indie Rock":"Gitar jangly/lo-fi, nuansa intim & unik. Cocok untuk storytelling ringan.",
-      "Arena Rock":"Skala besar, chant/gang vocal, chorus megah. Cocok untuk final chorus klimaks.",
-      "Blues Rock":"Riff pentatonik berjiwa, feel groovy. Cocok untuk solo gitar & verse santai bertenaga.",
-      "Southern Rock":"Gitar slide/twangy, rasa jalanan hangat. Cocok untuk intro santai ke reff berat.",
-      "Heavy Metal":"Gitar down-tuned tajam, double bass mantap. Cocok untuk breakdown & chorus agresif.",
-      "Alternative Metal":"Modern, memadukan riff berat & melodi luas. Cocok untuk transisi clean ke scream.",
-      "Progressive Metal":"Teknis, sinkopasi ketat, aransemen dalam. Cocok untuk riff ganjil & solo cepat.",
-      "Symphonic Metal":"Metal berat + orkestra megah. Cocok untuk chorus epik & intro sinematik.",
-      "Melodic Metal":"Riff berat dengan lead/vokal sangat melodis. Cocok untuk hook panjang yang menempel.",
-      "Gothic Metal":"Gelap, atmosferik, romantis kelam. Cocok untuk duet vokal pria-wanita.",
-      "Nu Metal":"Riff stop-start, rap verse, turntable/scratch, groove berat. Cocok untuk hook eksplosif.",
-      "Power Metal":"Tempo cepat, vokal tinggi, heroik. Cocok untuk klimaks anthem berenergi penuh.",
-      "Doom Metal":"Lambat, berat, gelap & menyesakkan. Cocok untuk atmosfer kelam di bawah 80 BPM.",
-      "Industrial Metal":"Riff mekanis, synth dingin, drum tajam. Cocok untuk nuansa futuristik agresif.",
-      "Classical":"Instrumen akustik klasik, harmoni kaya. Cocok untuk intro/outro elegan.",
-      "Orchestral":"Ansambel string/brass penuh. Cocok untuk memperbesar skala chorus atau bridge.",
-      "Symphonic Orchestra":"Orkestra simfoni megah dan berlapis. Cocok untuk klimaks sinematik besar.",
-      "Cinematic Orchestra":"Dramatis seperti skor film layar lebar. Cocok untuk build-up menuju drop.",
-      "Epic Orchestral":"Perkusi besar, choir & brass menggelegar. Cocok untuk trailer & final chorus.",
-      "Neo-Classical":"Harmoni klasik dengan sentuhan modern/cepat. Cocok untuk arpeggio & solo dramatis.",
-      "Baroque":"Kontrapung rapi, harpsichord/string rapat. Cocok untuk intro unik bernuansa gothic.",
-      "Romantic Classical":"Ekspresif, emosional, dinamika lebar. Cocok untuk bridge haru sebelum klimaks.",
-      "Chamber Music":"Ansambel kecil (string quartet), intim. Cocok untuk verse tenang atau akustik.",
-      "Contemporary Classical":"Klasik modern eksperimental. Cocok untuk tekstur latar artistik.",
-      "Cinematic Rock":"Rock emosional berpadu atmosfer film. Cocok untuk lagu bertema perjuangan.",
-      "Epic Cinematic":"Build-up raksasa, perkusi menghentak. Cocok untuk intro dramatis & outro besar.",
-      "Dark Ambient":"Drone rendah, ruang gelap & misterius. Cocok untuk intro/interlude menegangkan.",
-      "Atmospheric":"Pad luas, reverb panjang, melayang. Cocok untuk transisi antar bagian lagu.",
-      "Film Score":"Musik latar bercerita, penuh ketegangan. Cocok untuk dinamika naik-turun.",
-      "Trailer Music":"Hit perkusi besar, riser cepat, klimaks singkat. Cocok untuk pembuka berdampak tinggi.",
-      "Post-Rock":"Gitar tremolo & delay membangun klimaks perlahan. Cocok untuk outro emosional.",
-      "Ambient Rock":"Rock tenang berlapis efek gema. Cocok untuk verse introspektif.",
-      "Ethereal":"Melayang, lembut, seperti mimpi. Cocok untuk vokal falsetto/airy female.",
-      "Gothic":"Kelam, organ/pad dingin, dramatis. Cocok untuk nuansa malam & lirik puitis gelap.",
-      "Electronic Rock":"Gitar rock + beat/synth elektronik tajam. Cocok untuk energi modern & danceable.",
-      "Synthwave":"Synth retro 80-an, neon, bassline konsisten. Cocok untuk nuansa malam berkendara.",
-      "Industrial":"Bunyi logam, distorsi mekanis, dingin. Cocok untuk tekstur kasar di verse.",
-      "Ambient Electronic":"Tekstur elektronik lembut, pulse halus. Cocok untuk pre-chorus tenang.",
-      "Progressive House":"Build-up panjang & drop euphoric. Cocok untuk elemen elektronik di chorus.",
-      "Jazz":"Harmoni kaya, improvisasi, ritme swing. Cocok untuk sentuhan chord unik.",
-      "Fusion Jazz":"Jazz + rock teknis dengan groove cepat. Cocok untuk bridge instrumen tajam.",
-      "Funk":"Bass slap, gitar ritmis tajam, groovy. Cocok untuk verse lincah & santai.",
-      "Folk":"Akustik organik, cerita membumi. Cocok untuk kontras sebelum masuk instrumen berat.",
-      "World Music":"Perkusi & tangga nada etnik. Cocok untuk identitas intro/outro yang beda."
-    };
-    const GENRES=Object.keys(GENRE_DATA);
-
-    const VOCALS=[
-      ["01","Deep Gritty Baritone","Deep gritty {g} baritone, rich chest resonance, warm low register, restrained emotional delivery"],
-      ["02","Powerful Melodic Tenor","Powerful melodic {g} high register, soaring high notes, clear resonant tone, strong emotional belting"],
-      ["03","Raspy Clean Vocal","Raspy clean {g} singing, gritty vocal texture, strong chest resonance, melodic rock phrasing"],
-      ["04","Emotional Clean Vocal","Emotional clean {g} vocal, vulnerable tone, expressive phrasing, subtle breathiness"],
-      ["05","Powerful Chest Belt","Powerful chest-driven {g} belting, full vocal resonance, strong sustained melodic notes"],
-      ["06","Airy Breath Vocal","Airy breathy {g} singing, soft vocal texture, intimate close-mic delivery, delicate phrasing"],
-      ["07","Dark Melodic Baritone","Dark resonant {g} lower register, deep chest tone, haunting melodic phrasing, controlled intensity"],
-      ["08","High Emotional Belt","Soaring emotional high-register {g} vocals, powerful clean belting, sustained notes, controlled vibrato"],
-      ["09","Controlled Vocal Grit","Clean melodic {g} singing with controlled vocal grit, gradual intensity, raspy accents"],
-      ["10","Raw Rock Shout","Raw gritty {g} shouting, aggressive rock attitude, punchy articulation, forceful delivery"],
-      ["11","Dark Gritty Vocal","Dark gritty {g} vocal, deep resonant tone, rough vocal grain, dramatic expression"],
-      ["12","Distorted Clean Vocal","Distorted melodic {g} singing, rough vocal texture, aggressive resonance, sustained notes"],
-      ["13","Broken Emotional Vocal","Fragile emotional {g} vocal, subtle voice cracks, breathy phrasing, vulnerable expression"],
-      ["14","Aggressive Nasal Rap","Aggressive nasal-toned {g} rap, conversational delivery, punchy rhythmic phrasing, rebellious attitude"],
-      ["15","Rapid-Fire Technical Rap","Rapid-fire technical {g} rap, crisp consonant articulation, complex syllabic flow, dense internal rhymes"],
-      ["16","Deep Rhythmic Rap","Deep {g} rhythmic rap, chesty low register, tight syncopated phrasing, controlled aggression"],
-      ["17","Melodic Rap","Melodic {g} rap, rhythmic half-sung delivery, smooth transitions between speech and melody"],
-      ["18","Double-Time Rap","Double-time rapid {g} rap, precise articulation, tightly packed rhythmic syllables, energetic flow"],
-      ["19","Spoken Aggressive Vocal","Aggressive spoken {g} vocal, low conversational tone, rhythmic emphasis, rebellious expression"],
-      ["20","Thin Piercing Scream","Thin piercing harsh {g} screams, sharp upper-register texture, short controlled bursts"],
-      ["21","Low Growl","Deep guttural {g} growls, dark low-register texture, aggressive rhythmic accents"],
-      ["22","Raspy Harsh Shout","Raw raspy harsh {g} shouts, gritty distorted texture, explosive aggressive delivery"],
-      ["23","Melodic Scream","Melodic harsh {g} screams, pitched vocal phrases, emotional metalcore expression"],
-      ["24","Short Scream Accent","Brief piercing {g} scream accents, controlled harsh vocal bursts, sharp rhythmic punctuation"],
-      ["25","Clean-to-Scream Transition","Sudden transition from emotional clean {g} singing into intense piercing harsh screams"],
-      ["26","Scream-to-Clean Transition","Harsh screamed {g} phrases transitioning into soaring powerful clean melodic singing"],
-      ["27","Breath Pause Vocal","Audible natural breath pauses between {g} vocal phrases, expressive inhalations, intimate delivery"],
-      ["28","Half-Spoken Singing","Half-spoken melodic {g} delivery, conversational phrasing, subtle pitch movement"],
-      ["29","Vocal Humming","Soft melodic closed-mouth {g} humming, warm sustained tones, atmospheric expression"],
-      ["30","Whisper to Powerful Vocal","Gradual transition from intimate breathy {g} whisper to powerful emotional belting"],
-      ["31","Vocal Cry","Emotional crying {g} vocal inflection, fragile melodic phrasing, expressive voice cracks"],
-      ["32","Falsetto Vocal","Airy {g} falsetto, delicate upper register, soft breathy resonance"],
-      ["33","Gang Vocal Shout","Layered gang-style {g} backing shouts, synchronized rhythmic group vocal accents"],
-      ["34","Layered Harmony Vocal","Rich layered {g} vocal harmonies, melodic backing vocals, wide stereo arrangement"]
-    ];
-
-    const POOL={
-      EN:{
-        o:[
-          (a,t)=>`Inside ${a}, "${t}" hits like static in my veins`,
-          (a,t)=>`Cold breath on the glass, "${t}" wakes the beast again`,
-          (a,t)=>`Two a.m. in ${a}, shadows crawling up the wall`,
-          (a,t)=>`I swallowed all the noise till "${t}" broke the floor`,
-          (a,t)=>`No halo left to polish, "${t}" scars the neon sky`,
-          (a,t)=>`Heavy in my chest, the siren spells out "${t}"`,
-          (a,t)=>`Cracked mirror on the sink, whispering "${t}" tonight`,
-          (a,t)=>`Turn the gain to ten, let "${t}" burn the silence down`,
-          (a,t)=>`Ashes on my tongue, still running from the spark`,
-          (a,t)=>`Steel nerves snapping hard beneath the city lights`,
-          (a,t)=>`Every heartbeat drags a memory of "${t}"`,
-          (a,t)=>`Rust beneath the chrome, we bleed inside ${a}`
-        ],
-        m:[
-          (t)=>`Riffs drown the static, knuckles white against the wire`,
-          (t)=>`Every step forward feels like walking through the fire`,
-          (t)=>`Fake smiles crack wide open when the bassline drops low`,
-          (t)=>`I spit the venom out just to keep my pulse alive`,
-          (t)=>`No mercy in the echo, no shelter in the dark`,
-          (t)=>`Tighten up the grip before the whole world caves in`,
-          (t)=>`Dragging broken crowns across the concrete floor`,
-          (t)=>`Screaming at the ceiling while the clock runs out of sand`,
-          (t)=>`Blood and adrenaline collide inside my throat`,
-          (t)=>`Cut the puppet strings and watch the empire shake`,
-          (t)=>`Silence is a loaded gun pointed at my ribs`,
-          (t)=>`"${t}" repeats like thunder locked inside my skull`,
-          (t)=>`Step out of the wreckage with gravel in my voice`,
-          (t)=>`Keep the engine redlining till the tires lose their grip`
-        ],
-        c:[
-          (t)=>`"${t}" — we rise from the ashes, never turning back`,
-          (t)=>`Stand your ground, let "${t}" echo past the grave`,
-          (t)=>`No chains can hold us down when "${t}" owns the night`,
-          (t)=>`Breathe it in, burn it loud — "${t}" is who we are`,
-          (t)=>`Scars turn into armor, "${t}" stays alive`,
-          (t)=>`Drop the mask, face the flame, shout "${t}" to the sky`,
-          (t)=>`When the dust finally settles, "${t}" is all that remains`,
-          (t)=>`Still breathing through the wreckage, louder than before`
-        ],
-        h:[
-          (t)=>`"${t}" rises loud, no step back`,
-          (t)=>`Break the wire, feel the spark tonight`,
-          (t)=>`Heavy in the chest, we own the night`,
-          (t)=>`Scars turn sharp, let the static roar`,
-          (t)=>`Burn the silence, shake the concrete floor`,
-          (t)=>`Cold pulse racing, scream it out again`,
-          (t)=>`No more shadows, we outlive the pain`,
-          (t)=>`Drop the fake smile, let the real one bite`
-        ]
+    const BANK = {
+      title: {
+        theme: ["Love & Romance","Betrayal","Broken Trust","Inner Conflict","Life Struggle","Rebellion","Freedom","Revenge","Regret","Lost Identity","Loneliness","Depression","Hope & Redemption","Survival","Humanity","Darkness & Light","War & Peace","Memories","Time & Existence","Spiritual Journey"],
+        char: ["Dark & Mysterious","Emotional & Deep","Aggressive & Rebellious","Poetic & Philosophical","Epic & Cinematic","Symbolic & Metaphorical","Short & Catchy","Abstract & Artistic","Powerful & Anthemic","Melancholic & Haunting"],
+        style: ["One Word","Two Words","Three Words","Metaphorical","Contradiction","Question","Statement","Symbolic","Anthemic"],
+        lang: ["English","Indonesian","Latin-inspired","Mixed (EN+ID)","Abstract"],
+        source: ["Chorus Hook","Verse","Main Message","Story","Metaphor","Nature Symbol","Life Journey","Philosophical Question","Repeated Word"],
+        len: ["Short","Medium","Long"],
+        mood: ["Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious","Haunting","Triumphant"]
       },
-      ID:{
-        o:[
-          (a,t)=>`Di dalam ${a}, "${t}" pecah seperti petir di kepala`,
-          (a,t)=>`Napas berat di sudut gelap, "${t}" memanggil lagi`,
-          (a,t)=>`Tengah malam di ${a}, bayangan menempel di dinding`,
-          (a,t)=>`Kutelan semua bising sampai "${t}" retakkan lantai`,
-          (a,t)=>`Tak ada topeng tersisa, "${t}" membakar langit kelabu`,
-          (a,t)=>`Sesak di dada ini, sirene terus mengeja "${t}"`,
-          (a,t)=>`Cermin retak di meja, membisikkan "${t}" malam ini`,
-          (a,t)=>`Putar distorsi penuh, biar "${t}" hantam sepi`,
-          (a,t)=>`Abu di ujung lidah, lari dari bara yang menyala`,
-          (a,t)=>`Urat menegang keras di bawah lampu kota`
-        ],
-        m:[
-          (t)=>`Riff menghantam bising, tangan mengepal di atas kawat`,
-          (t)=>`Setiap langkah maju terasa seperti menembus api`,
-          (t)=>`Senyum palsu retak saat bassline jatuh terlalu dalam`,
-          (t)=>`Kuludahkan racun agar detak jantung tetap hidup`,
-          (t)=>`Tak ada ampun di gema, tak ada teduh di gelap`,
-          (t)=>`Kencangkan genggaman sebelum dunia runtuh ke bawah`,
-          (t)=>`Menyeret mahkota patah di atas aspal kasar`,
-          (t)=>`Berteriak ke langit-langit saat waktu hampir habis`,
-          (t)=>`Darah dan adrenalin bertabrakan di tenggorokan`,
-          (t)=>`Putus benang boneka dan lihat semuanya berguncang`,
-          (t)=>`Diam adalah peluru yang mengarah ke rusukku`,
-          (t)=>`"${t}" berulang seperti guntur di dalam kepala`
-        ],
-        c:[
-          (t)=>`"${t}" — kita bangkit dari abu, takkan mundur lagi`,
-          (t)=>`Berdiri tegak, biar "${t}" menggema menembus batas`,
-          (t)=>`Tak ada rantai yang kuat saat "${t}" kuasai malam`,
-          (t)=>`Tarik napas, teriakkan — "${t}" adalah kita`,
-          (t)=>`Luka jadi baja, "${t}" tetap menyala`,
-          (t)=>`Lepas topeng, hadapi api, teriak "${t}" ke langit`
-        ],
-        h:[
-          (t)=>`"${t}" menggema keras, tanpa mundur`,
-          (t)=>`Putus kawatnya, rasakan apinya`,
-          (t)=>`Sesak di dada, kita kuasai malam`,
-          (t)=>`Luka berubah tajam, biar bising bicara`,
-          (t)=>`Bakar sepinya, guncangkan lantainya`,
-          (t)=>`Lepas senyum palsu, biarkan yang asli menggigit`
-        ]
+      style: {
+        mainGenre: ["Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Hip Hop","R&B","Pop","EDM","Orchestral","Cinematic","Acoustic","Folk Rock","Blues Rock","Funk Rock","Indie Rock"],
+        fusion: ["Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral","Pop Rock + Alternative Metal"],
+        vocalChar: ["Deep Baritone","Gritty Baritone","Raspy Vocal","Husky Vocal","Powerful Chest Voice","Clean Melodic Vocal","Emotional Vocal","Aggressive Vocal","Melodic Rap","Rhythmic Rap","Spoken Word","Whisper Vocal","Breath Vocal","Falsetto","Vocal Fry","Distorted Vocal","Mixed Clean & Gritty","Layered Vocal","Gang Vocal","Backing Choir"],
+        vocalTech: ["Belting","Growling","Fry Scream","False Cord Scream","Shouting","Screaming","Singing-Rap","Rap Flow","Melisma","Vocal Runs","Vibrato","Vocal Slides","Vocal Break","Breath Control","Call and Response","Harmony Stacking"],
+        instruments: ["Clean Electric Guitar","Crunch Guitar","Heavy Distorted Guitar","Palm Muted Guitar","Drop-Tuned Guitar","Deep Bass","Distorted Bass","Acoustic Rock Drums","Heavy Rock Drums","Double Kick","Half-Time Drums","Piano","Synthesizer","Strings","Violin","Cello","Choir","Electronic FX"],
+        guitarStyle: ["Palm Muting","Power Chords","Chugging Riffs","Syncopated Riffs","Drop-Tuned Riffs","Galloping Riffs","Tremolo Picking","Alternate Picking","Legato","Tapping","Sweep Picking","Pinch Harmonics","Octave Riffs","Melodic Lead","Atmospheric Arpeggios"],
+        rhythm: ["Straight 4/4","Half-Time","Double-Time","Swing Groove","Syncopated Groove","Stomp Groove","Bouncy Groove","Heavy Groove","Tribal Groove","Shuffle","Polyrhythmic","Driving Rhythm"],
+        tempo: ["Slow","Midtempo","Uptempo","Fast","Very Fast","Laid-Back","Driving","Energetic","Explosive","Dynamic","Gradual Build","Constant Intensity"],
+        mood: ["Dark","Emotional","Melancholic","Aggressive","Angry","Mysterious","Haunting","Epic","Cinematic","Atmospheric","Nostalgic","Hopeful","Euphoric","Intense","Dramatic","Rebellious"],
+        dynamics: ["Soft Verse / Explosive Chorus","Quiet to Loud","Gradual Crescendo","Heavy Breakdown","Sudden Impact","Dynamic Contrast","Atmospheric Bridge","Explosive Final Chorus","Powerful Outro"],
+        production: ["Modern Studio Production","Raw Live Sound","Analog Warmth","Polished Production","Gritty Production","Organic Sound","Punchy Mix","Wide Stereo","Tight Low End","Heavy Compression","Layered Guitars","Ambient Reverb","Saturated Tone"],
+        soundChar: ["Thick","Warm","Bright","Dark","Deep","Punchy","Raw","Gritty","Aggressive","Spacious","Atmospheric","Distorted","Clean","Heavy","Organic"],
+        structure: ["Intro","Verse","Pre-Chorus","Chorus","Post-Chorus","Rap Verse","Breakdown","Instrumental","Guitar Solo","Bridge","Final Chorus","Outro"],
+        special: ["Guitar Feedback","Reverse Effects","Cinematic Riser","Ambient Texture","Radio Voice","Vocal Chops","Sound Design","Orchestral Hits","Crowd Chant","Gang Shouts","Electronic Glitch","Silence Break","Impact Hits"]
+      },
+      intro: {
+        introType: ["Ambient","Cinematic","Acoustic","Piano","Guitar Riff","Vocal","Electronic"],
+        openingInstrument: ["Clean Guitar","Piano","Bass","Synth","Drums","Orchestra","Turntable DJ","Violin"],
+        instrumentTechnique: ["Arpeggio","Fingerpicking","Palm Muting","Tremolo","Harmonics","Sustained Notes","Stop-Start Riff","Vinyl Scratch"],
+        atmosphere: ["Dark","Emotional","Epic","Mysterious","Aggressive","Dreamy","Tense"],
+        vocalStyle: ["No Vocal","Whisper","Humming","Spoken Word","Low Baritone","Breath","Rap Intro"],
+        rhythm: ["Free Tempo","Slow Pulse","Half-Time","Gradual Groove","Driving Beat"],
+        buildUp: ["Gradual Layering","Crescendo","Drum Build","Riser","Sudden Full Band","Drop Cut"],
+        dynamics: ["Soft","Subtle","Medium","Powerful","Explosive"],
+        effects: ["Reverb","Delay","Echo","Distortion","Reverse","Ambient Texture","Stereo Pan"],
+        duration: ["2 Bars","4 Bars","8 Bars","16 Bars"],
+        transitionToVerse: ["Smooth","Drum Fill","Guitar Riff","Bass Drop","Sudden Impact","DJ Cut"],
+        overallDirection: ["Clean hook into sudden distorted riff"]
+      },
+      verse: {
+        storyFunction: ["Storytelling","Introduction","Emotional Setup","Inner Conflict","Personal Confession","Reflection","Narrative","Mystery","Confrontation","Atmospheric Opening"],
+        vocalCharacter: ["Deep Baritone","Low Baritone","Gritty Baritone","Raspy Vocal","Husky Vocal","Breath Vocal","Soft Clean Vocal","Warm Melodic Vocal","Emotional Vocal","Dark Resonant Vocal","Conversational Vocal","Intimate Vocal","Whisper Vocal"],
+        vocalDelivery: ["Laid-Back Singing","Gentle Singing","Restrained Singing","Melodic Storytelling","Rhythmic Phrasing","Conversational Delivery","Half-Spoken Singing","Breath-Controlled Phrasing","Melodic Rap","Low Register Singing","Gradual Vocal Intensity","Subtle Vocal Grit"],
+        vocalTechnique: ["Vocal Fry","Slight Raspy Texture","Breathiness","Subtle Vibrato","Legato Phrasing","Short Phrasing","Long Sustained Notes","Dynamic Vocal Control","Pitch Slides","Vocal Runs","Melodic Inflection"],
+        vocalRegister: ["Low","Low-Mid","Mid","Mixed Register"],
+        emotionalExpression: ["Vulnerable","Melancholic","Reflective","Intimate","Frustrated","Resentful","Mysterious","Nostalgic","Cold & Detached","Tense","Hopeful","Controlled Anger"],
+        instrumentArrangement: ["Clean Guitar Arpeggio","Muted Electric Guitar","Acoustic Fingerpicking","Soft Piano","Atmospheric Synth Pad","Deep Bass","Minimal Bass","Rimshot Drums","Tight Groove Drums","Sparse Instrumentation"],
+        guitarTechnique: ["Arpeggio","Muted Picking","Fingerpicking","Sustained Notes","Power Chords"],
+        bassCharacter: ["Soft","Deep","Warm","Minimal","Melodic"],
+        drumStyle: ["Minimal","Soft Groove","Half-Time","Restrained Rock","Driving Groove"],
+        rhythmGroove: ["Slow Groove","Midtempo Groove","Half-Time","Laid-Back Rhythm","Steady 4/4","Syncopated Groove"],
+        dynamics: ["Very Soft","Soft & Intimate","Restrained","Moderate","Gradually Building","Subtle Crescendo","Controlled Intensity"],
+        vocalEffects: ["Dry Vocal","Subtle Reverb","Short Delay","Minimal Processing"],
+        transitionNext: ["Gradual Drum Entrance","Rising Guitar Layers","Bass Intensification","Vocal Melody Lift","Rising Cymbal","Short Instrumental Fill"]
+      },
+      transition: {
+        transitionDirection: ["Gradual Build-Up","Dynamic Lift","Sudden Impact","Rhythmic Transition","Melodic Transition","Atmospheric Transition","Cinematic Rise","Drum Fill Transition","Guitar Riff Transition","Bass Drop Transition","Silence Break","Tension Build","Explosive Transition"],
+        vocalCharacter: ["Soft to Powerful","Low to Mid Register","Whisper to Clean Vocal","Breath to Melodic Vocal","Restrained to Emotional","Clean to Gritty","Gentle to Intense","Melodic to Rhythmic","Spoken to Sung","Vocal Harmony Entrance"],
+        vocalDelivery: ["Rising Melody","Sustained Notes","Rhythmic Phrasing","Vocal Pause","Short Vocal Phrases"],
+        vocalTechnique: ["Breath Accents","Vocal Fry","Slight Raspy Texture","Melodic Slides","Subtle Vibrato","Vocal Layering","Harmony Stacking","Belting","Controlled Shouting"],
+        guitarArrangement: ["Rising Power Chords","Palm-Muted Chugging","Open Chord Strumming","Distorted Guitar Entrance","Melodic Guitar Riff","Tremolo Picking","Octave Riff","Guitar Feedback","Rhythmic Stop-Start","Layered Guitar Build"],
+        bassArrangement: ["Rising Bassline","Deep Sustained Bass","Driving Bass Groove","Distorted Bass Entrance","Sub Bass Build","Syncopated Bass Movement"],
+        drumArrangement: ["Snare Roll","Tom Fill","Kick Drum Build","Cymbal Swell","Open Hi-Hat Entrance","Double Kick Build","Half-Time Groove","Full Drum Entrance","Crash Cymbal Hit","Stop-Time Hit"],
+        rhythmGroove: ["Straight 4/4","Half-Time to Full-Time","Slow to Midtempo Feel","Syncopated Groove","Driving Rock Groove","Stomp Rhythm","Rhythmic Acceleration","Stop-Start Rhythm"],
+        atmosphereEffects: ["Rising Ambient Pad","Reverse Cymbal","Cinematic Riser","Guitar Delay Trails","Reverb Swell","Distorted Texture","Electronic Sweep","Sudden Silence"],
+        energy: ["Subtle Increase","Moderate Build","Gradual Crescendo","Strong Build-Up","Explosive Lift","Heavy Impact"],
+        transitionEnding: ["Smooth Entry","Strong Downbeat","Full Band Hit","Sudden Silence","Sustained Chord","Drum Fill Landing","Vocal Pickup","Explosive Band Entrance"],
+        destination: ["Chorus","Bridge","Solo","Outro"]
+      },
+      bridge: {
+        bridgeType: ["Emotional Bridge","Melodic Bridge","Atmospheric Bridge","Cinematic Bridge","Acoustic Bridge","Piano Bridge","Ambient Bridge","Dark Bridge","Dramatic Bridge","Progressive Bridge","Heavy Bridge","Aggressive Bridge","Breakdown Bridge","Instrumental Bridge","Vocal-Driven Bridge"],
+        vocalCharacter: ["Deep Baritone","Low Gritty Baritone","Warm Clean Vocal","Emotional Raspy Vocal","Husky Vocal","Breath Vocal","Whisper Vocal","Intimate Vocal","Powerful Chest Voice","Melodic High Register","Falsetto","Distorted Vocal","Layered Vocal","Haunting Vocal"],
+        vocalDelivery: ["Soft Emotional Singing","Intimate Storytelling","Half-Spoken Singing","Whispered Phrasing","Melodic Storytelling","Long Sustained Notes","Slow Phrasing","Gradual Vocal Build","Powerful Belting","Melodic Rap","Call and Response"],
+        vocalTechnique: ["Vocal Fry","Subtle Raspy Texture","Breath Control","Vocal Slides","Melodic Runs","Sustained Vibrato","Falsetto Transition","Vocal Layering","Harmony Stacking","Dynamic Belting","Controlled Scream","Fry Scream","Gang Vocal"],
+        vocalRegister: ["Low","Low-Mid","Mid","High","Mixed Register"],
+        emotionalExpression: ["Vulnerable","Melancholic","Heartbreaking","Nostalgic","Reflective","Dark","Haunting","Mysterious","Desperate","Frustrated","Angry","Defiant","Hopeful","Triumphant"],
+        instrumentArrangement: ["Clean Ambient Guitar","Emotional Piano","Dark Synth Pad","Cinematic Strings","Heavy Distorted Guitar","Deep Sustained Bass","Ambient Textures"],
+        guitarTechnique: ["Arpeggio","Sustained Notes","Palm Muting","Heavy Chugging","Melodic Lead","Guitar Feedback"],
+        bassCharacter: ["Minimal","Deep","Melodic","Distorted","Driving"],
+        drumStyle: ["No Drums","Minimal Percussion","Half-Time Drums","Tribal Toms","Heavy Rock Drums","Double Kick"],
+        rhythmGroove: ["Free-Time","Slow 4/4","Half-Time","Double-Time","Syncopated Groove","Heavy Groove","Rhythmic Breakdown"],
+        harmonicCharacter: ["Minor Key","Major Key","Dark Chord Progression","Emotional Chord Progression","Suspended Chords","Dramatic Harmonic Shift"],
+        dynamics: ["Sudden Drop in Energy","Minimal Arrangement","Soft and Intimate","Gradual Crescendo","Quiet to Loud","Heavy Impact","Explosive Climax"],
+        bridgeClimax: ["Emotional Vocal Peak","Powerful Sustained Note","High Register Vocal","Layered Vocal Climax","Heavy Guitar Impact","Guitar Solo Entrance","Gang Vocal Explosion","Full Band Crescendo"],
+        transitionNext: ["Explosive Full Band Return","Rising Cymbal Build","Drum Fill Transition","Sustained Guitar Chord","Vocal Pickup","Sudden Silence Then Impact","Heavy Riff Transition"],
+        overallDirection: ["Contrast -> build -> emotional climax"]
+      },
+      solo: {
+        soloType: ["Electric Guitar Solo","Acoustic Guitar Solo","Melodic Guitar Solo","Technical Guitar Solo","Emotional Guitar Solo","Shredding Guitar Solo","Blues Guitar Solo","Progressive Guitar Solo","Heavy Metal Guitar Solo","Bass Guitar Solo","Drum Solo","Piano Solo","Keyboard Solo","Synth Solo","Violin Solo","Cello Solo","Orchestral Solo","Instrumental Solo","Dual Guitar Solo","Guitar & Keyboard Duet"],
+        soloCharacter: ["Melodic & Emotional","Aggressive & Heavy","Dark & Mysterious","Technical & Virtuosic","Bluesy & Soulful","Atmospheric & Dreamy","Raw & Gritty","Epic & Cinematic","Fast & Explosive"],
+        playingStyle: ["Singing Guitar Lead","Bluesy Lead","Shredding Lead","Melodic Lead","Neo-Classical Lead","Progressive Lead","Hard Rock Lead","Alternative Rock Lead","Nu Metal Lead","Metalcore Lead","Post-Grunge Lead","Ambient Lead","Cinematic Lead"],
+        playingTechnique: ["Legato","Bending","Wide Vibrato","Slide","Sustained Notes","Alternate Picking","Sweep Picking","Tapping","Tremolo Picking","Pinch Harmonics","Feedback Sustain"],
+        melodicCharacter: ["Catchy Melody","Emotional Melody","Dark Melody","Haunting Melody","Heroic Melody","Melancholic Melody","Dramatic Melody","Rising Melody","Descending Melody"],
+        speed: ["Slow Expressive","Slow-Medium","Medium Flow","Moderate Fast","Fast Technical","High-Speed Shredding","Mixed Speed","Gradual Speed Increase"],
+        register: ["Low","Mid","High","Wide Register"],
+        tone: ["Warm Tube Overdrive","Vintage Crunch","High-Gain Distortion","Fuzzy Distortion","Modern Metal Tone","Smooth Lead Tone","Clean Ambient Tone"],
+        effects: ["Wide Stereo Delay","Analog Delay","Long Sustain","Hall Reverb","Chorus Effect","Wah-Wah","Pitch Shift","Feedback"],
+        backingArrangement: ["Full Band Groove","Half-Time Drums","Driving Rock Drums","Double Kick Drums","Heavy Rhythm Guitar","Palm-Muted Rhythm Guitar","Orchestral Backing","Ambient Synth Pad"],
+        dynamics: ["Soft Opening","Gradual Build","Emotional Crescendo","Explosive Opening","Dynamic Contrast","Slow to Fast","Sustained Climax","Powerful Ending"],
+        soloStructure: ["Melodic Opening","Repeating Motif","Gradual Development","Technical Run","High-Register Climax","Sustained Final Note","Dramatic Stop"],
+        duration: ["2 Bars","4 Bars","8 Bars","16 Bars","24 Bars","32 Bars"],
+        transitionNext: ["Smooth Return","Explosive Full Band Return","Drum Fill Transition","Sustained Guitar Note","Guitar Feedback Ending","Sudden Silence","Heavy Riff Re-entry","Vocal Pickup"]
+      },
+      chorus: {
+        chorusType: ["Anthemic Chorus","Melodic Chorus","Emotional Chorus","Explosive Chorus","Powerful Chorus","Heavy Chorus","Catchy Chorus","Epic Chorus","Cinematic Chorus","Atmospheric Chorus","Dark Chorus","Aggressive Chorus","Uplifting Chorus","Gang Vocal Chorus","Layered Vocal Chorus"],
+        vocalCharacter: ["Deep Baritone","Gritty Baritone","Raspy Baritone","Husky Vocal","Warm Clean Vocal","Powerful Clean Vocal","Emotional Vocal","Dark Resonant Vocal","Aggressive Vocal","High Register Vocal","Mixed Clean & Gritty","Layered Vocal"],
+        vocalDelivery: ["Powerful Belting","Emotional Singing","Soaring Melodic Delivery","Sustained Vocal Notes","Strong Rhythmic Phrasing","Anthemic Singing","Aggressive Shouting","Melodic Shouting","Clean Singing","Gritty Singing","Call and Response","Gang Vocal Delivery","Double-Tracked Vocals"],
+        vocalTechnique: ["Chest Voice","Mixed Voice","Belting","Vocal Fry","Raspy Texture","Controlled Distortion","Wide Vibrato","Sustained Notes","Melodic Slides","Falsetto Accents","Harmony Stacking","Octave Doubling","Scream Accents"],
+        vocalRegister: ["Low-Mid","Mid","High","Mixed Register"],
+        chorusHook: ["Catchy Main Hook","Repetitive Hook","Emotional Hook","Powerful Hook","Anthemic Hook","Melodic Hook","Rhythmic Hook","Call-and-Response Hook","Gang Chant Hook","Climactic Hook"],
+        vocalArrangement: ["Single Lead Vocal","Double-Tracked Lead","Octave Vocal Layer","High Harmony Layer","Wide Stereo Harmonies","Gang Vocals","Choir Layer","Alternating Clean & Gritty","Clean Lead with Scream Accents"],
+        backingVocals: ["Low Harmony","High Harmony","Octave Layer","Call and Response","Gang Chant","None"],
+        guitarArrangement: ["Full Distorted Rhythm Guitar","Heavy Power Chords","Wide Stereo Guitars","Drop-Tuned Chugging","Open Chord Strumming","Octave Guitar Layers","Melodic Lead Guitar"],
+        bassCharacter: ["Thick Low-End Bass","Distorted Bass","Punchy Bass","Driving Bassline","Melodic Bassline"],
+        drumStyle: ["Full Acoustic Rock Drums","Heavy Snare","Double Kick Accents","Half-Time Groove","Double-Time Energy","Big Tom Fills","Explosive Cymbal Accents"],
+        rhythmGroove: ["Driving 4/4 Rock","Straight Rock Groove","Half-Time Groove","Double-Time Groove","Heavy Groove","Syncopated Groove","Stomp Groove","Anthemic Rhythm"],
+        melodyCharacter: ["Wide Melodic Range","Rising Melody","Repetitive Melodic Hook","Emotional Minor-Key Melody","Uplifting Major-Key Melody","Soaring High Notes","Dramatic Melodic Resolution"],
+        moodEmotion: ["Emotional","Passionate","Defiant","Angry","Hopeful","Triumphant","Melancholic","Desperate","Powerful","Rebellious","Cathartic"],
+        energy: ["Powerful Energy","Explosive Energy","Maximum Intensity","Full Band Explosion","Sustained High Energy","Massive Final Phrase"],
+        production: ["Wide Stereo Guitars","Layered Vocal Production","Punchy Drums","Thick Bass","Modern Rock Production","Polished Studio Mix","Raw Vocal Texture","Dynamic Mastering"],
+        chorusEnding: ["Sustained Final Note","Melodic Vocal Tail","Guitar Sustain","Drum Fill","Cymbal Crash","Sudden Silence","Riff Transition","Vocal Ad-lib","Atmospheric Decay"]
       }
     };
 
-    const STORE_A="bd_albs_v1", STORE_D="bd_drafts_v1";
-    let albs={}, dMap={}, selGenres=["Nu Metal","Alternative Rock"], v1Gender="male", v1Sel=["01","14"], v2On=false, v2Gender="female", v2Sel=["04","06"], lang="EN", fmt="Lirik", hSeed=1, oSeed=1;
-    let _clkTimer=null, _audioCtx=null;
-
-    const dKey=(a,t)=>`${a}__${t}`;
-    const curAlb=()=>$("albSel").value||"ALIVE";
-    const curTit=()=>$("titSel").value||"Fake smile";
-    const saveA=()=>localStorage.setItem(STORE_A,JSON.stringify(albs));
-    const saveD=()=>localStorage.setItem(STORE_D,JSON.stringify(dMap));
-
-    function load(){
-      try{albs=JSON.parse(localStorage.getItem(STORE_A)||"{}")}catch{albs={}}
-      try{dMap=JSON.parse(localStorage.getItem(STORE_D)||"{}")}catch{dMap={}}
-      if(!Object.keys(albs).length){albs={"ALIVE":["Fake smile","Shaking The Wire"]};saveA();}
-      renderAlbs();
-    }
-
-    function renderAlbs(pick){
-      const keys=Object.keys(albs);
-      $("albSel").innerHTML=keys.map(a=>`<option value="${a}">${a}</option>`).join("");
-      if(pick&&albs[pick])$("albSel").value=pick;
-      renderTits();
-    }
-    function renderTits(pick){
-      const a=curAlb(), list=albs[a]||[];
-      $("titSel").innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join("");
-      if(pick&&list.includes(pick))$("titSel").value=pick;
-      $("songCount").textContent=`${list.length} JUDUL`;
-      $("albHint").textContent=`Album aktif: ${a} (${list.length} judul) · Terhubung ke 1 paket lagu.`;
-      renderDraftSel();
-      const k=dKey(a,curTit());
-      if(dMap[k])loadDraftByKey(k,true);
-    }
-
-    $("albSave").onclick=()=>{
-      const a=$("albInp").value.trim(); if(!a)return toast("Isi nama album");
-      if(!albs[a])albs[a]=[];
-      saveA(); $("albInp").value=""; renderAlbs(a); toast(`Album "${a}" disimpan`);
-    };
-    $("albDel").onclick=()=>{
-      const a=curAlb(); if(Object.keys(albs).length<=1)return toast("Minimal 1 album");
-      delete albs[a]; saveA(); renderAlbs(); toast(`Album "${a}" dihapus`);
-    };
-    $("titSave").onclick=()=>{
-      const a=curAlb(), t=$("titInp").value.trim(); if(!t)return toast("Isi judul lagu");
-      albs[a]=albs[a]||[]; if(!albs[a].includes(t))albs[a].push(t);
-      saveA(); $("titInp").value=""; renderTits(t); toast(`Judul "${t}" disimpan`);
-    };
-    $("titDel").onclick=()=>{
-      const a=curAlb(), t=curTit();
-      albs[a]=(albs[a]||[]).filter(x=>x!==t); saveA(); renderTits(); toast(`Judul "${t}" dihapus`);
-    };
-    $("albSel").onchange=()=>renderTits();
-    $("titSel").onchange=()=>{
-      const k=dKey(curAlb(),curTit());
-      if(dMap[k]){loadDraftByKey(k,true);toast(`Paket "${curTit()}" dimuat`)}
-      else{genHook();genOut();toast(`Judul "${curTit()}" siap diatur`)}
-    };
-
-    function renderGenres(){
-      const q=$("gSearch").value.trim().toLowerCase();
-      $("gList").innerHTML=GENRES.filter(g=>g.toLowerCase().includes(q)).map(g=>{
-        const on=selGenres.includes(g)?"on":"";
-        return `<span class="tag ${on}" data-g="${g}">${g}</span>`;
-      }).join("");
-      $("genreCount").textContent=`${selGenres.length} GENRE`;
-      $("gList").querySelectorAll(".tag").forEach(el=>{
-        el.onclick=()=>{
-          const g=el.dataset.g;
-          if(selGenres.includes(g))selGenres=selGenres.filter(x=>x!==g);
-          else selGenres.push(g);
-          $("gInfo").innerHTML=`<b>${g}:</b> ${GENRE_DATA[g]}`;
-          renderGenres(); buildStyle();
-        };
-      });
-    }
-    $("gSearch").oninput=renderGenres;
-    $("gClear").onclick=()=>{selGenres=[];renderGenres();buildStyle();toast("Genre dibersihkan")};
-
-    function renderVocalTags(id,arr,setter){
-      $(id).innerHTML=VOCALS.map(([code,name])=>`<span class="tag ${arr.includes(code)?"on":""}" data-v="${code}">${code}. ${name}</span>`).join("");
-      $(id).querySelectorAll(".tag").forEach(el=>{
-        el.onclick=()=>{
-          const c=el.dataset.v;
-          if(arr.includes(c))setter(arr.filter(x=>x!==c));
-          else setter([...arr,c]);
-          renderVocals(); buildStyle();
-        };
-      });
-    }
-    function renderVocals(){
-      renderVocalTags("v1Tags",v1Sel,n=>v1Sel=n);
-      renderVocalTags("v2Tags",v2Sel,n=>v2Sel=n);
-      $("v1Gender").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.g===v1Gender));
-      $("v2Gender").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.g===v2Gender));
-      $("v2Toggle").textContent=v2On?"ON":"OFF";
-      $("v2Toggle").classList.toggle("pri",v2On);
-      $("v2Wrap").style.display=v2On?"flex":"none";
-    }
-    $("v1Gender").onclick=e=>{if(e.target.dataset.g){v1Gender=e.target.dataset.g;renderVocals();buildStyle();}};
-    $("v2Gender").onclick=e=>{if(e.target.dataset.g){v2Gender=e.target.dataset.g;renderVocals();buildStyle();}};
-    $("v2Toggle").onclick=()=>{v2On=!v2On;renderVocals();buildStyle();};
-    $("duetMode").onchange=buildStyle;
-
-    function syncBpm(v){
-      v=Math.max(20,Math.min(200,+v||100));
-      $("bpmRng").value=v;
-      $("bpmVal").textContent=`${v} BPM`;
-      buildStyle();
-    }
-    $("bpmRng").oninput=e=>syncBpm(e.target.value);
-    $("bpmDec").onclick=()=>syncBpm(+$("bpmRng").value-1);
-    $("bpmInc").onclick=()=>syncBpm(+$("bpmRng").value+1);
-
-    function playClick(){
-      try{
-        _audioCtx=_audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-        const o=_audioCtx.createOscillator(), g=_audioCtx.createGain();
-        o.frequency.value=1000; g.gain.value=0.08; o.connect(g); g.connect(_audioCtx.destination);
-        o.start(); o.stop(_audioCtx.currentTime+0.04);
-      }catch{}
-    }
-    $("bpmClickBtn").onclick=()=>{
-      if(_clkTimer){clearInterval(_clkTimer);_clkTimer=null;$("bpmClickBtn").textContent="Test Klik BPM";return;}
-      const bpm=+$("bpmRng").value||100; playClick();
-      _clkTimer=setInterval(playClick,60000/bpm);
-      $("bpmClickBtn").textContent="Stop Klik BPM";
-    };
-
-    function formatVocal(sel,gender){
-      return sel.map(code=>{
-        const f=VOCALS.find(v=>v[0]===code);
-        return f?f[2].replace("{g}",gender):"";
-      }).filter(Boolean).join(", ");
-    }
-    function buildStyle(){
-      const bpm=+$("bpmRng").value||100;
-      const feel=bpm<80?"Slow / Half-time":bpm<=125?"Mid / Groove":"Fast / Drive";
-      const gTxt=selGenres.length?selGenres.join(", "):"Nu Metal";
-      const v1Txt=formatVocal(v1Sel,v1Gender)||`${v1Gender} vocals`;
-      const parts=[gTxt,v1Txt];
-      if(v2On){
-        const v2Txt=formatVocal(v2Sel,v2Gender)||`${v2Gender} vocals`;
-        parts.push($("duetMode").value,v2Txt);
-      }
-      parts.push(`${bpm} BPM`);
-      $("styleOut").value=parts.join(", ");
-      $("pvGenre").innerHTML=`<b>Genre (${selGenres.length}):</b> ${gTxt}`;
-      $("pvVocal").innerHTML=`<b>Vocal:</b> ${v1Gender.toUpperCase()} (${v1Sel.length} tag)${v2On?` + ${v2Gender.toUpperCase()} (${v2Sel.length} tag) · ${$("duetMode").value}`:""}`;
-      $("pvBpm").innerHTML=`<b>Tempo:</b> ${bpm} BPM · ${feel}`;
-    }
-    $("styleCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("styleOut").value);toast("Style Suno tersalin")}catch{toast("Gagal copy")}};
-    $("top5Copy").onclick=async()=>{
-      const top5=selGenres.slice(0,5).join(", ")||"Nu Metal";
-      try{await navigator.clipboard.writeText(top5);toast("Top 5 Genre tersalin")}catch{toast("Gagal copy")}
-    };
-
-    const syncHook=v=>{$("hookRng").value=v;$("hookChip").textContent=`${v} BARIS`};
-    $("hookRng").oninput=e=>syncHook(e.target.value);
-    $("hookDec").onclick=()=>syncHook(Math.max(4,+$("hookRng").value-1));
-    $("hookInc").onclick=()=>syncHook(Math.min(10,+$("hookRng").value+1));
-    function genHook(){
-      const n=+$("hookRng").value||4, t=curTit(), p=POOL[lang].h, lines=[];
-      for(let i=0;i<n;i++)lines.push(p[(hSeed+i*2)%p.length](t));
-      $("hookOut").value=lines.join("\n");
-    }
-    $("hookGen").onclick=()=>{genHook();toast("Hook dibuat")};
-    $("hookRef").onclick=()=>{hSeed++;genHook();toast("Hook di-refresh")};
-
-    const syncLen=v=>{$("lenRng").value=v;$("lenVal").textContent=v};
-    $("lenRng").oninput=e=>syncLen(e.target.value);
-    $("lenDec").onclick=()=>syncLen(Math.max(6,+$("lenRng").value-1));
-    $("lenInc").onclick=()=>syncLen(Math.min(32,+$("lenRng").value+1));
-    $("langSeg").onclick=e=>{
-      if(!e.target.dataset.l)return; lang=e.target.dataset.l;
-      $("langSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
-      genHook(); genOut();
-    };
-    $("fmtPills").onclick=e=>{
-      if(!e.target.dataset.f)return; fmt=e.target.dataset.f;
-      $("fmtPills").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.f===fmt));
-      genOut();
-    };
-    if (typeof genMode === "undefined") var genMode = "Simple";
-if (typeof modePunc === "undefined") var modePunc = { Simple: [".", ","], Dramatic: [",", "?", "!"] };
-
-function trimSimple(line, maxWords = 8) {
-  const clean = String(line || "").replace(/[“”"]/g, "").replace(/[.!?,—]+$/g, "").trim();
-  const words = clean.split(/\s+/).filter(Boolean);
-  return words.length <= maxWords ? clean : words.slice(0, maxWords).join(" ");
-}
-function getEndKey(line) {
-  const words = String(line || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().split(/\s+/);
-  const last = words[words.length - 1] || "";
-  return last.slice(-2);
-}
-function pickRhymingLines(candidates, count, seed = 1) {
-  const list = Array.isArray(candidates) && candidates.length ? candidates : ["No lines ready"];
-  const groups = {};
-  list.forEach(line => {
-    const key = getEndKey(line);
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(line);
-  });
-  let validKeys = Object.keys(groups).filter(k => groups[k].length >= 2);
-  if (!validKeys.length) validKeys = Object.keys(groups);
-  validKeys.sort((a, b) => groups[b].length - groups[a].length);
-  const chosenKey = validKeys[(Math.max(1, seed) - 1) % validKeys.length] || "";
-  const bestGroup = groups[chosenKey] || list;
-  const result = [];
-  for (let i = 0; i < count; i++) result.push(bestGroup[(i + seed) % bestGroup.length]);
-  return result;
-}
-function applyPunc(line, idx, total) {
-  const clean = String(line || "").replace(/[.!?,—\s]+$/g, "").trim();
-  const pool = (modePunc && modePunc[genMode]) ? modePunc[genMode] : [".", ","];
-  if (!pool.length) return clean;
-  if (genMode === "Simple") {
-    if (idx === total - 1 && pool.includes(".")) return `${clean}.`;
-    if (idx % 2 === 1 && pool.includes(",")) return `${clean},`;
-    return pool.includes(".") ? `${clean}.` : clean;
-  }
-  if (idx === total - 1 && pool.includes("!")) return `${clean}!`;
-  if (idx % 4 === 2 && pool.includes("?")) return `${clean}?`;
-  if (idx % 4 === 3 && pool.includes("!")) return `${clean}!`;
-  return pool.includes(",") ? `${clean},` : `${clean}${pool[idx % pool.length]}`;
-}
-
-function genOut() {
-  const n = +$("lenRng").value || 16, a = curAlb(), t = curTit(), p = POOL[lang];
-  if (!p) return;
-  $("takeChip").textContent = `TAKE #${oSeed}`;
-  if (genMode === "Simple") {
-    const rawAll = [
-      ...(p.o || []).map(fn => fn(a, t)),
-      ...(p.m || []).map(fn => fn(t)),
-      ...(p.c || []).map(fn => fn(t)),
-      ...(p.h || []).map(fn => fn(t))
-    ];
-    const rotated = rawAll.map((_, i) => trimSimple(rawAll[(i + oSeed) % rawAll.length], 8));
-    const rhymed = pickRhymingLines(rotated, n, oSeed);
-    $("out").value = rhymed.map((ln, i) => applyPunc(ln, i, n)).join("\n");
-    return;
-  }
-  const lines = [];
-  for (let i = 0; i < n; i++) {
-    let raw = "";
-    if (i === 0) raw = p.o[(oSeed + i) % p.o.length](a, t);
-    else if (i === n - 1) raw = p.c[(oSeed + i) % p.c.length](t);
-    else if (i % 4 === 3) raw = p.h[(oSeed + i) % p.h.length](t);
-    else raw = p.m[(oSeed + i * 3) % p.m.length](t);
-    lines.push(applyPunc(raw, i, n));
-  }
-  $("out").value = lines.join("\n");
-}
-    $("outGen").onclick=()=>{genOut();toast(`Generate TAKE #${oSeed}`)};
-    $("outRef").onclick=()=>{oSeed++;genOut();toast(`TAKE #${oSeed}`)};
-    $("outPrev").onclick=()=>{if(oSeed>1){oSeed--;genOut();toast(`Kembali TAKE #${oSeed}`)}};
-    $("copyAll").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);toast("Hasil lirik tersalin")}catch{toast("Gagal copy")}};
-$("modeSeg").onclick = e => {
-  const m = e.target.dataset.m;
-  if (!m) return;
-  genMode = m;
-  $("modeSeg").querySelectorAll("button").forEach(b => {
-    const active = b.dataset.m === m;
-    b.classList.toggle("on", active);
-    b.style.background = active ? "#e11d48" : "#181a22";
-    b.style.color = active ? "#fff" : "#e5e7eb";
-  });
-  genOut();
-};
-    const puncSet = new Set(["auto"]);
-$("puncPills").onclick = e => {
-  const btn = e.target.closest("button[data-p]");
-  if (!btn) return;
-  const p = btn.dataset.p;
-
-  if (p === "clean") {
-    puncSet.clear();
-    puncSet.add("clean");
-  } else if (p === "auto") {
-    puncSet.clear();
-    puncSet.add("auto");
-  } else {
-    puncSet.delete("auto");
-    puncSet.delete("clean");
-    if (puncSet.has(p)) puncSet.delete(p);
-    else puncSet.add(p);
-    if (puncSet.size === 0) puncSet.add("auto");
-  }
-
-  $("puncPills").querySelectorAll("button").forEach(b => {
-    b.classList.toggle("on", puncSet.has(b.dataset.p));
-  });
-  genOut();
-};
-
-window.applyMultiPunc = function (line, i, n) {
-  let s = String(line || "").trim();
-  if (!s) return "";
-  if (puncSet.has("clean")) return s.replace(/[.,!?;:—-]+$/g, "");
-  if (puncSet.has("auto") && puncSet.size === 1) return s;
-
-  const hasComma = puncSet.has("comma");
-  const hasDash = puncSet.has("dash");
-
-  if (hasComma) {
-    const words = s.split(/\s+/);
-    if (!s.includes(",") && words.length >= 4) {
-      const mid = Math.floor(words.length / 2);
-      s = words.slice(0, mid).join(" ") + ", " + words.slice(mid).join(" ");
-    }
-  }
-
-  let base = s.replace(/[.,!?;:—-]+$/g, "");
-  if (hasDash) {
-    if (i % 4 === 2) return base + "?";
-    if (i % 4 === 3) return base + "!";
-    return base + (i % 2 === 0 ? " —" : ".");
-  }
-  return base + (hasComma ? (i === n - 1 ? "." : ",") : ".");
-};
-    function renderDraftSel(pick){
-      const ks=Object.keys(dMap);
-      $("draftSel").innerHTML=ks.length?ks.map(k=>{
-        const d=dMap[k];
-        return `<option value="${k}">${d.title} (${d.format}·${d.lang}·T${d.seed||1})</option>`;
-      }).join(""):`<option value="">Belum ada draft</option>`;
-      if(pick&&dMap[pick])$("draftSel").value=pick;
-    }
-    function loadDraftByKey(k,silent){
-      const d=dMap[k]; if(!d)return false;
-      selGenres=Array.isArray(d.genres)?[...d.genres]:["Nu Metal"];
-      v1Gender=d.v1Gender||"male"; v1Sel=Array.isArray(d.v1Sel)?[...d.v1Sel]:["01"];
-      v2On=!!d.v2On; v2Gender=d.v2Gender||"female"; v2Sel=Array.isArray(d.v2Sel)?[...d.v2Sel]:["04"];
-      if(d.duetMode)$("duetMode").value=d.duetMode;
-      lang=d.lang||"EN"; fmt=d.format||"Lirik"; oSeed=d.seed||1;
-      $("langSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
-      $("fmtPills").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.f===fmt));
-      $("takeChip").textContent=`TAKE #${oSeed}`;
-      renderGenres(); renderVocals(); syncBpm(d.bpm||100);
-      if(d.style!==undefined)$("styleOut").value=d.style;
-      if(d.hook!==undefined)$("hookOut").value=d.hook;
-      if(d.out!==undefined)$("out").value=d.out;
-      if(!silent)toast(`Draft "${d.title}" dimuat`);
-      return true;
-    }
-    $("draftSave").onclick=()=>{
-      const a=curAlb(), t=curTit(), k=dKey(a,t);
-      dMap[k]={
-        album:a,title:t,format:fmt,lang,seed:oSeed,
-        genres:[...selGenres],v1Gender,v1Sel:[...v1Sel],
-        v2On,v2Gender,v2Sel:[...v2Sel],duetMode:$("duetMode").value,
-        bpm:+$("bpmRng").value||100,style:$("styleOut").value,
-        hook:$("hookOut").value,out:$("out").value,ts:Date.now()
-      };
-      saveD(); renderDraftSel(k); toast(`Paket "${t}" tersimpan`);
-    };
-    $("draftLoad").onclick=()=>{const k=$("draftSel").value; if(k)loadDraftByKey(k)};
-    $("draftDel").onclick=()=>{
-      const k=$("draftSel").value; if(!k||!dMap[k])return;
-      const t=dMap[k].title; delete dMap[k]; saveD(); renderDraftSel(); toast(`Draft "${t}" dihapus`);
-    };
-
-    load(); renderGenres(); renderVocals(); buildStyle(); genHook(); genOut();
-  </script>
-  <script>
-document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const out = document.getElementById("out");
-    if (!out) return;
-
-    // 1. Perpanjang kolom #out otomatis (pengganti No 1 di <style>)
-    const st = document.createElement("style");
-    st.textContent = "#out{width:100%;min-height:360px;height:calc(100dvh - 210px);max-height:760px;resize:vertical;}";
-    document.head.appendChild(st);
-
-    // 2. Bar tanda baca bebas di bawah #out (pengganti No 2 HTML)
-    let bar = document.getElementById("bdPuncBar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "bdPuncBar";
-      bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;";
-      bar.innerHTML = `
-        <button type="button" class="pill" data-mark=".">.</button>
-        <button type="button" class="pill" data-mark=",">,</button>
-        <button type="button" class="pill" data-mark="?">?</button>
-        <button type="button" class="pill" data-mark="!">!</button>
-        <button type="button" class="pill" data-mark="...">...</button>
-        <button type="button" class="pill" data-mark="—">—</button>
-        <button type="button" class="pill" data-mark="!?">!?</button>
-        <input id="bdCustomMark" type="text" placeholder="Bebas" style="width:90px;padding:6px 8px;border-radius:8px;">
-        <button type="button" id="bdApplyMark" style="padding:6px 10px;border-radius:8px;">Tambah</button>
-        <button type="button" id="bdClearMark" style="padding:6px 10px;border-radius:8px;">Hapus Akhir</button>
-      `;
-      out.insertAdjacentElement("afterend", bar);
-    }
-
-    // 3. Logika tambah & hapus tanda baca
-    const isTag = (s) => /^\[[^\]]+\]$/.test(s.trim());
-    const pushMark = (m) => {
-      if (!m || !out.value) return;
-      out.value = out.value.split("\n").map(l => (!l.trim() || isTag(l)) ? l : l.replace(/\s+$/, "") + m).join("\n");
-    };
-    bar.onclick = (e) => {
-      const b = e.target.closest("button[data-mark]");
-      if (b) pushMark(b.dataset.mark);
-    };
-    const inp = document.getElementById("bdCustomMark");
-    const add = document.getElementById("bdApplyMark");
-    const clr = document.getElementById("bdClearMark");
-    if (add && inp) add.onclick = () => { if (inp.value.trim()) pushMark(inp.value.trim()); };
-    if (clr) clr.onclick = () => {
-      if (!out.value) return;
-      out.value = out.value.split("\n").map(l => (!l.trim() || isTag(l)) ? l : l.replace(/([.,?!…—:;]+|\s)+$/g, "")).join("\n");
-    };
-  } catch (_) {}
-});
-</script>
-  <script>
-document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const out = document.getElementById("out");
-    if (!out || document.getElementById("bdUltimateChord")) return;
-
-    const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-    const FLAT_MAP = { Db:"C#", Eb:"D#", Gb:"F#", Ab:"G#", Bb:"A#" };
-    const toIdx = (n) => NOTES.indexOf(FLAT_MAP[n] || n);
-    const transposeChord = (ch, semi) =>
-      ch.replace(/\b([A-G][#b]?)(?=(?:m|maj|min|sus|add|dim|aug|alt|\d|\(|\/|$|\s|-))/g, (root) => {
-        const i = toIdx(root);
-        return i === -1 ? root : NOTES[(i + semi + 120) % 12];
-      });
-
-    const LIBRARY = {
-      "ALIVE / Nu Metal": [
-        "Em - C - G - D",
-        "C - G - D - Em",
-        "Dm - C - Bb - C",
-        "Am - Bb - G - F",
-        "Dm - Bb - C - Am"
-      ],
-      "Rock": ["Em - C - G - D", "Dm - Bb - F - C", "Am - G - F - E", "Bm - G - D - A"],
-      "Metalcore": ["F#m - D - A - E", "C#m - A - E - B", "Em - C - Am - B"],
-      "Pop": ["C - G - Am - F", "G - D - Em - C", "D - A - Bm - G"],
-      "Jazz": ["Dm7 - G7 - Cmaj7 - A7", "Cmaj7 - Am7 - Dm7 - G7", "Bm7b5 - E7 - Am7"],
-      "R&B / Soul": ["Cmaj7 - Am7 - Dm9 - G13", "Am9 - Dm9 - G13 - Cmaj9"],
-      "Cinematic": ["Dm - Bb - F - C", "Cm - Ab - Eb - Bb", "Em - C - G - B"],
-      "Dark / Gothic": ["Am - Fm - C - E", "Dm - Bb - Gm - A", "Cm - Ab - Fm - G"]
-    };
-
-    const FAMILIES = [
-      "Major","Minor","Power (5)","Maj7","m7","7","Maj9","m9",
-      "sus2","sus4","add9","m(add9)","6","m6","dim","dim7",
-      "m7b5","aug","m(maj7)","9","11","13","m11","m13","7alt","Slash"
+    const BLOCK_FLOW = [
+      { id: "Intro", bank: "intro", tag: "INTRO" },
+      { id: "Verse 1", bank: "verse", tag: "VERSE 1", tier: 1 },
+      { id: "Bridge 1", bank: "bridge", tag: "BRIDGE 1", tier: 1 },
+      { id: "Solo 1", bank: "solo", tag: "INSTRUMENTAL SOLO 1", tier: 1 },
+      { id: "Transisi 1", bank: "transition", tag: "TRANSITION 1", tier: 1 },
+      { id: "Chorus 1", bank: "chorus", tag: "CHORUS 1", tier: 1 },
+      { id: "Verse 2", bank: "verse", tag: "VERSE 2", tier: 2 },
+      { id: "Bridge 2", bank: "bridge", tag: "BRIDGE 2", tier: 2 },
+      { id: "Solo 2", bank: "solo", tag: "INSTRUMENTAL SOLO 2", tier: 2 },
+      { id: "Transisi 2", bank: "transition", tag: "TRANSITION 2", tier: 2 },
+      { id: "Chorus 2", bank: "chorus", tag: "CHORUS 2", tier: 2 },
+      { id: "Verse 3", bank: "verse", tag: "VERSE 3", tier: 3 },
+      { id: "Bridge 3", bank: "bridge", tag: "BRIDGE 3", tier: 3 },
+      { id: "Solo 3", bank: "solo", tag: "INSTRUMENTAL SOLO 3", tier: 3 },
+      { id: "Transisi 3", bank: "transition", tag: "TRANSITION 3", tier: 3 },
+      { id: "Chorus 3", bank: "chorus", tag: "CHORUS 3", tier: 3 },
+      { id: "Outro", bank: "intro", tag: "OUTRO", tier: 3 }
     ];
 
-    const box = document.createElement("div");
-    box.id = "bdUltimateChord";
-    box.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px;border:1px solid #2f3342;border-radius:10px;";
-    box.innerHTML = `
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <select id="bdGenreSel" style="padding:6px 8px;border-radius:8px;">
-          ${Object.keys(LIBRARY).map(g => `<option value="${g}">${g}</option>`).join("")}
-        </select>
-        <select id="bdProgSel" style="flex:1;min-width:150px;padding:6px 8px;border-radius:8px;"></select>
-        <select id="bdKeySel" style="padding:6px 8px;border-radius:8px;">
-          ${NOTES.map(n => `<option value="${n}">Key ${n}</option>`).join("")}
-        </select>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <select id="bdRootSel" style="padding:6px 8px;border-radius:8px;">
-          ${NOTES.map(n => `<option value="${n}">${n}</option>`).join("")}
-        </select>
-        <select id="bdFamSel" style="padding:6px 8px;border-radius:8px;">
-          ${FAMILIES.map(f => `<option value="${f}">${f}</option>`).join("")}
-        </select>
-        <button type="button" id="bdAddSingle" class="pill">+ Chord</button>
-        <button type="button" id="bdSemiDown" class="pill">-1 Semi</button>
-        <button type="button" id="bdSemiUp" class="pill">+1 Semi</button>
-      </div>
-      <input id="bdProgLine" type="text" style="padding:6px 8px;border-radius:8px;" placeholder="Progresi aktif">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" id="bdInsTop" class="pill">Taruh Atas</button>
-        <button type="button" id="bdInsSec" class="pill">Tiap Bagian</button>
-        <button type="button" id="bdInsMap" class="pill">Arrangement Map</button>
-      </div>
-    `;
-
-    const anchor = document.getElementById("bdChordEngine") || document.getElementById("bdPuncBar") || out;
-    anchor.insertAdjacentElement("afterend", box);
-
-    const gSel = document.getElementById("bdGenreSel");
-    const pSel = document.getElementById("bdProgSel");
-    const kSel = document.getElementById("bdKeySel");
-    const rSel = document.getElementById("bdRootSel");
-    const fSel = document.getElementById("bdFamSel");
-    const lineInp = document.getElementById("bdProgLine");
-
-    let shift = 0;
-    const syncProgs = () => {
-      const list = LIBRARY[gSel.value] || [];
-      pSel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join("");
-      lineInp.value = transposeChord(list[0] || "", shift);
+    const state = {
+      styleMulti: {
+        mainGenre: ["Alternative Rock","Nu Metal","Post-Grunge"],
+        fusion: ["Alternative Rock + Nu Metal"],
+        vocalChar: ["Gritty Baritone","Melodic Rap"],
+        vocalTech: ["Belting","Call and Response"],
+        instruments: ["Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums"],
+        guitarStyle: ["Palm Muting","Power Chords"],
+        rhythm: ["Half-Time","Driving Rhythm"],
+        tempo: ["Midtempo"],
+        mood: ["Dark","Defiant"],
+        dynamics: ["Soft Verse / Explosive Chorus","Explosive Final Chorus"],
+        production: ["Modern Studio Production","Wide Stereo"],
+        soundChar: ["Punchy","Gritty"],
+        structure: ["Intro","Verse","Chorus","Bridge","Solo","Outro"],
+        special: ["Guitar Feedback","Cinematic Riser"]
+      },
+      blocks: {}
     };
 
-    gSel.onchange = () => { shift = 0; syncProgs(); };
-    pSel.onchange = () => { lineInp.value = transposeChord(pSel.value, shift); };
-    kSel.onchange = () => {
-      const baseRoot = toIdx((pSel.value.split("-")[0] || "C").trim());
-      const targetRoot = toIdx(kSel.value);
-      shift = (targetRoot - baseRoot + 12) % 12;
-      lineInp.value = transposeChord(pSel.value, shift);
-    };
+    const $ = (id) => document.getElementById(id);
 
-    const suffixMap = {
-      "Major":"", "Minor":"m", "Power (5)":"5", "Maj7":"maj7", "m7":"m7", "7":"7",
-      "Maj9":"maj9", "m9":"m9", "sus2":"sus2", "sus4":"sus4", "add9":"add9",
-      "m(add9)":"m(add9)", "6":"6", "m6":"m6", "dim":"dim", "dim7":"dim7",
-      "m7b5":"m7b5", "aug":"aug", "m(maj7)":"m(maj7)", "9":"9", "11":"11",
-      "13":"13", "m11":"m11", "m13":"m13", "7alt":"7alt", "Slash":"/G"
-    };
+    function fillSelect(id, arr) {
+      $(id).innerHTML = arr.map(v => `<option value="${v}">${v}</option>`).join("");
+    }
 
-    document.getElementById("bdAddSingle").onclick = () => {
-      const ch = `${rSel.value}${suffixMap[fSel.value] ?? ""}`;
-      lineInp.value = lineInp.value.trim() ? `${lineInp.value.trim()} - ${ch}` : ch;
-    };
-    document.getElementById("bdSemiDown").onclick = () => {
-      shift = (shift + 11) % 12;
-      lineInp.value = transposeChord(lineInp.value, -1);
-    };
-    document.getElementById("bdSemiUp").onclick = () => {
-      shift = (shift + 1) % 12;
-      lineInp.value = transposeChord(lineInp.value, 1);
-    };
+    function initTitleCart() {
+      fillSelect("t-theme", BANK.title.theme);
+      fillSelect("t-char", BANK.title.char);
+      fillSelect("t-style", BANK.title.style);
+      fillSelect("t-lang", BANK.title.lang);
+      fillSelect("t-source", BANK.title.source);
+      fillSelect("t-len", BANK.title.len);
+      fillSelect("t-mood", BANK.title.mood);
+    }
 
-    const activeProg = () => (lineInp.value || "").trim();
-    document.getElementById("bdInsTop").onclick = () => {
-      const p = activeProg();
-      if (!p) return;
-      out.value = `[Chords (${gSel.value}): ${p}]\n\n${out.value || ""}`;
-    };
-    document.getElementById("bdInsSec").onclick = () => {
-      const p = activeProg();
-      if (!p || !out.value) return;
-      out.value = out.value.split("\n").map(l => /^\[[^\]]+\]$/.test(l.trim()) ? `${l}\n[Chords: ${p}]` : l).join("\n");
-    };
-    document.getElementById("bdInsMap").onclick = () => {
-      const p = activeProg() || "Em - C - G - D";
-      const alt = transposeChord(p, 5);
-      const mapTxt = [
-        `[Intro: ${p} | Pedal/Riff]`,
-        `[Verse: ${p}]`,
-        `[Pre-Chorus: ${transposeChord(p, 2)}]`,
-        `[Chorus: ${alt}]`,
-        `[Bridge: ${transposeChord(p, 7)} | Modal Shift]`,
-        `[Breakdown: Power/Octave ${p.split("-")[0].trim()}5]`
+    function buildTitleTemplate() {
+      const title = ($("t-final").value || "").trim() || "ASHES TO ANTHEM";
+      const tpl = [
+        "[SONG TITLE BUILDER]",
+        `Main Theme: ${$("t-theme").value}`,
+        `Core Message: ${$("t-keyword").value || "-"}`,
+        `Emotional Character: ${$("t-mood").value}`,
+        `Title Style: ${$("t-style").value}`,
+        `Language: ${$("t-lang").value}`,
+        `Keyword: ${$("t-keyword").value || "-"}`,
+        `Symbolism: ${$("t-symbol").value || "-"}`,
+        `Title Source: ${$("t-source").value}`,
+        `Title Length: ${$("t-len").value}`,
+        `Uniqueness: ${$("t-char").value}`,
+        `FINAL SONG TITLE: ${title}`,
+        "[/SONG TITLE BUILDER]"
       ].join("\n");
-      out.value = `${mapTxt}\n\n${out.value || ""}`;
+      $("out-title").value = tpl;
+      return tpl;
+    }
+
+    const STYLE_LABELS = {
+      mainGenre: "1. Main Genre",
+      fusion: "2. Subgenre / Fusion",
+      vocalChar: "3. Vocal Character",
+      vocalTech: "4. Vocal Technique",
+      instruments: "5. Instrumentation",
+      guitarStyle: "6. Guitar Playing Style",
+      rhythm: "7. Rhythm & Groove",
+      tempo: "8. Tempo & Energy",
+      mood: "9. Mood & Atmosphere",
+      dynamics: "10. Song Dynamics",
+      production: "11. Song Production",
+      soundChar: "12. Sound Character",
+      structure: "13. Song Structure",
+      special: "14. Special Elements"
     };
 
-    syncProgs();
-  } catch (_) {}
-});
-</script>
-  <script>
-document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const addBtn = document.getElementById("bdAddSingle");
-    const lineInp = document.getElementById("bdProgLine");
-    const pSel = document.getElementById("bdProgSel");
-    if (!addBtn || !lineInp || document.getElementById("bdDelChord")) return;
-
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.id = "bdDelChord";
-    delBtn.className = "pill";
-    delBtn.textContent = "- Chord";
-
-    const rstBtn = document.createElement("button");
-    rstBtn.type = "button";
-    rstBtn.id = "bdRstChord";
-    rstBtn.className = "pill";
-    rstBtn.textContent = "Reset";
-
-    addBtn.insertAdjacentElement("afterend", delBtn);
-    delBtn.insertAdjacentElement("afterend", rstBtn);
-
-    delBtn.onclick = () => {
-      const parts = (lineInp.value || "").split(/\s*-\s*/).map(s => s.trim()).filter(Boolean);
-      parts.pop();
-      lineInp.value = parts.join(" - ");
-    };
-
-    rstBtn.onclick = () => {
-      lineInp.value = pSel ? (pSel.value || "") : "";
-    };
-  } catch (_) {}
-});
-</script>
-  <script>
-document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const out = document.getElementById("out");
-    if (!out || document.getElementById("bdLineChordPanel")) return;
-
-    const panel = document.createElement("div");
-    panel.id = "bdLineChordPanel";
-    panel.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px;border:1px solid #2f3342;border-radius:10px;";
-    panel.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;">
-        <input id="bdChIntro" type="text" placeholder="Intro (mis: Em C G D)" value="Em C G D" style="padding:6px 8px;border-radius:8px;">
-        <input id="bdChVerse" type="text" placeholder="Verse (mis: Em C G D)" value="Em C G D" style="padding:6px 8px;border-radius:8px;">
-        <input id="bdChChorus" type="text" placeholder="Chorus (mis: C G D Em)" value="C G D Em" style="padding:6px 8px;border-radius:8px;">
-        <input id="bdChTrans" type="text" placeholder="Transisi (mis: Am B Em)" value="Am B Em" style="padding:6px 8px;border-radius:8px;">
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" id="bdApplyLineChords" class="pill">Pasang Atas Baris</button>
-        <button type="button" id="bdClearLineChords" class="pill">Hapus Chord Baris</button>
-      </div>
-    `;
-
-    const anchor = document.getElementById("bdUltimateChord") || document.getElementById("bdChordEngine") || document.getElementById("bdPuncBar") || out;
-    anchor.insertAdjacentElement("afterend", panel);
-
-    const parseChords = (val, fallback) => {
-      const list = (val || "").replace(/\|/g, " ").replace(/-/g, " ").trim().split(/\s+/).filter(Boolean);
-      return list.length ? list : fallback;
-    };
-    const isTag = (line) => /^\[[^\]]+\]$/.test(line.trim());
-    const isChordLine = (line) => {
-      const t = line.trim();
-      if (!t || isTag(t)) return false;
-      const tokens = t.split(/\s+/);
-      return tokens.every(tok => /^[A-G][#b]?(m|maj|min|sus|add|dim|aug|alt|\d|\(|\)|\/)*$/i.test(tok));
-    };
-
-    const alignAbove = (lyricLine, chords) => {
-      const clean = lyricLine.replace(/\s+$/, "");
-      if (!clean) return "";
-      const words = [...clean.matchAll(/\S+/g)];
-      if (!words.length) return clean;
-      let line = "";
-      chords.forEach((ch, i) => {
-        const targetPos = words[i % words.length].index;
-        if (line.length < targetPos) line += " ".repeat(targetPos - line.length);
-        else if (line.length > 0 && !line.endsWith(" ")) line += " ";
-        line += ch;
+    function initStyleBanks() {
+      const wrap = $("style-banks");
+      wrap.innerHTML = "";
+      Object.keys(STYLE_LABELS).forEach(key => {
+        const box = document.createElement("div");
+        box.style.cssText = "border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);";
+        box.innerHTML = `<div style="font-size:12px;font-weight:600;margin-bottom:6px;">${STYLE_LABELS[key]}</div>`;
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        BANK.style[key].forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + ((state.styleMulti[key] || []).includes(opt) ? " on" : "");
+          btn.textContent = opt;
+          btn.onclick = () => {
+            const arr = state.styleMulti[key] || [];
+            const idx = arr.indexOf(opt);
+            if (idx >= 0) arr.splice(idx, 1);
+            else arr.push(opt);
+            state.styleMulti[key] = arr;
+            btn.classList.toggle("on");
+          };
+          chips.appendChild(btn);
+        });
+        box.appendChild(chips);
+        wrap.appendChild(box);
       });
-      return `${line.trimEnd()}\n${clean}`;
-    };
+    }
 
-    document.getElementById("bdApplyLineChords").onclick = () => {
-      if (!out.value) return;
-      const chMap = {
-        intro: parseChords(document.getElementById("bdChIntro").value, ["Em","C","G","D"]),
-        verse: parseChords(document.getElementById("bdChVerse").value, ["Em","C","G","D"]),
-        chorus: parseChords(document.getElementById("bdChChorus").value, ["C","G","D","Em"]),
-        trans: parseChords(document.getElementById("bdChTrans").value, ["Am","B","Em"])
+    function buildStyleOutputs() {
+      const m = state.styleMulti;
+      const full = [
+        "[MUSIC STYLE]",
+        `Main Genre: ${m.mainGenre.join(", ")}`,
+        `Subgenre / Fusion: ${m.fusion.join(", ")}`,
+        `Vocal Character: ${m.vocalChar.join(", ")}`,
+        `Vocal Technique: ${m.vocalTech.join(", ")}`,
+        `Vocal Arrangement: ${$("s-varr").value}`,
+        `Instrumentation: ${m.instruments.join(", ")}`,
+        `Guitar Playing Style: ${m.guitarStyle.join(", ")}`,
+        `Rhythm & Groove: ${m.rhythm.join(", ")}`,
+        `Tempo: ${$("s-bpm").value} (${m.tempo.join(", ")})`,
+        `Mood & Atmosphere: ${m.mood.join(", ")}`,
+        `Song Dynamics: ${m.dynamics.join(", ")}`,
+        `Sound Character: ${m.soundChar.join(", ")}`,
+        `Production Style: ${m.production.join(", ")}`,
+        `Special Elements: ${m.special.join(", ")}`,
+        `Overall Direction: ${$("s-dir").value}`,
+        "[/MUSIC STYLE]"
+      ].join("\n");
+
+      const compactParts = [
+        ...m.fusion.slice(0, 1),
+        ...m.mainGenre.slice(0, 3),
+        ...m.vocalChar.slice(0, 2),
+        ...m.vocalTech.slice(0, 2),
+        ...m.instruments.slice(0, 3),
+        ...m.guitarStyle.slice(0, 2),
+        ...m.rhythm.slice(0, 2),
+        $("s-bpm").value,
+        ...m.mood.slice(0, 2),
+        ...m.dynamics.slice(0, 2),
+        ...m.production.slice(0, 2),
+        ...m.special.slice(0, 2)
+      ].filter(Boolean);
+
+      const compact = compactParts.join(", ").slice(0, 1000);
+      $("out-style-full").value = full;
+      $("out-style-compact").value = compact;
+      updateStyleCounter();
+    }
+
+    function updateStyleCounter() {
+      const len = ($("out-style-compact").value || "").length;
+      const el = $("style-count");
+      el.textContent = `${len} / 1000 karakter`;
+      el.classList.toggle("over", len > 1000);
+    }
+
+    let activeBlockIndex = 0;
+
+    function defaultBlockValues(block) {
+      const bank = BANK[block.bank];
+      const vals = {};
+      Object.keys(bank).forEach((k, i) => {
+        const list = bank[k];
+        const offset = block.tier ? (block.tier - 1) : 0;
+        vals[k] = list[Math.min(offset, list.length - 1)] || list[0];
+      });
+      return vals;
+    }
+
+    function initBlocks() {
+      BLOCK_FLOW.forEach(b => { state.blocks[b.id] = defaultBlockValues(b); });
+      const list = $("block-order");
+      list.innerHTML = "";
+      BLOCK_FLOW.forEach((b, i) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "order-pill" + (i === 0 ? " active" : "");
+        pill.textContent = `${i + 1}. ${b.id}`;
+        pill.onclick = () => selectBlock(i);
+        list.appendChild(pill);
+      });
+      selectBlock(0);
+    }
+
+    function selectBlock(idx) {
+      activeBlockIndex = idx;
+      [...$("block-order").children].forEach((el, i) => el.classList.toggle("active", i === idx));
+      const b = BLOCK_FLOW[idx];
+      $("active-block-title").textContent = `${idx + 1}. ${b.id} — [${b.tag}]`;
+      const bank = BANK[b.bank];
+      const cur = state.blocks[b.id];
+      const wrap = $("block-fields");
+      wrap.innerHTML = "";
+      Object.keys(bank).forEach(k => {
+        const lbl = document.createElement("label");
+        lbl.textContent = k;
+        const sel = document.createElement("select");
+        bank[k].forEach(opt => {
+          const o = document.createElement("option");
+          o.value = opt;
+          o.textContent = opt;
+          if (cur[k] === opt) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.onchange = () => { state.blocks[b.id][k] = sel.value; };
+        lbl.appendChild(sel);
+        wrap.appendChild(lbl);
+      });
+      renderActiveBlockText();
+    }
+
+    function renderActiveBlockText() {
+      const b = BLOCK_FLOW[activeBlockIndex];
+      const cur = state.blocks[b.id];
+      const lines = [`[${b.tag}]`];
+      Object.keys(cur).forEach(k => lines.push(`${k}: ${cur[k]}`));
+      lines.push(`[/${b.tag}]`);
+      $("out-block").value = lines.join("\n");
+      return $("out-block").value;
+    }
+
+    function assembleAll17Blocks() {
+      const parts = BLOCK_FLOW.map((b, i) => {
+        const cur = state.blocks[b.id];
+        const lines = [`[${b.tag}]`];
+        Object.keys(cur).forEach(k => lines.push(`${k}: ${cur[k]}`));
+        lines.push(`[/${b.tag}]`);
+        return lines.join("\n");
+      });
+      $("out-all-lyrics").value = parts.join("\n\n");
+    }
+
+    async function copyText(text, toastId, msg) {
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      $(toastId).textContent = msg;
+      setTimeout(() => { $(toastId).textContent = ""; }, 1800);
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.cart;
+        ["title", "style", "lyrics"].forEach(k => {
+          $("cart-" + k).classList.toggle("hidden", k !== target);
+        });
       };
-
-      const rawLines = out.value.split("\n").filter(l => !isChordLine(l));
-      let section = "verse";
-      const result = [];
-
-      for (const line of rawLines) {
-        const t = line.trim().toLowerCase();
-        if (isTag(line)) {
-          if (t.includes("intro")) section = "intro";
-          else if (t.includes("chorus") || t.includes("reff")) section = "chorus";
-          else if (t.includes("bridge") || t.includes("pre") || t.includes("trans") || t.includes("outro") || t.includes("breakdown")) section = "trans";
-          else if (t.includes("verse")) section = "verse";
-          result.push(line);
-          continue;
-        }
-        if (!line.trim()) {
-          result.push(line);
-          continue;
-        }
-        result.push(alignAbove(line, chMap[section]));
-      }
-      out.value = result.join("\n");
-    };
-
-    document.getElementById("bdClearLineChords").onclick = () => {
-      if (!out.value) return;
-      out.value = out.value.split("\n").filter(l => !isChordLine(l)).join("\n");
-    };
-  } catch (_) {}
-});
-</script>
-  <script>
-document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const out = document.getElementById("out");
-    if (!out) return;
-
-    window.BD_PWA = window.BD_PWA || { state: { title: "", mood: "Marah", style: "", lyrics: "" } };
-
-    ["bdSunoCart", "bdCartTitleBox", "bdMoodLyricGen"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.remove();
     });
 
-    const MOODS = [
-      "Marah", "Sedih", "Kecewa", "Bangkit / Defiant",
-      "Bahagia", "Gelap / Misterius", "Rindu", "Kosong / Mati Rasa"
-    ];
+    initTitleCart();
+    initStyleBanks();
+    initBlocks();
+    buildTitleTemplate();
+    buildStyleOutputs();
+    assembleAll17Blocks();
 
-    const LEXICON = {
-      "Marah": {
-        nouns: ["abu", "retak", "taring", "petir", "bara", "belenggu"],
-        verbs: ["hancurkan", "bakar", "hempaskan", "robek", "lawan"],
-        lines: [
-          "{TITLE}, {VERB} semua batas yang mengunci",
-          "Tak ada ampun saat {NOUN} mulai mendidih",
-          "Tiap hentakan {VERB} sisa ragu di dada",
-          "Biar dunia dengar {NOUN} ini takkan tunduk"
-        ],
-        sep: " — "
-      },
-      "Sedih": {
-        nouns: ["hujan", "bayang", "sunyi", "jejak", "dingin", "luka"],
-        verbs: ["tenggelam", "memudar", "menahan", "jatuh", "berbisik"],
-        lines: [
-          "{TITLE}, {VERB} di balik {NOUN} yang tak reda",
-          "Masih ada {NOUN} yang tertinggal tanpa suara",
-          "Kubiarkan waktu {VERB} nama yang pernah ada",
-          "Di ujung malam, {NOUN} pun enggan pulang"
-        ],
-        sep: ", "
-      },
-      "Kecewa": {
-        nouns: ["janji", "debu", "topeng", "racun", "gema", "sisa"],
-        verbs: ["runtuh", "berubah", "menipu", "padam", "meninggalkan"],
-        lines: [
-          "{TITLE}, ternyata {NOUN} hanya tinggal {NOUN}",
-          "Semua yang kau janji {VERB} di depan mata",
-          "Tak perlu lagi percaya pada {NOUN} yang sama",
-          "Cukup sudah, {VERB} cerita yang tak pernah utuh"
-        ],
-        sep: "; "
-      },
-      "Bangkit / Defiant": {
-        nouns: ["api", "mahkota", "besi", "fajar", "denyut", "sayap"],
-        verbs: ["bangkit", "menyalakan", "menembus", "berdiri", "menggelegar"],
-        lines: [
-          "{TITLE}, {VERB} dari reruntuhan yang lama",
-          "Dengan {NOUN} di dada, kami takkan padam",
-          "Setiap luka {VERB} jadi bahan bakar baru",
-          "Sekarang giliran {NOUN} ini menulis akhir"
-        ],
-        sep: "! "
-      },
-      "Bahagia": {
-        nouns: ["cahaya", "angin", "tawa", "langit", "detak", "pagi"],
-        verbs: ["terbang", "merayakan", "menjemput", "bersinar", "membuka"],
-        lines: [
-          "{TITLE}, {VERB} lepas tanpa beban lagi",
-          "Semua {NOUN} menyatu di bawah {NOUN} terbuka",
-          "Kita {VERB} detik ini sampai habis napas",
-          "Tak ada lagi gentar, hanya {NOUN} yang utuh"
-        ],
-        sep: ", "
-      },
-      "Gelap / Misterius": {
-        nouns: ["kabut", "statis", "lorong", "kawat", "bayangan", "nadi"],
-        verbs: ["mengintai", "menarik", "memanggil", "mengunci", "menyelimuti"],
-        lines: [
-          "{TITLE}, {VERB} di balik {NOUN} pekat",
-          "Ada {NOUN} yang bergerak tepat di belakangmu",
-          "Jangan menoleh saat {NOUN} mulai {VERB}",
-          "Di tengah {NOUN}, kebenaran ikut menghilang"
-        ],
-        sep: " ... "
-      },
-      "Rindu": {
-        nouns: ["jarak", "foto", "angin", "suara", "waktu", "kota"],
-        verbs: ["memanggil", "menjaga", "menyimpan", "mencari", "mengulang"],
-        lines: [
-          "{TITLE}, {VERB} di antara {NOUN} yang jauh",
-          "Masih kuingat {NOUN} yang dulu menenangkan",
-          "Walau {NOUN} memisah, ingatan tak pernah {VERB}",
-          "Satu {NOUN} saja cukup buat bertahan malam ini"
-        ],
-        sep: ", "
-      },
-      "Kosong / Mati Rasa": {
-        nouns: ["hampa", "ruang", "gema", "kaca", "abu", "diam"],
-        verbs: ["terasa", "mengering", "lewat", "terputus", "membeku"],
-        lines: [
-          "{TITLE}, tak lagi {VERB} apa pun di sini",
-          "Semua {NOUN} lewat seperti angin tanpa arah",
-          "Terlalu kebal sampai {NOUN} pun ikut {VERB}",
-          "Hanya {NOUN} yang tersisa di layar kepala"
-        ],
-        sep: ". "
-      }
-    };
+    $("btn-gen-title").onclick = () => { buildTitleTemplate(); $("toast-title").textContent = "Template judul diperbarui"; };
+    $("btn-copy-title-final").onclick = () => copyText($("t-final").value || "ASHES TO ANTHEM", "toast-title", "Judul disalin");
+    $("btn-copy-title-tpl").onclick = () => copyText(buildTitleTemplate(), "toast-title", "Blok judul disalin");
 
-    const SECTIONS = [
-      "Intro", "Verse 1", "Chorus", "Bridge", "Transisi", "Solo",
-      "Verse 2", "Bridge 2", "Transisi 2", "Solo 2", "Chorus 2",
-      "Verse 3", "Chorus 3", "Outro"
-    ];
+    $("btn-build-style").onclick = () => { buildStyleOutputs(); $("toast-style").textContent = "Style dirakit"; };
+    $("btn-copy-style-compact").onclick = () => copyText($("out-style-compact").value, "toast-style", "Style Suno disalin");
+    $("btn-copy-style-full").onclick = () => copyText($("out-style-full").value, "toast-style", "[MUSIC STYLE] disalin");
+    $("out-style-compact").addEventListener("input", updateStyleCounter);
 
-    const anchor = document.getElementById("bdPuncBar") || out;
-
-    const titleBox = document.createElement("div");
-    titleBox.id = "bdCartTitleBox";
-    titleBox.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px;border:1px solid #2f3342;border-radius:10px;";
-    titleBox.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <b style="font-size:13px;">1. Keranjang Judul & Ekspresi</b>
-        <span id="bdTitleStatus" style="font-size:12px;opacity:.85;">Siap</span>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <input id="bdTitleInp" type="text" placeholder="Ketik judul lagu..." style="flex:1;min-width:160px;padding:7px 9px;border-radius:8px;">
-        <select id="bdMoodSel" style="padding:7px 9px;border-radius:8px;">
-          ${MOODS.map(m => `<option value="${m}">${m}</option>`).join("")}
-        </select>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <input id="bdTitleCart" type="text" readonly placeholder="Keranjang Judul siap salin" style="flex:1;padding:7px 9px;border-radius:8px;">
-        <button type="button" id="bdCopyTitle" class="pill">Copy Judul</button>
-      </div>
-    `;
-
-    const genBox = document.createElement("div");
-    genBox.id = "bdMoodLyricGen";
-    genBox.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px;border:1px solid #2f3342;border-radius:10px;";
-    genBox.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <b style="font-size:13px;">Generator Lirik Berbasis Ekspresi</b>
-        <span id="bdMoodGenInfo" style="font-size:12px;opacity:.85;"></span>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <select id="bdSecSel" style="padding:7px 9px;border-radius:8px;">
-          ${SECTIONS.map(s => `<option value="${s}">${s}</option>`).join("")}
-        </select>
-        <select id="bdLineCount" style="padding:7px 9px;border-radius:8px;">
-          <option value="2">2 Baris</option>
-          <option value="4" selected>4 Baris</option>
-          <option value="6">6 Baris</option>
-          <option value="8">8 Baris</option>
-        </select>
-        <button type="button" id="bdGenSecBtn" class="pill">Generate Bagian</button>
-        <button type="button" id="bdGenFullBtn" class="pill">Generate Full Draft</button>
-      </div>
-    `;
-
-    anchor.insertAdjacentElement("afterend", titleBox);
-    titleBox.insertAdjacentElement("afterend", genBox);
-
-    const titleInp = document.getElementById("bdTitleInp");
-    const moodSel = document.getElementById("bdMoodSel");
-    const cartOut = document.getElementById("bdTitleCart");
-    const statusEl = document.getElementById("bdTitleStatus");
-    const infoEl = document.getElementById("bdMoodGenInfo");
-
-    const getTitleMood = () => ({
-      title: (titleInp.value || "").trim() || "UNTITLED",
-      mood: moodSel.value || "Marah"
-    });
-
-    const syncState = () => {
-      const { title, mood } = getTitleMood();
-      const rawTitle = (titleInp.value || "").trim();
-      cartOut.value = rawTitle;
-      titleBox.dataset.title = rawTitle;
-      titleBox.dataset.mood = mood;
-      window.BD_PWA.state.title = rawTitle;
-      window.BD_PWA.state.mood = mood;
-      statusEl.textContent = rawTitle ? `Ekspresi: ${mood}` : "Menunggu judul";
-      infoEl.textContent = `${title} • ${mood}`;
-    };
-
-    const makeBlock = (sec, count) => {
-      const { title, mood } = getTitleMood();
-      const pack = LEXICON[mood] || LEXICON["Marah"];
-      if (sec.startsWith("Solo")) {
-        return `[${sec} — ${mood}: Guitar / Violin / DJ / Drum lead, tanpa vokal]`;
-      }
-      if (sec.startsWith("Transisi")) {
-        return `[${sec} — ${mood}: Drop ketukan, scream/chant pendek, aransemen transisi]`;
-      }
-      if (sec === "Intro") {
-        return `[Intro — ${mood}: ${pack.nouns[0]} & ${pack.verbs[0]} motif, ketukan & DJ cue]`;
-      }
-      const rows = [`[${sec}]`];
-      for (let i = 0; i < count; i++) {
-        const tpl = pack.lines[i % pack.lines.length];
-        const n1 = pack.nouns[(i + 1) % pack.nouns.length];
-        const n2 = pack.nouns[(i + 3) % pack.nouns.length];
-        const v1 = pack.verbs[i % pack.verbs.length];
-        const v2 = pack.verbs[(i + 2) % pack.verbs.length];
-        const line = tpl
-          .replaceAll("{TITLE}", title)
-          .replaceAll("{NOUN}", i % 2 === 0 ? n1 : n2)
-          .replaceAll("{VERB}", i % 2 === 0 ? v1 : v2);
-        rows.push(i < count - 1 ? `${line}${pack.sep.trim()}` : line);
-      }
-      return rows.join("\n");
-    };
-
-    titleInp.addEventListener("input", syncState);
-    moodSel.addEventListener("change", syncState);
-
-    document.getElementById("bdCopyTitle").onclick = async () => {
-      if (!cartOut.value) return;
-      try {
-        await navigator.clipboard.writeText(cartOut.value);
-      } catch (_) {
-        cartOut.select();
-        document.execCommand("copy");
-      }
-      statusEl.textContent = "Judul tersalin";
-    };
-
-    document.getElementById("bdGenSecBtn").onclick = () => {
-      const sec = document.getElementById("bdSecSel").value;
-      const cnt = parseInt(document.getElementById("bdLineCount").value, 10) || 4;
-      const block = makeBlock(sec, cnt);
-      out.value = out.value.trim() ? `${out.value.trim()}\n\n${block}` : block;
-      window.BD_PWA.state.lyrics = out.value;
-      syncState();
-    };
-
-    document.getElementById("bdGenFullBtn").onclick = () => {
-      const cnt = parseInt(document.getElementById("bdLineCount").value, 10) || 4;
-      out.value = SECTIONS.map(s => makeBlock(s, s.startsWith("Chorus") ? Math.min(cnt, 4) : cnt)).join("\n\n");
-      window.BD_PWA.state.lyrics = out.value;
-      syncState();
-    };
-
-    syncState();
-  } catch (_) {}
-});
-</script>
+    $("btn-gen-block").onclick = () => { renderActiveBlockText(); $("toast-lyrics").textContent = "Blok diperbarui"; };
+    $("btn-copy-block").onclick = () => copyText(renderActiveBlockText(), "toast-lyrics", "Blok aktif disalin");
+    $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); $("toast-lyrics").textContent = "17 blok dirakit"; };
+    $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
+  </script>
 </body>
 </html>
