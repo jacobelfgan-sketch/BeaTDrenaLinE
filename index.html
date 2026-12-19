@@ -831,5 +831,58 @@ window.applyMultiPunc = function (line, i, n) {
 
     load(); renderGenres(); renderVocals(); buildStyle(); genHook(); genOut();
   </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    const out = document.getElementById("out");
+    if (!out) return;
+
+    // 1. Perpanjang kolom #out otomatis (pengganti No 1 di <style>)
+    const st = document.createElement("style");
+    st.textContent = "#out{width:100%;min-height:360px;height:calc(100dvh - 210px);max-height:760px;resize:vertical;}";
+    document.head.appendChild(st);
+
+    // 2. Bar tanda baca bebas di bawah #out (pengganti No 2 HTML)
+    let bar = document.getElementById("bdPuncBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "bdPuncBar";
+      bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;";
+      bar.innerHTML = `
+        <button type="button" class="pill" data-mark=".">.</button>
+        <button type="button" class="pill" data-mark=",">,</button>
+        <button type="button" class="pill" data-mark="?">?</button>
+        <button type="button" class="pill" data-mark="!">!</button>
+        <button type="button" class="pill" data-mark="...">...</button>
+        <button type="button" class="pill" data-mark="—">—</button>
+        <button type="button" class="pill" data-mark="!?">!?</button>
+        <input id="bdCustomMark" type="text" placeholder="Bebas" style="width:90px;padding:6px 8px;border-radius:8px;">
+        <button type="button" id="bdApplyMark" style="padding:6px 10px;border-radius:8px;">Tambah</button>
+        <button type="button" id="bdClearMark" style="padding:6px 10px;border-radius:8px;">Hapus Akhir</button>
+      `;
+      out.insertAdjacentElement("afterend", bar);
+    }
+
+    // 3. Logika tambah & hapus tanda baca
+    const isTag = (s) => /^\[[^\]]+\]$/.test(s.trim());
+    const pushMark = (m) => {
+      if (!m || !out.value) return;
+      out.value = out.value.split("\n").map(l => (!l.trim() || isTag(l)) ? l : l.replace(/\s+$/, "") + m).join("\n");
+    };
+    bar.onclick = (e) => {
+      const b = e.target.closest("button[data-mark]");
+      if (b) pushMark(b.dataset.mark);
+    };
+    const inp = document.getElementById("bdCustomMark");
+    const add = document.getElementById("bdApplyMark");
+    const clr = document.getElementById("bdClearMark");
+    if (add && inp) add.onclick = () => { if (inp.value.trim()) pushMark(inp.value.trim()); };
+    if (clr) clr.onclick = () => {
+      if (!out.value) return;
+      out.value = out.value.split("\n").map(l => (!l.trim() || isTag(l)) ? l : l.replace(/([.,?!…—:;]+|\s)+$/g, "")).join("\n");
+    };
+  } catch (_) {}
+});
+</script>
 </body>
 </html>
