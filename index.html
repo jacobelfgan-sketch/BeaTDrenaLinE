@@ -736,36 +736,57 @@ $("modeSeg").onclick = e => {
   });
   genOut();
 };
-    let puncMode = "auto";
+    const puncSet = new Set(["auto"]);
 $("puncPills").onclick = e => {
-  const p = e.target.dataset.p;
-  if (!p) return;
-  puncMode = p;
-  $("puncPills").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  const btn = e.target.closest("button[data-p]");
+  if (!btn) return;
+  const p = btn.dataset.p;
+
+  if (p === "clean") {
+    puncSet.clear();
+    puncSet.add("clean");
+  } else if (p === "auto") {
+    puncSet.clear();
+    puncSet.add("auto");
+  } else {
+    puncSet.delete("auto");
+    puncSet.delete("clean");
+    if (puncSet.has(p)) puncSet.delete(p);
+    else puncSet.add(p);
+    if (puncSet.size === 0) puncSet.add("auto");
+  }
+
+  $("puncPills").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", puncSet.has(b.dataset.p));
+  });
   genOut();
 };
-    if (typeof applyPunc !== "function") {
-  window.applyPunc = function (line, i, n) {
-    let s = String(line || "").trim();
-    if (!s) return "";
-    if (puncMode === "clean") return s.replace(/[.,!?;:—-]+$/g, "");
-    if (puncMode === "dash") {
-      const base = s.replace(/[.,!?;:—-]+$/g, "");
-      if (i % 4 === 2) return base + "?";
-      if (i % 4 === 3) return base + "!";
-      return base + (i % 2 === 0 ? " —" : ".");
+
+window.applyMultiPunc = function (line, i, n) {
+  let s = String(line || "").trim();
+  if (!s) return "";
+  if (puncSet.has("clean")) return s.replace(/[.,!?;:—-]+$/g, "");
+  if (puncSet.has("auto") && puncSet.size === 1) return s;
+
+  const hasComma = puncSet.has("comma");
+  const hasDash = puncSet.has("dash");
+
+  if (hasComma) {
+    const words = s.split(/\s+/);
+    if (!s.includes(",") && words.length >= 4) {
+      const mid = Math.floor(words.length / 2);
+      s = words.slice(0, mid).join(" ") + ", " + words.slice(mid).join(" ");
     }
-    if (puncMode === "comma") {
-      const words = s.split(/\s+/);
-      if (!s.includes(",") && words.length >= 4) {
-        const mid = Math.floor(words.length / 2);
-        s = words.slice(0, mid).join(" ") + ", " + words.slice(mid).join(" ");
-      }
-      return s.replace(/[.!?]+$/g, "") + (i === n - 1 ? "." : ",");
-    }
-    return s;
-  };
-}
+  }
+
+  let base = s.replace(/[.,!?;:—-]+$/g, "");
+  if (hasDash) {
+    if (i % 4 === 2) return base + "?";
+    if (i % 4 === 3) return base + "!";
+    return base + (i % 2 === 0 ? " —" : ".");
+  }
+  return base + (hasComma ? (i === n - 1 ? "." : ",") : ".");
+};
     function renderDraftSel(pick){
       const ks=Object.keys(dMap);
       $("draftSel").innerHTML=ks.length?ks.map(k=>{
