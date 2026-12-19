@@ -1083,5 +1083,178 @@
       });
     }
   </script>
+  <script>
+(function () {
+  function forceEmptyValue(el) {
+    if (!el) return;
+    el.value = "";
+    if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
+      el.textContent = "";
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function forceSelectNone(sel) {
+    if (!sel || sel.tagName !== "SELECT") return;
+    const opts = Array.from(sel.options || []);
+    const noneOpt = opts.find((o) => {
+      const v = String(o.value || "").trim().toLowerCase();
+      const t = String(o.textContent || "").trim().toLowerCase();
+      return v === "none" || v === "" || t === "none" || t === "— none —";
+    });
+    if (noneOpt) {
+      sel.value = noneOpt.value;
+    } else if (opts.length > 0) {
+      sel.selectedIndex = 0;
+    }
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function resetControlsToNoneAndEmpty(container) {
+    if (!container) return;
+
+    container.querySelectorAll("select").forEach(forceSelectNone);
+
+    container
+      .querySelectorAll("textarea, input[type='text'], input[type='search']")
+      .forEach(forceEmptyValue);
+
+    container.querySelectorAll("[contenteditable='true']").forEach((el) => {
+      el.textContent = "";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    container
+      .querySelectorAll("input[type='checkbox'], input[type='radio']")
+      .forEach((box) => {
+        box.checked = false;
+        box.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+  }
+
+  function clearActiveLyricsEditor() {
+    const selectors = [
+      "#activeLyrics",
+      "#lyricsInput",
+      "#blockLyrics",
+      "#lyricTextarea",
+      "[data-role='active-lyrics']",
+      "textarea[name*='lyric' i]",
+      "textarea[id*='lyric' i]"
+    ];
+    document.querySelectorAll(selectors.join(",")).forEach(forceEmptyValue);
+  }
+
+  function refreshAfterReset() {
+    if (typeof window.renderPreview === "function") window.renderPreview();
+    if (typeof window.renderMasterArrangement === "function") window.renderMasterArrangement();
+    if (typeof window.saveState === "function") window.saveState();
+  }
+
+  function resetSingleBlockToNone(index) {
+    const block = document.querySelector(
+      `[data-block-index="${index}"], [data-block="${index}"], #block-${index}, .block-${index}`
+    );
+    if (block) resetControlsToNoneAndEmpty(block);
+
+    if (Array.isArray(window.blocksState) && window.blocksState[index - 1]) {
+      const b = window.blocksState[index - 1];
+      b.lyrics = "";
+      b.direction = "";
+      b.vocal = "none";
+      b.arrangement = "none";
+      b.chorusEnding = "none";
+      b.translation = "";
+    }
+
+    localStorage.removeItem(`beatdrenaline_block_${index}`);
+    clearActiveLyricsEditor();
+    refreshAfterReset();
+  }
+
+  function resetAll17BlocksToNone() {
+    for (let i = 1; i <= 17; i++) {
+      resetSingleBlockToNone(i);
+    }
+
+    const lyricsSec = document.querySelector("#lyrics17Section, [data-section='lyrics-17']");
+    resetControlsToNoneAndEmpty(lyricsSec);
+
+    document
+      .querySelectorAll("#masterArrangementOutput, #previewOutput, #translateOutput")
+      .forEach((el) => {
+        el.textContent = "";
+        if ("value" in el) el.value = "";
+      });
+
+    clearActiveLyricsEditor();
+    refreshAfterReset();
+  }
+
+  function resetSectionByScope(scope) {
+    if (scope === "title") {
+      const sec = document.querySelector("#titleSection, [data-section='title']");
+      resetControlsToNoneAndEmpty(sec);
+      document
+        .querySelectorAll("#songTitle, #titleInput, input[name*='title' i], input[id*='title' i]")
+        .forEach(forceEmptyValue);
+      refreshAfterReset();
+    } else if (scope === "style") {
+      const sec = document.querySelector("#styleSection, [data-section='style']");
+      resetControlsToNoneAndEmpty(sec);
+      document
+        .querySelectorAll(
+          "#stylePrompt, #styleInput, #overallDirection, textarea[id*='style' i], input[id*='style' i]"
+        )
+        .forEach(forceEmptyValue);
+      refreshAfterReset();
+    } else if (scope === "lyrics17") {
+      resetAll17BlocksToNone();
+    }
+  }
+
+  function ensureBlockResetButtons() {
+    document
+      .querySelectorAll("[data-block-index], [data-block], .lyric-block, .block-card")
+      .forEach((el, idx) => {
+        const num = Number(
+          el.getAttribute("data-block-index") || el.getAttribute("data-block") || idx + 1
+        );
+        if (num < 1 || num > 17) return;
+        if (el.querySelector("[data-reset-block]")) return;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-reset-block";
+        btn.setAttribute("data-reset-block", String(num));
+        btn.textContent = "Reset None";
+
+        const header = el.querySelector(".block-header") || el.firstElementChild;
+        if (header) header.appendChild(btn);
+      });
+  }
+
+  document.addEventListener("click", (e) => {
+    const blockBtn = e.target.closest("[data-reset-block]");
+    if (blockBtn) {
+      const idx = Number(blockBtn.getAttribute("data-reset-block"));
+      if (idx >= 1 && idx <= 17) resetSingleBlockToNone(idx);
+      return;
+    }
+
+    const scopeBtn = e.target.closest("[data-reset-scope]");
+    if (scopeBtn) {
+      resetSectionByScope(scopeBtn.getAttribute("data-reset-scope"));
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureBlockResetButtons);
+  } else {
+    ensureBlockResetButtons();
+  }
+})();
+</script>
 </body>
 </html>
