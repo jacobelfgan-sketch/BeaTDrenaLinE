@@ -1545,5 +1545,78 @@
   }
 })();
 </script>
+  <script>
+(function () {
+  function findCopyActiveBtn() {
+    return Array.from(document.querySelectorAll("button"))
+      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
+  }
+
+  function findOldPerFlowResetBtn(copyBtn) {
+    const candidates = Array.from(document.querySelectorAll("button")).filter((btn) => {
+      if (btn === copyBtn) return false;
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      // Abaikan tombol reset total 17 blok
+      if (/17\s*blok|semua|all/i.test(txt)) return false;
+      return /reset/i.test(txt);
+    });
+
+    if (!candidates.length) return null;
+
+    // Prioritaskan tombol reset yang berada di dekat area blok aktif
+    if (copyBtn) {
+      const root = copyBtn.closest("section, article, .card, [class*='block']") || copyBtn.parentElement?.parentElement;
+      if (root) {
+        const near = candidates.find((b) => root.contains(b));
+        if (near) return near;
+      }
+    }
+    return candidates[0];
+  }
+
+  function promoteExistingResetButton() {
+    const copyBtn = findCopyActiveBtn();
+    if (!copyBtn || !copyBtn.parentElement) return;
+
+    const resetBtn = findOldPerFlowResetBtn(copyBtn);
+    if (!resetBtn) return;
+
+    // Pindahkan tombol lama ke posisi baru (sebelah Copy Blok Aktif)
+    if (copyBtn.nextElementSibling !== resetBtn) {
+      copyBtn.insertAdjacentElement("afterend", resetBtn);
+    }
+
+    if (resetBtn.dataset.btdPromoted === "1") return;
+    resetBtn.dataset.btdPromoted = "1";
+    resetBtn.className = copyBtn.className;
+    resetBtn.textContent = "Reset Alur Ini";
+
+    // Ambil alih klik agar menjalankan reset 1 alur saja, bukan reset total lama
+    resetBtn.addEventListener(
+      "click",
+      (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.resetCurrentFlowOnly === "function") {
+          window.resetCurrentFlowOnly();
+        }
+      },
+      true
+    );
+  }
+
+  function bootPromote() {
+    promoteExistingResetButton();
+    const obs = new MutationObserver(promoteExistingResetButton);
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootPromote);
+  } else {
+    bootPromote();
+  }
+})();
+</script>
 </body>
 </html>
