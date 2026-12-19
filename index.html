@@ -240,6 +240,10 @@
         <button class="step" id="lenInc" type="button">+</button>
         <span class="chip" id="lenVal">16</span>
       </div>
+      <div id="modeSeg" class="seg" role="group" aria-label="Mode Lirik" style="display:flex;gap:8px;margin:10px 0;">
+  <button type="button" data-m="Simple" class="on" style="flex:1;padding:10px;border-radius:10px;border:1px solid #3a3d4d;background:#e11d48;color:#fff;font-weight:700;">Simple</button>
+  <button type="button" data-m="Dramatic" style="flex:1;padding:10px;border-radius:10px;border:1px solid #3a3d4d;background:#181a22;color:#e5e7eb;font-weight:700;">Dramatic</button>
+</div>
       <div class="row3">
         <button id="outGen" class="pri" type="button">Generate</button>
         <button id="outRef" class="gh" type="button">Refresh</button>
@@ -714,7 +718,18 @@ function genOut() {
     $("outRef").onclick=()=>{oSeed++;genOut();toast(`TAKE #${oSeed}`)};
     $("outPrev").onclick=()=>{if(oSeed>1){oSeed--;genOut();toast(`Kembali TAKE #${oSeed}`)}};
     $("copyAll").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);toast("Hasil lirik tersalin")}catch{toast("Gagal copy")}};
-
+$("modeSeg").onclick = e => {
+  const m = e.target.dataset.m;
+  if (!m) return;
+  genMode = m;
+  $("modeSeg").querySelectorAll("button").forEach(b => {
+    const active = b.dataset.m === m;
+    b.classList.toggle("on", active);
+    b.style.background = active ? "#e11d48" : "#181a22";
+    b.style.color = active ? "#fff" : "#e5e7eb";
+  });
+  genOut();
+};
     function renderDraftSel(pick){
       const ks=Object.keys(dMap);
       $("draftSel").innerHTML=ks.length?ks.map(k=>{
