@@ -884,5 +884,151 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch (_) {}
 });
 </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    const out = document.getElementById("out");
+    if (!out || document.getElementById("bdUltimateChord")) return;
+
+    const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const FLAT_MAP = { Db:"C#", Eb:"D#", Gb:"F#", Ab:"G#", Bb:"A#" };
+    const toIdx = (n) => NOTES.indexOf(FLAT_MAP[n] || n);
+    const transposeChord = (ch, semi) =>
+      ch.replace(/\b([A-G][#b]?)(?=(?:m|maj|min|sus|add|dim|aug|alt|\d|\(|\/|$|\s|-))/g, (root) => {
+        const i = toIdx(root);
+        return i === -1 ? root : NOTES[(i + semi + 120) % 12];
+      });
+
+    const LIBRARY = {
+      "ALIVE / Nu Metal": [
+        "Em - C - G - D",
+        "C - G - D - Em",
+        "Dm - C - Bb - C",
+        "Am - Bb - G - F",
+        "Dm - Bb - C - Am"
+      ],
+      "Rock": ["Em - C - G - D", "Dm - Bb - F - C", "Am - G - F - E", "Bm - G - D - A"],
+      "Metalcore": ["F#m - D - A - E", "C#m - A - E - B", "Em - C - Am - B"],
+      "Pop": ["C - G - Am - F", "G - D - Em - C", "D - A - Bm - G"],
+      "Jazz": ["Dm7 - G7 - Cmaj7 - A7", "Cmaj7 - Am7 - Dm7 - G7", "Bm7b5 - E7 - Am7"],
+      "R&B / Soul": ["Cmaj7 - Am7 - Dm9 - G13", "Am9 - Dm9 - G13 - Cmaj9"],
+      "Cinematic": ["Dm - Bb - F - C", "Cm - Ab - Eb - Bb", "Em - C - G - B"],
+      "Dark / Gothic": ["Am - Fm - C - E", "Dm - Bb - Gm - A", "Cm - Ab - Fm - G"]
+    };
+
+    const FAMILIES = [
+      "Major","Minor","Power (5)","Maj7","m7","7","Maj9","m9",
+      "sus2","sus4","add9","m(add9)","6","m6","dim","dim7",
+      "m7b5","aug","m(maj7)","9","11","13","m11","m13","7alt","Slash"
+    ];
+
+    const box = document.createElement("div");
+    box.id = "bdUltimateChord";
+    box.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:10px;border:1px solid #2f3342;border-radius:10px;";
+    box.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <select id="bdGenreSel" style="padding:6px 8px;border-radius:8px;">
+          ${Object.keys(LIBRARY).map(g => `<option value="${g}">${g}</option>`).join("")}
+        </select>
+        <select id="bdProgSel" style="flex:1;min-width:150px;padding:6px 8px;border-radius:8px;"></select>
+        <select id="bdKeySel" style="padding:6px 8px;border-radius:8px;">
+          ${NOTES.map(n => `<option value="${n}">Key ${n}</option>`).join("")}
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <select id="bdRootSel" style="padding:6px 8px;border-radius:8px;">
+          ${NOTES.map(n => `<option value="${n}">${n}</option>`).join("")}
+        </select>
+        <select id="bdFamSel" style="padding:6px 8px;border-radius:8px;">
+          ${FAMILIES.map(f => `<option value="${f}">${f}</option>`).join("")}
+        </select>
+        <button type="button" id="bdAddSingle" class="pill">+ Chord</button>
+        <button type="button" id="bdSemiDown" class="pill">-1 Semi</button>
+        <button type="button" id="bdSemiUp" class="pill">+1 Semi</button>
+      </div>
+      <input id="bdProgLine" type="text" style="padding:6px 8px;border-radius:8px;" placeholder="Progresi aktif">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="bdInsTop" class="pill">Taruh Atas</button>
+        <button type="button" id="bdInsSec" class="pill">Tiap Bagian</button>
+        <button type="button" id="bdInsMap" class="pill">Arrangement Map</button>
+      </div>
+    `;
+
+    const anchor = document.getElementById("bdChordEngine") || document.getElementById("bdPuncBar") || out;
+    anchor.insertAdjacentElement("afterend", box);
+
+    const gSel = document.getElementById("bdGenreSel");
+    const pSel = document.getElementById("bdProgSel");
+    const kSel = document.getElementById("bdKeySel");
+    const rSel = document.getElementById("bdRootSel");
+    const fSel = document.getElementById("bdFamSel");
+    const lineInp = document.getElementById("bdProgLine");
+
+    let shift = 0;
+    const syncProgs = () => {
+      const list = LIBRARY[gSel.value] || [];
+      pSel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join("");
+      lineInp.value = transposeChord(list[0] || "", shift);
+    };
+
+    gSel.onchange = () => { shift = 0; syncProgs(); };
+    pSel.onchange = () => { lineInp.value = transposeChord(pSel.value, shift); };
+    kSel.onchange = () => {
+      const baseRoot = toIdx((pSel.value.split("-")[0] || "C").trim());
+      const targetRoot = toIdx(kSel.value);
+      shift = (targetRoot - baseRoot + 12) % 12;
+      lineInp.value = transposeChord(pSel.value, shift);
+    };
+
+    const suffixMap = {
+      "Major":"", "Minor":"m", "Power (5)":"5", "Maj7":"maj7", "m7":"m7", "7":"7",
+      "Maj9":"maj9", "m9":"m9", "sus2":"sus2", "sus4":"sus4", "add9":"add9",
+      "m(add9)":"m(add9)", "6":"6", "m6":"m6", "dim":"dim", "dim7":"dim7",
+      "m7b5":"m7b5", "aug":"aug", "m(maj7)":"m(maj7)", "9":"9", "11":"11",
+      "13":"13", "m11":"m11", "m13":"m13", "7alt":"7alt", "Slash":"/G"
+    };
+
+    document.getElementById("bdAddSingle").onclick = () => {
+      const ch = `${rSel.value}${suffixMap[fSel.value] ?? ""}`;
+      lineInp.value = lineInp.value.trim() ? `${lineInp.value.trim()} - ${ch}` : ch;
+    };
+    document.getElementById("bdSemiDown").onclick = () => {
+      shift = (shift + 11) % 12;
+      lineInp.value = transposeChord(lineInp.value, -1);
+    };
+    document.getElementById("bdSemiUp").onclick = () => {
+      shift = (shift + 1) % 12;
+      lineInp.value = transposeChord(lineInp.value, 1);
+    };
+
+    const activeProg = () => (lineInp.value || "").trim();
+    document.getElementById("bdInsTop").onclick = () => {
+      const p = activeProg();
+      if (!p) return;
+      out.value = `[Chords (${gSel.value}): ${p}]\n\n${out.value || ""}`;
+    };
+    document.getElementById("bdInsSec").onclick = () => {
+      const p = activeProg();
+      if (!p || !out.value) return;
+      out.value = out.value.split("\n").map(l => /^\[[^\]]+\]$/.test(l.trim()) ? `${l}\n[Chords: ${p}]` : l).join("\n");
+    };
+    document.getElementById("bdInsMap").onclick = () => {
+      const p = activeProg() || "Em - C - G - D";
+      const alt = transposeChord(p, 5);
+      const mapTxt = [
+        `[Intro: ${p} | Pedal/Riff]`,
+        `[Verse: ${p}]`,
+        `[Pre-Chorus: ${transposeChord(p, 2)}]`,
+        `[Chorus: ${alt}]`,
+        `[Bridge: ${transposeChord(p, 7)} | Modal Shift]`,
+        `[Breakdown: Power/Octave ${p.split("-")[0].trim()}5]`
+      ].join("\n");
+      out.value = `${mapTxt}\n\n${out.value || ""}`;
+    };
+
+    syncProgs();
+  } catch (_) {}
+});
+</script>
 </body>
 </html>
