@@ -85,12 +85,12 @@
       border: 1px solid var(--line);
       background: var(--bg);
       color: var(--muted);
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
       cursor: pointer;
     }
-    .chip.on { background: rgba(225,29,72,.2); border-color: var(--accent); color: #fff; }
+    .chip.on { background: rgba(225,29,72,.22); border-color: var(--accent); color: #fff; font-weight: 600; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .counter { font-size: 12px; color: var(--muted); }
     .counter.over { color: var(--warn); font-weight: 700; }
@@ -127,20 +127,21 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">3 Keranjang • 17 Blok • Chord Engine (Bagian 4 &amp; 5) • Translate 7 Bahasa • Tanda Baca Bebas</div>
+        <div class="sub">5 Bagian Terpisah • 17 Blok • Translate 7 Bahasa • Tanda Baca Bebas</div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-cart="title">1. Judul</button>
         <button class="tab" data-cart="style">2. Style</button>
         <button class="tab" data-cart="lyrics">3. Lirik (17 Blok)</button>
-        <button class="tab" data-cart="chord">4–5. Chord &amp; Prompt</button>
+        <button class="tab" data-cart="chord">4. Chord</button>
+        <button class="tab" data-cart="prompt">5. Prompt</button>
       </div>
     </header>
 
-    <!-- KERANJANG 1: JUDUL -->
+    <!-- BAGIAN 1: JUDUL -->
     <section id="cart-title" class="card">
       <div class="row">
-        <strong>Keranjang 1 — Master Title Builder</strong>
+        <strong>Bagian 1 — Master Title Builder</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="toast" id="toast-title"></span>
           <button class="btn ghost" id="btn-reset-title">Reset Judul</button>
@@ -170,10 +171,10 @@
       <textarea id="out-title" readonly></textarea>
     </section>
 
-    <!-- KERANJANG 2: STYLE -->
+    <!-- BAGIAN 2: STYLE -->
     <section id="cart-style" class="card hidden">
       <div class="row">
-        <strong>Keranjang 2 — Master Style Builder (14 Kategori + Bank Vokal &amp; Bergumam + None)</strong>
+        <strong>Bagian 2 — Master Style Builder (14 Kategori + Bank Vokal &amp; Bergumam + None)</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="counter" id="style-count">0 / 1000 karakter</span>
           <button class="btn ghost" id="btn-reset-style">Reset Style</button>
@@ -201,10 +202,10 @@
       </label>
     </section>
 
-    <!-- KERANJANG 3: 17 BLOK LIRIK & ARANSEMEN -->
+    <!-- BAGIAN 3: 17 BLOK LIRIK & ARANSEMEN -->
     <section id="cart-lyrics" class="card hidden">
       <div class="row">
-        <strong>Keranjang 3 — Alur 17 Blok</strong>
+        <strong>Bagian 3 — Alur 17 Blok</strong>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="toast" id="toast-lyrics"></span>
           <button class="btn ghost" id="btn-reset-lyrics">Reset Intro</button>
@@ -314,87 +315,80 @@
       <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
     </section>
 
-    <!-- KERANJANG 4–5: CHORD ENGINE BAGIAN 4 & BAGIAN 5 (TEMPLATE PROMPT) -->
+    <!-- BAGIAN 4: CHORD & TRANSISI -->
     <section id="cart-chord" class="card hidden">
-      <!-- BAGIAN 4 -->
-      <div class="subbox" id="ce-part-4">
-        <div class="row">
-          <div>
-            <div class="subbox-title">Bagian 4 — Integrasi Progresi &amp; Transisi Blok</div>
-            <div class="sub">Menghubungkan chord antar bagian aransemen sebelum dirakit ke template prompt.</div>
-          </div>
-          <span class="counter" id="ce-p4-status">Sinkron siap</span>
-        </div>
+      <div class="row">
+        <strong>Bagian 4 — Integrasi Progresi &amp; Transisi Blok</strong>
+        <span class="counter" id="ce-p4-status">Sinkron siap</span>
+      </div>
+      <div class="sub">Menghubungkan chord antar bagian aransemen sebelum dirakit ke template prompt di tab 5. Prompt.</div>
 
-        <div class="grid2">
-          <label>Root / Key
-            <select id="ce-key">
-              <option value="Em" selected>Em</option>
-              <option value="Dm">Dm</option>
-              <option value="Am">Am</option>
-              <option value="Cm">Cm</option>
-              <option value="Bm">Bm</option>
-              <option value="F#m">F#m</option>
-            </select>
-          </label>
-          <label>Chord Verse
-            <input id="ce-verse-chords" type="text" value="Em | C | G | D" />
-          </label>
-          <label>Chord Chorus
-            <input id="ce-chorus-chords" type="text" value="C | G | D | Em" />
-          </label>
-          <label>Catatan Transisi
-            <input id="ce-transition" type="text" value="Stop-start riff + clean arpeggio fill sebelum masuk chorus" />
-          </label>
-        </div>
-
-        <div class="row" style="justify-content:flex-start;">
-          <button type="button" class="btn primary" id="ce-sync-p5">Kirim ke Bagian 5</button>
-          <button type="button" class="btn" id="ce-pull-keranjang">Ambil Judul &amp; BPM Keranjang</button>
-          <button type="button" class="btn ghost" id="ce-reset-p4">Reset Bagian 4</button>
-        </div>
+      <div class="grid2">
+        <label>Root / Key
+          <select id="ce-key">
+            <option value="Em" selected>Em</option>
+            <option value="Dm">Dm</option>
+            <option value="Am">Am</option>
+            <option value="Cm">Cm</option>
+            <option value="Bm">Bm</option>
+            <option value="F#m">F#m</option>
+          </select>
+        </label>
+        <label>Chord Verse
+          <input id="ce-verse-chords" type="text" value="Em | C | G | D" />
+        </label>
+        <label>Chord Chorus
+          <input id="ce-chorus-chords" type="text" value="C | G | D | Em" />
+        </label>
+        <label>Catatan Transisi
+          <input id="ce-transition" type="text" value="Stop-start riff + clean arpeggio fill sebelum masuk chorus" />
+        </label>
       </div>
 
-      <!-- BAGIAN 5 -->
-      <div class="subbox" id="ce-part-5">
-        <div class="row">
-          <div>
-            <div class="subbox-title">Bagian 5 — Template Prompt Generator</div>
-            <div class="sub">Preset cepat, variabel singkat, dan copy satu klik untuk Suno / catatan proyek.</div>
-          </div>
-          <span class="toast" id="ce-copy-status">Siap disalin</span>
-        </div>
+      <div class="row" style="justify-content:flex-start;">
+        <button type="button" class="btn primary" id="ce-sync-p5">Kirim &amp; Buka 5. Prompt</button>
+        <button type="button" class="btn" id="ce-pull-keranjang">Ambil Judul &amp; BPM (1–2)</button>
+        <button type="button" class="btn ghost" id="ce-reset-p4">Reset Bagian 4</button>
+      </div>
+    </section>
 
-        <div class="chips" id="ce-preset-list">
-          <button type="button" class="chip on" data-preset="alive-numetal">ALIVE — Nu-Metal Hook</button>
-          <button type="button" class="chip" data-preset="rap-rock-drive">Rap-Rock Stop-Start</button>
-          <button type="button" class="chip" data-preset="alt-anthem">Alt-Rock Arena Chorus</button>
-        </div>
+    <!-- BAGIAN 5: TEMPLATE PROMPT -->
+    <section id="cart-prompt" class="card hidden">
+      <div class="row">
+        <strong>Bagian 5 — Template Prompt Generator</strong>
+        <span class="toast" id="ce-copy-status">Siap disalin</span>
+      </div>
+      <div class="sub">Preset cepat, variabel singkat, dan copy satu klik untuk Suno / catatan proyek.</div>
 
-        <div class="grid2">
-          <label>Tempo (BPM)
-            <input id="ce-bpm" type="number" value="100" min="50" max="220" />
-          </label>
-          <label>Mood / Energi
-            <input id="ce-mood" type="text" value="Dark, urgent, cathartic" />
-          </label>
-          <label>Vokal
-            <input id="ce-vocal" type="text" value="Rap verse + melodic baritone chorus, breath pauses" />
-          </label>
-          <label>Dinamika
-            <input id="ce-dynamics" type="text" value="Clean intro -> heavy drop -> open chorus" />
-          </label>
-        </div>
+      <div class="chips" id="ce-preset-list">
+        <button type="button" class="chip on" data-preset="alive-numetal">ALIVE — Nu-Metal Hook</button>
+        <button type="button" class="chip" data-preset="rap-rock-drive">Rap-Rock Stop-Start</button>
+        <button type="button" class="chip" data-preset="alt-anthem">Alt-Rock Arena Chorus</button>
+      </div>
 
-        <label>Hasil Template Prompt
-          <textarea id="ce-prompt-out" spellcheck="false" style="min-height:135px;"></textarea>
+      <div class="grid2">
+        <label>Tempo (BPM)
+          <input id="ce-bpm" type="number" value="100" min="50" max="220" />
         </label>
+        <label>Mood / Energi
+          <input id="ce-mood" type="text" value="Dark, urgent, cathartic" />
+        </label>
+        <label>Vokal
+          <input id="ce-vocal" type="text" value="Rap verse + melodic baritone chorus, breath pauses" />
+        </label>
+        <label>Dinamika
+          <input id="ce-dynamics" type="text" value="Clean intro -> heavy drop -> open chorus" />
+        </label>
+      </div>
 
-        <div class="row" style="justify-content:flex-start;">
-          <button type="button" class="btn ok" id="ce-copy-btn">Copy Prompt</button>
-          <button type="button" class="btn primary" id="ce-rebuild-btn">Rebuild Template</button>
-          <button type="button" class="btn" id="ce-save-custom">Simpan Preset Lokal</button>
-        </div>
+      <label>Hasil Template Prompt
+        <textarea id="ce-prompt-out" spellcheck="false" style="min-height:145px;"></textarea>
+      </label>
+
+      <div class="row" style="justify-content:flex-start;">
+        <button type="button" class="btn ok" id="ce-copy-btn">Copy Prompt</button>
+        <button type="button" class="btn primary" id="ce-rebuild-btn">Rebuild Template</button>
+        <button type="button" class="btn" id="ce-save-custom">Simpan Preset Lokal</button>
       </div>
     </section>
   </div>
@@ -983,6 +977,11 @@
       $(id).innerHTML = arr.map(v => `<option value="${v}"${v === selected ? " selected" : ""}>${v}</option>`).join("");
     }
 
+    function switchTab(target) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
+      ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
+    }
+
     function initTitleCart() {
       const t = state.title;
       fillSelect("t-theme", BANK.title.theme, t.theme);
@@ -1505,7 +1504,7 @@
       $("toast-lyrics").textContent = "";
     }
 
-    /* ==================== CHORD ENGINE: BAGIAN 4 & BAGIAN 5 ==================== */
+    /* ==================== BAGIAN 4 & BAGIAN 5 ==================== */
     function ensureCustomPresetChip() {
       try {
         if (!localStorage.getItem(CE_PRESET_KEY)) return;
@@ -1627,7 +1626,8 @@
       $("ce-sync-p5").onclick = () => {
         syncChordStateFromInputs();
         buildChordPromptTemplate();
-        $("ce-p4-status").textContent = "Tersinkron ke Bagian 5";
+        $("ce-p4-status").textContent = "Tersinkron ke 5. Prompt";
+        switchTab("prompt");
       };
 
       $("ce-pull-keranjang").onclick = () => {
@@ -1640,7 +1640,7 @@
         if (moodVal) $("ce-mood").value = moodVal;
         syncChordStateFromInputs();
         buildChordPromptTemplate();
-        $("ce-p4-status").textContent = "Diambil dari Keranjang 1–2";
+        $("ce-p4-status").textContent = "Diambil dari 1–2";
       };
 
       $("ce-reset-p4").onclick = () => {
@@ -1676,12 +1676,7 @@
     }
 
     document.querySelectorAll(".tab").forEach(tab => {
-      tab.onclick = () => {
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-        const target = tab.dataset.cart;
-        ["title", "style", "lyrics", "chord"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
-      };
+      tab.onclick = () => switchTab(tab.dataset.cart);
     });
 
     document.querySelectorAll(".btn.punct").forEach(btn => {
