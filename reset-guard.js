@@ -10,7 +10,7 @@
 
   let armedAll = false;
   let armedTimer = null;
-  let busy = false;
+  let resetting = false;
 
   const getActiveIdx = () => {
     const active = document.querySelector("#block-order .order-pill.active");
@@ -21,7 +21,7 @@
   const makeBlock = (name, prev = {}) => {
     const isEdge = name === "Intro" || name === "Outro";
     const fields = {};
-    if (prev.fields && typeof prev.fields === "object") {
+    if (prev && prev.fields && typeof prev.fields === "object") {
       Object.keys(prev.fields).forEach((k) => { fields[k] = "None"; });
     }
     return {
@@ -34,25 +34,9 @@
       direction: "",
       linesCount: 4,
       lyrics: "",
-      targetLang: prev.targetLang || "English",
+      targetLang: (prev && prev.targetLang) || "English",
       translation: ""
     };
-  };
-
-  const setView = (tab, idx) => {
-    try {
-      sessionStorage.setItem(TAB_KEY, tab);
-      sessionStorage.setItem(BLOCK_KEY, String(idx));
-    } catch (_) {}
-    document.querySelectorAll(".tab").forEach((t) => {
-      t.classList.toggle("active", t.dataset.cart === tab);
-    });
-    ["title", "style", "lyrics"].forEach((k) => {
-      const sec = document.getElementById("cart-" + k);
-      if (sec) sec.classList.toggle("hidden", k !== tab);
-    });
-    const pills = document.querySelectorAll("#block-order .order-pill");
-    if (pills[idx] && getActiveIdx() !== idx) pills[idx].click();
   };
 
   const clearInputs = (all) => {
@@ -68,24 +52,29 @@
     }
   };
 
-  const commitStateAndReload = (nextBlocks, targetIdx, toastMsg) => {
-    if (busy) return;
-    busy = true;
-
+  const writeResetState = (nextBlocks, targetIdx) => {
     let parsed = {};
     try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    if (!parsed || typeof parsed !== "object") parsed = {};
     parsed.blocks = nextBlocks;
+    parsed.activeIdx = targetIdx;
+    parsed.currentBlock = FLOW[targetIdx];
 
+    const raw = JSON.stringify(parsed);
     try {
-      localStorage.setItem(KEY, JSON.stringify(parsed));
+      localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, raw);
       sessionStorage.setItem(TAB_KEY, "lyrics");
       sessionStorage.setItem(BLOCK_KEY, String(targetIdx));
     } catch (_) {}
+  };
 
+  const showToast = (msg) => {
     const toast = document.getElementById("toast-lyrics");
-    if (toast) toast.textContent = toastMsg;
-
-    setTimeout(() => location.reload(), 180);
+    if (toast) {
+      toast.textContent = msg;
+      toast.style.color = "#22c55e";
+    }
   };
 
   const placeButtons = () => {
@@ -115,13 +104,14 @@
     if (globalBtn) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (resetting) return;
 
       if (!armedAll) {
         armedAll = true;
-        const orig = globalBtn.textContent || "Reset 17 Blok";
+        const orig = globalBtn.dataset.origLabel || globalBtn.textContent || "Reset 17 Blok";
+        globalBtn.dataset.origLabel = orig;
         globalBtn.textContent = "Tap Lagi: Reset 17";
-        const toast = document.getElementById("toast-lyrics");
-        if (toast) toast.textContent = "Tap Reset 17 Blok sekali lagi untuk konfirmasi";
+        showToast("Tap Reset 17 Blok sekali lagi untuk konfirmasi");
         clearTimeout(armedTimer);
         armedTimer = setTimeout(() => {
           armedAll = false;
@@ -132,15 +122,24 @@
 
       armedAll = false;
       clearTimeout(armedTimer);
+      resetting = true;
 
       let parsed = {};
       try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
-      const oldBlocks = parsed.blocks || {};
+      const oldBlocks = (parsed && parsed.blocks) || {};
       const nextBlocks = {};
       FLOW.forEach((name) => { nextBlocks[name] = makeBlock(name, oldBlocks[name]); });
 
+      writeResetState(nextBlocks, 0);
       clearInputs(true);
-      commitStateAndReload(nextBlocks, 0, "17 blok direset");
+      showToast("17 blok direset");
+
+      const firstPill = document.querySelector("#block-order .order-pill");
+      if (firstPill) firstPill.click();
+
+      const url = new URL(location.href);
+      url.searchParams.set("r", String(Date.now()).slice(-6));
+      setTimeout(() => location.replace(url.toString()), 200);
       return;
     }
 
@@ -148,17 +147,24 @@
     if (activeBtn) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (resetting) return;
+      resetting = true;
 
       const idx = getActiveIdx();
       const name = FLOW[idx];
 
       let parsed = {};
       try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
-      const nextBlocks = Object.assign({}, parsed.blocks || {});
+      const nextBlocks = Object.assign({}, (parsed && parsed.blocks) || {});
       nextBlocks[name] = makeBlock(name, nextBlocks[name]);
 
+      writeResetState(nextBlocks, idx);
       clearInputs(false);
-      commitStateAndReload(nextBlocks, idx, `Blok ${idx + 1} (${name}) direset`);
+      showToast(`Blok ${idx + 1} (${name}) direset`);
+
+      const url = new URL(location.href);
+      url.searchParams.set("r", String(Date.now()).slice(-6));
+      setTimeout(() => location.replace(url.toString()), 200);
     }
   }, true);
 
@@ -171,11 +177,21 @@
       idx = sessionStorage.getItem(BLOCK_KEY);
     } catch (_) {}
     if (tab && ["title", "style", "lyrics"].includes(tab)) {
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.cart === tab);
+      });
+      ["title", "style", "lyrics"].forEach((k) => {
+        const sec = document.getElementById("cart-" + k);
+        if (sec) sec.classList.toggle("hidden", k !== tab);
+      });
       const parsedIdx = idx === null ? 0 : Math.max(0, Math.min(16, Number(idx) || 0));
-      setView(tab, parsedIdx);
+      const pills = document.querySelectorAll("#block-order .order-pill");
+      if (pills[parsedIdx] && getActiveIdx() !== parsedIdx) {
+        pills[parsedIdx].click();
+      }
     }
   };
 
   boot();
-  setTimeout(boot, 160);
+  setTimeout(boot, 180);
 })();
