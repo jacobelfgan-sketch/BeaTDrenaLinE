@@ -127,18 +127,13 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">3 Keranjang • 17 Blok • 1.000 Kosakata Genre &amp; Ekspresi + Lyric Engine • Translate 7 Bahasa • Tanda Baca Bebas</div>
+        <div class="sub">3 Keranjang • 17 Blok • Chord Engine (Bagian 4 &amp; 5) • Translate 7 Bahasa • Tanda Baca Bebas</div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-cart="title">1. Judul</button>
         <button class="tab" data-cart="style">2. Style</button>
         <button class="tab" data-cart="lyrics">3. Lirik (17 Blok)</button>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="btn" id="btn-export-json">Export JSON</button>
-        <button type="button" class="btn" id="btn-import-json">Import JSON</button>
-        <input type="file" id="file-import-json" accept=".json,application/json" class="hidden" />
-        <span class="toast" id="toast-backup"></span>
+        <button class="tab" data-cart="chord">4–5. Chord &amp; Prompt</button>
       </div>
     </header>
 
@@ -294,7 +289,7 @@
         <textarea id="b-trans" placeholder="Hasil terjemahan Indonesia / English / Jawa / China / Melayu / Rusia / Arab..."></textarea>
 
         <div class="row" style="margin-top:4px;">
-          <span class="sub" id="vocab-status">Bank aktif: 1.000 kosakata Genre &amp; Ekspresi + Lyric Engine (target 15.000 ./data/)</span>
+          <span class="sub" id="vocab-status">Bank aktif: 1.000 kosakata Genre &amp; Ekspresi (target 15.000 ./data/)</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <select id="vocab-cat" style="width:auto;min-width:170px;"></select>
             <input id="vocab-search" type="text" placeholder="Cari kata / dialek..." style="width:auto;min-width:150px;" />
@@ -318,11 +313,96 @@
       </div>
       <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
     </section>
+
+    <!-- KERANJANG 4–5: CHORD ENGINE BAGIAN 4 & BAGIAN 5 (TEMPLATE PROMPT) -->
+    <section id="cart-chord" class="card hidden">
+      <!-- BAGIAN 4 -->
+      <div class="subbox" id="ce-part-4">
+        <div class="row">
+          <div>
+            <div class="subbox-title">Bagian 4 — Integrasi Progresi &amp; Transisi Blok</div>
+            <div class="sub">Menghubungkan chord antar bagian aransemen sebelum dirakit ke template prompt.</div>
+          </div>
+          <span class="counter" id="ce-p4-status">Sinkron siap</span>
+        </div>
+
+        <div class="grid2">
+          <label>Root / Key
+            <select id="ce-key">
+              <option value="Em" selected>Em</option>
+              <option value="Dm">Dm</option>
+              <option value="Am">Am</option>
+              <option value="Cm">Cm</option>
+              <option value="Bm">Bm</option>
+              <option value="F#m">F#m</option>
+            </select>
+          </label>
+          <label>Chord Verse
+            <input id="ce-verse-chords" type="text" value="Em | C | G | D" />
+          </label>
+          <label>Chord Chorus
+            <input id="ce-chorus-chords" type="text" value="C | G | D | Em" />
+          </label>
+          <label>Catatan Transisi
+            <input id="ce-transition" type="text" value="Stop-start riff + clean arpeggio fill sebelum masuk chorus" />
+          </label>
+        </div>
+
+        <div class="row" style="justify-content:flex-start;">
+          <button type="button" class="btn primary" id="ce-sync-p5">Kirim ke Bagian 5</button>
+          <button type="button" class="btn" id="ce-pull-keranjang">Ambil Judul &amp; BPM Keranjang</button>
+          <button type="button" class="btn ghost" id="ce-reset-p4">Reset Bagian 4</button>
+        </div>
+      </div>
+
+      <!-- BAGIAN 5 -->
+      <div class="subbox" id="ce-part-5">
+        <div class="row">
+          <div>
+            <div class="subbox-title">Bagian 5 — Template Prompt Generator</div>
+            <div class="sub">Preset cepat, variabel singkat, dan copy satu klik untuk Suno / catatan proyek.</div>
+          </div>
+          <span class="toast" id="ce-copy-status">Siap disalin</span>
+        </div>
+
+        <div class="chips" id="ce-preset-list">
+          <button type="button" class="chip on" data-preset="alive-numetal">ALIVE — Nu-Metal Hook</button>
+          <button type="button" class="chip" data-preset="rap-rock-drive">Rap-Rock Stop-Start</button>
+          <button type="button" class="chip" data-preset="alt-anthem">Alt-Rock Arena Chorus</button>
+        </div>
+
+        <div class="grid2">
+          <label>Tempo (BPM)
+            <input id="ce-bpm" type="number" value="100" min="50" max="220" />
+          </label>
+          <label>Mood / Energi
+            <input id="ce-mood" type="text" value="Dark, urgent, cathartic" />
+          </label>
+          <label>Vokal
+            <input id="ce-vocal" type="text" value="Rap verse + melodic baritone chorus, breath pauses" />
+          </label>
+          <label>Dinamika
+            <input id="ce-dynamics" type="text" value="Clean intro -> heavy drop -> open chorus" />
+          </label>
+        </div>
+
+        <label>Hasil Template Prompt
+          <textarea id="ce-prompt-out" spellcheck="false" style="min-height:135px;"></textarea>
+        </label>
+
+        <div class="row" style="justify-content:flex-start;">
+          <button type="button" class="btn ok" id="ce-copy-btn">Copy Prompt</button>
+          <button type="button" class="btn primary" id="ce-rebuild-btn">Rebuild Template</button>
+          <button type="button" class="btn" id="ce-save-custom">Simpan Preset Lokal</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
     const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
     const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
+    const CE_PRESET_KEY = "ce_part5_custom_preset_v1";
     const NONE = "None";
 
     const VOCAB_15K_PLAN = [
@@ -339,27 +419,6 @@
     ];
 
     const LANG_LIST = ["Indonesia","English","Jawa","China (Mandarin)","Melayu","Rusia","Arab"];
-
-    const ID_LYRIC_ENGINE = {
-      idioms: [
-        "darah sampai ke ubun-ubun","tulang punggung tak patah","napas di ujung tanduk","mata tak berkedip","suara dari dasar jurang",
-        "api dalam sekam","langkah tanpa rem","jiwa di luar pagar","janji yang ditagih waktu","gema yang tak mau pulang",
-        "urat leher menegang","sisa nyawa di dada","pintu yang tak pernah terbuka","bayang yang menuntut balas","langit yang menahan petir",
-        "detak yang menolak reda","api yang menelan bayangan","suara yang memecah kebisuan","jejak yang tak terhapus hujan","bara di balik debu"
-      ],
-      closers: [
-        "sampai titik terakhir","di balik tirai yang retak","tanpa minta izin siapa pun","saat semua orang memilih diam","di tengah riuh yang lupa arah",
-        "sebelum fajar menelan nama","di batas yang tak lagi bisa ditawar","ketika semua pintu menutup","di ujung malam yang panjang","tanpa satu pun kata menyerah"
-      ],
-      patterns: [
-        "{n1} {adj} mulai {v} di balik {n2}",
-        "Saat {n1} {v}, {n2} menyimpan {idiom}",
-        "Bukan sekadar {n1}, {n2} ini {v} {closer}",
-        "Di antara {n1} dan {n2}, {idiom} {v}",
-        "Sisa {n1} yang {adj} {v} {n2} {closer}",
-        "Ketika {n1} runtuh, {n2} {adj} tetap {v}"
-      ]
-    };
 
     const GENRE_VOCAB_1000 = {
       nuMetalAggressive: [
@@ -542,7 +601,6 @@
     const VOCAB_BANK = {
       "Indonesia": {
         label: "ID",
-        words: ["abu","bara","retak","badai","gema","sunyi","belenggu","nyala","tumbang","bangkit","bayang","karat","hancur","merdeka"],
         lines: [
           "Dari abu kita menyalakan bara yang tak padam",
           "Retakan di dada menjelma gema perlawanan",
@@ -555,7 +613,6 @@
       },
       "English": {
         label: "EN",
-        words: ["ashes","embers","fracture","tempest","echo","silence","shackles","ignition","collapse","rise","shadow","rust","shatter","sovereign"],
         lines: [
           "From cold ashes we ignite an unyielding ember",
           "Every fracture in the chest turns into a war echo",
@@ -568,7 +625,6 @@
       },
       "Jawa": {
         label: "JV",
-        words: ["awu","mowo","semplah","udan angin","kumandang","sepi","pasung","geni","rubuh","tangi","wewayang","karat","remuk","merdika"],
         lines: [
           "Saka awu urip maneh mowo kang ora bakal sirep",
           "Tatu ing dhadha dadi kumandang perlawanan",
@@ -581,7 +637,6 @@
       },
       "China (Mandarin)": {
         label: "ZH",
-        words: ["灰烬","余火","裂痕","风暴","回声","寂静","枷锁","点燃","崩塌","崛起","阴影","铁锈","粉碎","自由"],
         lines: [
           "从灰烬中点燃永不熄灭的余火",
           "胸口的裂痕化作不屈的回声",
@@ -594,7 +649,6 @@
       },
       "Melayu": {
         label: "MS",
-        words: ["abu","bara","retak","ribut","gema","sunyi","belenggu","nyala","tumbang","bangkit","bayang","karat","hancur","daulat"],
         lines: [
           "Dari abu kita nyalakan bara yang tak terpadam",
           "Retak di dada berubah jadi gema melawan",
@@ -607,7 +661,6 @@
       },
       "Rusia": {
         label: "RU",
-        words: ["пепел","угли","трещина","буря","эхо","тишина","оковы","искра","крах","подъём","тень","ржавчина","осколки","воля"],
         lines: [
           "Из пепла мы раздуваем неугасимые угли",
           "Каждая трещина в груди становится эхом борьбы",
@@ -620,7 +673,6 @@
       },
       "Arab": {
         label: "AR",
-        words: ["رماد","جمر","صدع","عاصفة","صدى","سكون","قيود","اشتعال","انهيار","نهوض","ظل","صدأ","تحطم","عزة"],
         lines: [
           "من الرماد نُشعل جمرًا لا ينطفئ",
           "كل صدع في الصدر يتحول إلى صدى تمرد",
@@ -665,15 +717,13 @@
       },
       style: {
         mainGenre: [
-          NONE,
-          "Pop","Rock","Alternative","Metal","Punk","Hip-Hop","Rap","R&B","Soul","Funk",
+          NONE,"Pop","Rock","Alternative","Metal","Punk","Hip-Hop","Rap","R&B","Soul","Funk",
           "Jazz","Blues","Electronic","EDM","House","Techno","Trance","Reggae","Ska","Country",
           "Folk","Acoustic","Classical","Orchestral","Cinematic","Latin","Arabic","Indian",
-          "Traditional / World Music","Experimental",
-          "Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal",
-          "Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal",
-          "Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock",
-          "Rap Rock","Arabic Traditional","Arabic Maqam","Arabic Folk"
+          "Traditional / World Music","Experimental","Alternative Rock","Hard Rock","Classic Rock",
+          "Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore",
+          "Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock",
+          "Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Arabic Traditional","Arabic Maqam","Arabic Folk"
         ],
         fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral"],
         vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
@@ -802,6 +852,27 @@
       soundChar: "12. Sound Character", structure: "13. Song Structure", special: "14. Special Elements"
     };
 
+    const CE_PRESETS = {
+      "alive-numetal": {
+        bpm: 100,
+        mood: "Dark, urgent, cathartic",
+        vocal: "Rap verse + melodic baritone chorus, breath pauses",
+        dynamics: "Clean intro -> heavy drop -> open chorus"
+      },
+      "rap-rock-drive": {
+        bpm: 96,
+        mood: "Gritty, punchy, defiant",
+        vocal: "Tight rhythmic rap + gang/screamed accent",
+        dynamics: "Stop-start riff -> DJ scratch accent -> full band slam"
+      },
+      "alt-anthem": {
+        bpm: 108,
+        mood: "Widescreen, emotional, soaring",
+        vocal: "Clear emotional lead + layered harmony hook",
+        dynamics: "Verse build -> lift -> wide anthemic chorus"
+      }
+    };
+
     const $ = (id) => document.getElementById(id);
     const externalVocabCache = {};
 
@@ -844,6 +915,21 @@
             special: ["Guitar Feedback","Cinematic Riser"]
           }
         },
+        chordEngine: {
+          part4: {
+            key: "Em",
+            verseChords: "Em | C | G | D",
+            chorusChords: "C | G | D | Em",
+            transition: "Stop-start riff + clean arpeggio fill sebelum masuk chorus"
+          },
+          part5: {
+            activePreset: "alive-numetal",
+            bpm: "100",
+            mood: "Dark, urgent, cathartic",
+            vocal: "Rap verse + melodic baritone chorus, breath pauses",
+            dynamics: "Clean intro -> heavy drop -> open chorus"
+          }
+        },
         blocks
       };
     }
@@ -863,6 +949,10 @@
             ...base.style,
             ...(parsed.style || {}),
             multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) }
+          },
+          chordEngine: {
+            part4: { ...base.chordEngine.part4, ...((parsed.chordEngine && parsed.chordEngine.part4) || {}) },
+            part5: { ...base.chordEngine.part5, ...((parsed.chordEngine && parsed.chordEngine.part5) || {}) }
           },
           blocks: { ...base.blocks, ...(parsed.blocks || {}) }
         };
@@ -1104,7 +1194,7 @@
         externalVocabCache[cat.id] = Array.isArray(data) ? data : (data.items || []);
         $("vocab-status").textContent = `${cat.label}: ${externalVocabCache[cat.id].length} entri termuat`;
       } catch (_) {
-        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai 1.000 kosakata Genre & Ekspresi + Lyric Engine aktif`;
+        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai 1.000 kosakata Genre & Ekspresi aktif`;
       }
       renderLexiconBox();
     }
@@ -1257,11 +1347,16 @@
       const nouns = [...new Set([...profile.nouns, ...cleanedExtra])];
       const verbs = [...new Set([...profile.verbs, ...cleanedExtra.filter(w => /^(meng|mem|men|me|ber|ter|di)/.test(w))])];
       const adjs = [...new Set([...profile.adjs, ...cleanedExtra])];
-      const phrases = [...new Set([...(profile.phrases || []), ...(ID_LYRIC_ENGINE.idioms || []), ...cleanedExtra.filter(w => w.includes(" "))])];
-      const closers = ID_LYRIC_ENGINE.closers || ["sampai titik terakhir"];
+      const phrases = [...new Set([...(profile.phrases || []), ...cleanedExtra.filter(w => w.includes(" "))])];
 
       const moodFrames = (mood && mood !== NONE && MOOD_LINE_FRAMES[mood]) || [];
-      const baseFrames = [...(ID_LYRIC_ENGINE.patterns || [])];
+      const baseFrames = [
+        "{n1} {adj} mulai {v} di balik {n2}",
+        "Saat {n1} {v}, {n2} menyimpan {phrase}",
+        "Bukan sekadar {n1}, {n2} ini {v} {phrase}",
+        "Di antara {n1} dan {n2}, {phrase} {v}",
+        "Sisa {n1} yang {adj} {v} {n2} {phrase}"
+      ];
       const hooks = profile.hooks || [
         "Biar {n1} jadi saksi, {n2} ini takkan padam!",
         "Dari {n1} ke {n2}, kita {v} tanpa ragu!"
@@ -1297,9 +1392,7 @@
             .replace(/\{n2\}/g, () => pickFrom(nouns, cleanedExtra))
             .replace(/\{v\}/g, () => pickFrom(verbs, nouns))
             .replace(/\{adj\}/g, () => pickFrom(adjs, nouns))
-            .replace(/\{idiom\}/g, () => pickFrom(phrases, nouns))
-            .replace(/\{phrase\}/g, () => pickFrom(phrases, nouns))
-            .replace(/\{closer\}/g, () => pickFrom(closers, phrases));
+            .replace(/\{phrase\}/g, () => pickFrom(phrases, nouns));
           if (!history.has(line)) break;
         }
         lines.push(line);
@@ -1412,80 +1505,174 @@
       $("toast-lyrics").textContent = "";
     }
 
-    function notifyBackup(msg) {
-      const el = $("toast-backup");
-      if (!el) return;
-      el.textContent = msg;
-      setTimeout(() => { el.textContent = ""; }, 2200);
+    /* ==================== CHORD ENGINE: BAGIAN 4 & BAGIAN 5 ==================== */
+    function ensureCustomPresetChip() {
+      try {
+        if (!localStorage.getItem(CE_PRESET_KEY)) return;
+        if (document.querySelector('#ce-preset-list [data-preset="custom-saved"]')) return;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.dataset.preset = "custom-saved";
+        chip.textContent = "Preset Tersimpan";
+        $("ce-preset-list").appendChild(chip);
+      } catch (_) {}
     }
 
-    function exportBuilderJson() {
-      const slug = (state.title?.final || "beatdrenaline-song")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "beatdrenaline-song";
+    function buildChordPromptTemplate() {
+      const p4 = state.chordEngine.part4;
+      const p5 = state.chordEngine.part5;
+      const title = (state.title.final || "").trim();
+      const header = title ? `Track: ${title}\n` : "";
 
-      const payload = {
-        app: "BeaTDrenaLinE Master Song Builder",
-        version: 5,
-        exportedAt: new Date().toISOString(),
-        state,
-        lyricHistory: loadLyricHistory()
+      $("ce-prompt-out").value =
+        header +
+        `Key: ${p4.key} | BPM: ${p5.bpm} | Mood: ${p5.mood}\n` +
+        `Verse Chords: ${p4.verseChords}\n` +
+        `Chorus Chords: ${p4.chorusChords}\n` +
+        `Transition: ${p4.transition}\n` +
+        `Vocal: ${p5.vocal}\n` +
+        `Dynamics: ${p5.dynamics}`;
+    }
+
+    function syncChordStateFromInputs() {
+      state.chordEngine.part4 = {
+        key: $("ce-key").value,
+        verseChords: $("ce-verse-chords").value.trim(),
+        chorusChords: $("ce-chorus-chords").value.trim(),
+        transition: $("ce-transition").value.trim()
       };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${slug}-backup.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      notifyBackup("JSON diekspor");
+      state.chordEngine.part5 = {
+        ...state.chordEngine.part5,
+        bpm: $("ce-bpm").value.trim(),
+        mood: $("ce-mood").value.trim(),
+        vocal: $("ce-vocal").value.trim(),
+        dynamics: $("ce-dynamics").value.trim()
+      };
+      saveState();
     }
 
-    function importBuilderJsonFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          const incomingState = parsed.state || parsed;
-          if (!incomingState || typeof incomingState !== "object" || !incomingState.blocks) {
-            throw new Error("format");
-          }
+    function applyChordPreset(name, data) {
+      if (!data) return;
+      $("ce-bpm").value = data.bpm;
+      $("ce-mood").value = data.mood;
+      $("ce-vocal").value = data.vocal;
+      $("ce-dynamics").value = data.dynamics;
+      state.chordEngine.part5.activePreset = name;
+      document.querySelectorAll("#ce-preset-list .chip").forEach(chip => {
+        chip.classList.toggle("on", chip.dataset.preset === name);
+      });
+      syncChordStateFromInputs();
+      buildChordPromptTemplate();
+    }
 
-          const base = defaultState();
-          state = {
-            title: { ...base.title, ...(incomingState.title || {}) },
-            style: {
-              ...base.style,
-              ...(incomingState.style || {}),
-              multi: { ...base.style.multi, ...((incomingState.style && incomingState.style.multi) || {}) }
-            },
-            blocks: { ...base.blocks, ...(incomingState.blocks || {}) }
-          };
+    function initChordEngineP4P5() {
+      const p4 = state.chordEngine.part4;
+      const p5 = state.chordEngine.part5;
 
-          if (Array.isArray(parsed.lyricHistory)) {
-            localStorage.setItem(LYRIC_HISTORY_KEY, JSON.stringify(parsed.lyricHistory.slice(-500)));
-          }
+      $("ce-key").value = p4.key || "Em";
+      $("ce-verse-chords").value = p4.verseChords || "Em | C | G | D";
+      $("ce-chorus-chords").value = p4.chorusChords || "C | G | D | Em";
+      $("ce-transition").value = p4.transition || "";
 
-          saveState();
-          initTitleCart();
-          initStyleBanks();
-          initBlocks();
-          buildTitleTemplate();
-          buildStyleOutputs();
-          assembleAll17Blocks();
-          notifyBackup("JSON diimpor");
-        } catch (_) {
-          notifyBackup("File JSON tidak valid");
-        } finally {
-          $("file-import-json").value = "";
+      $("ce-bpm").value = p5.bpm || "100";
+      $("ce-mood").value = p5.mood || "";
+      $("ce-vocal").value = p5.vocal || "";
+      $("ce-dynamics").value = p5.dynamics || "";
+
+      ensureCustomPresetChip();
+      document.querySelectorAll("#ce-preset-list .chip").forEach(chip => {
+        chip.classList.toggle("on", chip.dataset.preset === (p5.activePreset || "alive-numetal"));
+      });
+
+      ["ce-key","ce-verse-chords","ce-chorus-chords","ce-transition","ce-bpm","ce-mood","ce-vocal","ce-dynamics"].forEach(id => {
+        $(id).addEventListener("input", () => {
+          syncChordStateFromInputs();
+          buildChordPromptTemplate();
+        });
+        $(id).addEventListener("change", () => {
+          syncChordStateFromInputs();
+          buildChordPromptTemplate();
+        });
+      });
+
+      $("ce-preset-list").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        const name = chip.dataset.preset;
+        if (name === "custom-saved") {
+          try {
+            const raw = localStorage.getItem(CE_PRESET_KEY);
+            if (raw) applyChordPreset(name, JSON.parse(raw));
+          } catch (_) {}
+          return;
         }
+        applyChordPreset(name, CE_PRESETS[name]);
+      });
+
+      $("ce-save-custom").onclick = () => {
+        const payload = {
+          bpm: $("ce-bpm").value.trim(),
+          mood: $("ce-mood").value.trim(),
+          vocal: $("ce-vocal").value.trim(),
+          dynamics: $("ce-dynamics").value.trim()
+        };
+        try { localStorage.setItem(CE_PRESET_KEY, JSON.stringify(payload)); } catch (_) {}
+        ensureCustomPresetChip();
+        applyChordPreset("custom-saved", payload);
+        $("ce-copy-status").textContent = "Preset tersimpan di browser";
+        setTimeout(() => { $("ce-copy-status").textContent = "Siap disalin"; }, 1600);
       };
-      reader.readAsText(file);
+
+      $("ce-sync-p5").onclick = () => {
+        syncChordStateFromInputs();
+        buildChordPromptTemplate();
+        $("ce-p4-status").textContent = "Tersinkron ke Bagian 5";
+      };
+
+      $("ce-pull-keranjang").onclick = () => {
+        const matchBpm = String(state.style.bpm || "").match(/\d+/);
+        if (matchBpm) $("ce-bpm").value = matchBpm[0];
+        const styleMoods = (state.style.multi.mood || []).filter(x => x !== NONE);
+        const moodVal = state.title.mood && state.title.mood !== NONE
+          ? state.title.mood
+          : styleMoods.join(", ");
+        if (moodVal) $("ce-mood").value = moodVal;
+        syncChordStateFromInputs();
+        buildChordPromptTemplate();
+        $("ce-p4-status").textContent = "Diambil dari Keranjang 1–2";
+      };
+
+      $("ce-reset-p4").onclick = () => {
+        state.chordEngine.part4 = {
+          key: "Em",
+          verseChords: "Em | C | G | D",
+          chorusChords: "C | G | D | Em",
+          transition: "Stop-start riff + clean arpeggio fill sebelum masuk chorus"
+        };
+        $("ce-key").value = "Em";
+        $("ce-verse-chords").value = state.chordEngine.part4.verseChords;
+        $("ce-chorus-chords").value = state.chordEngine.part4.chorusChords;
+        $("ce-transition").value = state.chordEngine.part4.transition;
+        saveState();
+        $("ce-p4-status").textContent = "Direset ke default";
+        buildChordPromptTemplate();
+      };
+
+      $("ce-rebuild-btn").onclick = () => {
+        syncChordStateFromInputs();
+        buildChordPromptTemplate();
+        $("ce-copy-status").textContent = "Template diperbarui";
+        setTimeout(() => { $("ce-copy-status").textContent = "Siap disalin"; }, 1400);
+      };
+
+      $("ce-copy-btn").onclick = () => {
+        syncChordStateFromInputs();
+        buildChordPromptTemplate();
+        copyText($("ce-prompt-out").value, "ce-copy-status", "Prompt tersalin!");
+      };
+
+      buildChordPromptTemplate();
     }
 
     document.querySelectorAll(".tab").forEach(tab => {
@@ -1493,7 +1680,7 @@
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
         const target = tab.dataset.cart;
-        ["title", "style", "lyrics"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
+        ["title", "style", "lyrics", "chord"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
       };
     });
 
@@ -1504,6 +1691,7 @@
     initTitleCart();
     initStyleBanks();
     initBlocks();
+    initChordEngineP4P5();
     buildTitleTemplate();
     buildStyleOutputs();
     assembleAll17Blocks();
@@ -1534,10 +1722,6 @@
     $("btn-load-vocab").onclick = loadExternalVocabCategory;
     $("btn-seed-vocab").onclick = seedVocabToLyrics;
     $("vocab-search").oninput = renderLexiconBox;
-
-    $("btn-export-json").onclick = exportBuilderJson;
-    $("btn-import-json").onclick = () => $("file-import-json").click();
-    $("file-import-json").onchange = (e) => importBuilderJsonFile(e.target.files && e.target.files[0]);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
