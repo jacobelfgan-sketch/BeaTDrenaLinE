@@ -117,6 +117,8 @@
     .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
     .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
     .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
+    .badge-ok { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .badge-ok.ready { border-color: var(--ok); color: var(--ok); font-weight: 600; }
     .hidden { display: none !important; }
     .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
     #toast-title, #toast-lyrics { display: none !important; }
@@ -127,7 +129,7 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">5 Bagian Terpisah • 17 Blok • Translate 7 Bahasa • Tanda Baca Bebas</div>
+        <div class="sub">5 Bagian Terpisah • Kirim 1–4 ke 5 • Kertas Jadi Siap Suno</div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-cart="title">1. Judul</button>
@@ -164,7 +166,8 @@
       <div class="row">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn primary" id="btn-gen-title">Generate Judul &amp; Template</button>
-          <button class="btn ok" id="btn-copy-title-final">Copy Judul Final</button>
+          <button class="btn ok" id="btn-send-p1">Kirim Hasil Bagian 1 → Bagian 5</button>
+          <button class="btn" id="btn-copy-title-final">Copy Judul Final</button>
           <button class="btn" id="btn-copy-title-tpl">Copy [SONG TITLE BUILDER]</button>
         </div>
       </div>
@@ -189,7 +192,8 @@
       <div class="row">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn primary" id="btn-build-style">Rakit Style (≤1000)</button>
-          <button class="btn ok" id="btn-copy-style-compact">Copy Style Suno</button>
+          <button class="btn ok" id="btn-send-p2">Kirim Hasil Bagian 2 → Bagian 5</button>
+          <button class="btn" id="btn-copy-style-compact">Copy Style Suno</button>
           <button class="btn" id="btn-copy-style-full">Copy [MUSIC STYLE]</button>
         </div>
         <span class="toast" id="toast-style"></span>
@@ -309,6 +313,7 @@
         <strong>Master Arrangement (17 Blok Urut)</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn ok" id="btn-assemble-all">Rakit 17 Blok ke Bawah</button>
+          <button class="btn primary" id="btn-send-p3">Kirim Hasil Bagian 3 → Bagian 5</button>
           <button class="btn" id="btn-copy-all">Copy Semua Lirik</button>
         </div>
       </div>
@@ -321,7 +326,7 @@
         <strong>Bagian 4 — Integrasi Progresi &amp; Transisi Blok</strong>
         <span class="counter" id="ce-p4-status">Sinkron siap</span>
       </div>
-      <div class="sub">Menghubungkan chord antar bagian aransemen sebelum dirakit ke template prompt di tab 5. Prompt.</div>
+      <div class="sub">Menghubungkan chord antar bagian aransemen sebelum dikirim ke kertas jadi di 5. Prompt.</div>
 
       <div class="grid2">
         <label>Root / Key
@@ -346,19 +351,27 @@
       </div>
 
       <div class="row" style="justify-content:flex-start;">
-        <button type="button" class="btn primary" id="ce-sync-p5">Kirim &amp; Buka 5. Prompt</button>
+        <button type="button" class="btn ok" id="btn-send-p4">Kirim Hasil Bagian 4 → Bagian 5</button>
         <button type="button" class="btn" id="ce-pull-keranjang">Ambil Judul &amp; BPM (1–2)</button>
         <button type="button" class="btn ghost" id="ce-reset-p4">Reset Bagian 4</button>
       </div>
     </section>
 
-    <!-- BAGIAN 5: TEMPLATE PROMPT -->
+    <!-- BAGIAN 5: KERTAS JADI SIAP GENERATE SUNO -->
     <section id="cart-prompt" class="card hidden">
       <div class="row">
-        <strong>Bagian 5 — Template Prompt Generator</strong>
+        <strong>Bagian 5 — Kertas Jadi (Siap Generate ke Suno)</strong>
         <span class="toast" id="ce-copy-status">Siap disalin</span>
       </div>
-      <div class="sub">Preset cepat, variabel singkat, dan copy satu klik untuk Suno / catatan proyek.</div>
+      <div class="sub">Kumpulkan kiriman dari Bagian 1, 2, 3, dan 4 — lalu copy langsung ke kolom Suno.</div>
+
+      <div class="row" style="justify-content:flex-start;gap:6px;">
+        <span class="badge-ok" id="st-p1">1. Judul: belum</span>
+        <span class="badge-ok" id="st-p2">2. Style: belum</span>
+        <span class="badge-ok" id="st-p3">3. Lirik 17 Blok: belum</span>
+        <span class="badge-ok" id="st-p4">4. Chord: belum</span>
+        <button type="button" class="btn primary" id="btn-pull-all-14" style="margin-left:auto;">Tarik Semua (1–4)</button>
+      </div>
 
       <div class="chips" id="ce-preset-list">
         <button type="button" class="chip on" data-preset="alive-numetal">ALIVE — Nu-Metal Hook</button>
@@ -381,14 +394,34 @@
         </label>
       </div>
 
-      <label>Hasil Template Prompt
-        <textarea id="ce-prompt-out" spellcheck="false" style="min-height:145px;"></textarea>
+      <div class="subbox">
+        <div class="row">
+          <span class="subbox-title">Suno Style Box (Paste ke kolom Style Suno)</span>
+          <span class="counter" id="suno-style-count">0 / 1000</span>
+        </div>
+        <textarea id="suno-style-box" spellcheck="false" style="min-height:92px;"></textarea>
+        <div class="row" style="justify-content:flex-start;">
+          <button type="button" class="btn ok" id="btn-copy-suno-style">Copy Suno Style</button>
+        </div>
+      </div>
+
+      <div class="subbox">
+        <div class="subbox-title">Suno Lyrics &amp; Structure Box (Paste ke kolom Lyrics Suno)</div>
+        <textarea id="suno-lyrics-box" spellcheck="false" style="min-height:220px;"></textarea>
+        <div class="row" style="justify-content:flex-start;">
+          <button type="button" class="btn ok" id="btn-copy-suno-lyrics">Copy Suno Lyrics</button>
+        </div>
+      </div>
+
+      <label>Master Sheet Lengkap (Title + Chord + Style + 17 Blok)
+        <textarea id="ce-prompt-out" spellcheck="false" style="min-height:170px;"></textarea>
       </label>
 
       <div class="row" style="justify-content:flex-start;">
-        <button type="button" class="btn ok" id="ce-copy-btn">Copy Prompt</button>
-        <button type="button" class="btn primary" id="ce-rebuild-btn">Rebuild Template</button>
+        <button type="button" class="btn primary" id="ce-copy-btn">Copy Master Sheet</button>
+        <button type="button" class="btn" id="ce-rebuild-btn">Rebuild Kertas Jadi</button>
         <button type="button" class="btn" id="ce-save-custom">Simpan Preset Lokal</button>
+        <button type="button" class="btn ghost" id="btn-clear-p5-inbox">Kosongkan Kiriman</button>
       </div>
     </section>
   </div>
@@ -593,90 +626,13 @@
     };
 
     const VOCAB_BANK = {
-      "Indonesia": {
-        label: "ID",
-        lines: [
-          "Dari abu kita menyalakan bara yang tak padam",
-          "Retakan di dada menjelma gema perlawanan",
-          "Di tengah sunyi, langkah ini menolak tumbang",
-          "Meski langit runtuh, suara kita tetap berdiri",
-          "Belenggu lama pecah oleh napas yang sama",
-          "Setiap luka menyimpan arah untuk bangkit",
-          "Sampai akhir, nyala ini takkan pernah redup"
-        ]
-      },
-      "English": {
-        label: "EN",
-        lines: [
-          "From cold ashes we ignite an unyielding ember",
-          "Every fracture in the chest turns into a war echo",
-          "Through dead silence, these footsteps refuse to fall",
-          "Even if the sky caves in, our voice stays standing",
-          "Old shackles snap under one synchronized breath",
-          "Every scar points the way to rise again",
-          "Until the end, this fire will never fade"
-        ]
-      },
-      "Jawa": {
-        label: "JV",
-        lines: [
-          "Saka awu urip maneh mowo kang ora bakal sirep",
-          "Tatu ing dhadha dadi kumandang perlawanan",
-          "Ing tengah sepi, jangkah iki wegah rubuh",
-          "Senajan langit jugrug, swara iki tetep ngadeg",
-          "Pasung lawas pedhot amarga ambegan siji",
-          "Saben larane dadi dalan kanggo tangi",
-          "Nganti pungkasan, geni iki ora bakal mati"
-        ]
-      },
-      "China (Mandarin)": {
-        label: "ZH",
-        lines: [
-          "从灰烬中点燃永不熄灭的余火",
-          "胸口的裂痕化作不屈的回声",
-          "在死寂之中，脚步拒绝崩塌",
-          "即便苍穹坠落，我们的声音依然矗立",
-          "旧日的枷锁在同频呼吸中碎裂",
-          "每一道伤疤都指明崛起的航向",
-          "直到尽头，这团烈火绝不褪色"
-        ]
-      },
-      "Melayu": {
-        label: "MS",
-        lines: [
-          "Dari abu kita nyalakan bara yang tak terpadam",
-          "Retak di dada berubah jadi gema melawan",
-          "Dalam sunyi, langkah ini enggan tumbang",
-          "Walau langit runtuh, suara kita tetap tegak",
-          "Belenggu lama terputus oleh nafas seiring",
-          "Setiap parut membuka jalan untuk bangkit",
-          "Hingga penghujung, nyala ini takkan malap"
-        ]
-      },
-      "Rusia": {
-        label: "RU",
-        lines: [
-          "Из пепла мы раздуваем неугасимые угли",
-          "Каждая трещина в груди становится эхом борьбы",
-          "Сквозь тишину шаги отказываются пасть",
-          "Даже если рухнет небо, голос устоит",
-          "Старые оковы рвутся на одном дыхании",
-          "Каждый шрам указывает путь к подъёму",
-          "До самого конца этот огонь не погаснет"
-        ]
-      },
-      "Arab": {
-        label: "AR",
-        lines: [
-          "من الرماد نُشعل جمرًا لا ينطفئ",
-          "كل صدع في الصدر يتحول إلى صدى تمرد",
-          "وسط السكون ترفض الخطى أن تسقط",
-          "ولو انهار السماء يبقى صوتنا قائمًا",
-          "تتكسر القيود القديمة بنبض واحد",
-          "كل جرح يرسم طريق النهوض من جديد",
-          "حتى النهاية لن يخفت هذا اللهب"
-        ]
-      }
+      "Indonesia": { label: "ID", lines: ["Dari abu kita menyalakan bara yang tak padam","Retakan di dada menjelma gema perlawanan","Di tengah sunyi, langkah ini menolak tumbang","Meski langit runtuh, suara kita tetap berdiri","Belenggu lama pecah oleh napas yang sama","Setiap luka menyimpan arah untuk bangkit","Sampai akhir, nyala ini takkan pernah redup"] },
+      "English": { label: "EN", lines: ["From cold ashes we ignite an unyielding ember","Every fracture in the chest turns into a war echo","Through dead silence, these footsteps refuse to fall","Even if the sky caves in, our voice stays standing","Old shackles snap under one synchronized breath","Every scar points the way to rise again","Until the end, this fire will never fade"] },
+      "Jawa": { label: "JV", lines: ["Saka awu urip maneh mowo kang ora bakal sirep","Tatu ing dhadha dadi kumandang perlawanan","Ing tengah sepi, jangkah iki wegah rubuh","Senajan langit jugrug, swara iki tetep ngadeg","Pasung lawas pedhot amarga ambegan siji","Saben larane dadi dalan kanggo tangi","Nganti pungkasan, geni iki ora bakal mati"] },
+      "China (Mandarin)": { label: "ZH", lines: ["从灰烬中点燃永不熄灭的余火","胸口的裂痕化作不屈的回声","在死寂之中，脚步拒绝崩塌","即便苍穹坠落，我们的声音依然矗立","旧日的枷锁在同频呼吸中碎裂","每一道伤疤都指明崛起的航向","直到尽头，这团烈火绝不褪色"] },
+      "Melayu": { label: "MS", lines: ["Dari abu kita nyalakan bara yang tak terpadam","Retak di dada berubah jadi gema melawan","Dalam sunyi, langkah ini enggan tumbang","Walau langit runtuh, suara kita tetap tegak","Belenggu lama terputus oleh nafas seiring","Setiap parut membuka jalan untuk bangkit","Hingga penghujung, nyala ini takkan malap"] },
+      "Rusia": { label: "RU", lines: ["Из пепла мы раздуваем неугасимые угли","Каждая трещина в груди становится эхом борьбы","Сквозь тишину шаги отказываются пасть","Даже если рухнет небо, голос устоит","Старые оковы рвутся на одном дыхании","Каждый шрам указывает путь к подъёму","До самого конца этот огонь не погаснет"] },
+      "Arab": { label: "AR", lines: ["من الرماد نُشعل جمرًا لا ينطفئ","كل صدع في الصدر يتحول إلى صدى تمرد","وسط السكون ترفض الخطى أن تسقط","ولو انهار السماء يبقى صوتنا قائمًا","تتكسر القيود القديمة بنبض واحد","كل جرح يرسم طريق النهوض من جديد","حتى النهاية لن يخفت هذا اللهب"] }
     };
 
     const MUMBLE_POOL = [
@@ -710,15 +666,7 @@
         mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious","Haunting","Triumphant"]
       },
       style: {
-        mainGenre: [
-          NONE,"Pop","Rock","Alternative","Metal","Punk","Hip-Hop","Rap","R&B","Soul","Funk",
-          "Jazz","Blues","Electronic","EDM","House","Techno","Trance","Reggae","Ska","Country",
-          "Folk","Acoustic","Classical","Orchestral","Cinematic","Latin","Arabic","Indian",
-          "Traditional / World Music","Experimental","Alternative Rock","Hard Rock","Classic Rock",
-          "Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore",
-          "Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock",
-          "Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Arabic Traditional","Arabic Maqam","Arabic Folk"
-        ],
+        mainGenre: [NONE,"Pop","Rock","Alternative","Metal","Punk","Hip-Hop","Rap","R&B","Soul","Funk","Jazz","Blues","Electronic","EDM","House","Techno","Trance","Reggae","Ska","Country","Folk","Acoustic","Classical","Orchestral","Cinematic","Latin","Arabic","Indian","Traditional / World Music","Experimental","Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Arabic Traditional","Arabic Maqam","Arabic Folk"],
         fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral"],
         vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
         mumble: MUMBLE_POOL,
@@ -847,24 +795,9 @@
     };
 
     const CE_PRESETS = {
-      "alive-numetal": {
-        bpm: 100,
-        mood: "Dark, urgent, cathartic",
-        vocal: "Rap verse + melodic baritone chorus, breath pauses",
-        dynamics: "Clean intro -> heavy drop -> open chorus"
-      },
-      "rap-rock-drive": {
-        bpm: 96,
-        mood: "Gritty, punchy, defiant",
-        vocal: "Tight rhythmic rap + gang/screamed accent",
-        dynamics: "Stop-start riff -> DJ scratch accent -> full band slam"
-      },
-      "alt-anthem": {
-        bpm: 108,
-        mood: "Widescreen, emotional, soaring",
-        vocal: "Clear emotional lead + layered harmony hook",
-        dynamics: "Verse build -> lift -> wide anthemic chorus"
-      }
+      "alive-numetal": { bpm: 100, mood: "Dark, urgent, cathartic", vocal: "Rap verse + melodic baritone chorus, breath pauses", dynamics: "Clean intro -> heavy drop -> open chorus" },
+      "rap-rock-drive": { bpm: 96, mood: "Gritty, punchy, defiant", vocal: "Tight rhythmic rap + gang/screamed accent", dynamics: "Stop-start riff -> DJ scratch accent -> full band slam" },
+      "alt-anthem": { bpm: 108, mood: "Widescreen, emotional, soaring", vocal: "Clear emotional lead + layered harmony hook", dynamics: "Verse build -> lift -> wide anthemic chorus" }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -921,7 +854,8 @@
             bpm: "100",
             mood: "Dark, urgent, cathartic",
             vocal: "Rap verse + melodic baritone chorus, breath pauses",
-            dynamics: "Clean intro -> heavy drop -> open chorus"
+            dynamics: "Clean intro -> heavy drop -> open chorus",
+            inbox: { p1: "", p2: "", p3: "", p4: "" }
           }
         },
         blocks
@@ -946,7 +880,11 @@
           },
           chordEngine: {
             part4: { ...base.chordEngine.part4, ...((parsed.chordEngine && parsed.chordEngine.part4) || {}) },
-            part5: { ...base.chordEngine.part5, ...((parsed.chordEngine && parsed.chordEngine.part5) || {}) }
+            part5: {
+              ...base.chordEngine.part5,
+              ...((parsed.chordEngine && parsed.chordEngine.part5) || {}),
+              inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) }
+            }
           },
           blocks: { ...base.blocks, ...(parsed.blocks || {}) }
         };
@@ -980,6 +918,7 @@
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
       ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
+      if (target === "prompt") renderPart5Sheet();
     }
 
     function initTitleCart() {
@@ -1379,10 +1318,7 @@
           lines.push(`[${b.tag} — ${pickFrom(nouns, cleanedExtra).toUpperCase()} ${pickFrom(adjs, cleanedExtra).toUpperCase()}]`);
           continue;
         }
-        const tplPool = b.bank === "chorus"
-          ? hooks
-          : [...moodFrames, ...baseFrames];
-
+        const tplPool = b.bank === "chorus" ? hooks : [...moodFrames, ...baseFrames];
         let line = "";
         for (let attempt = 0; attempt < 12; attempt++) {
           const tpl = tplPool[(i + attempt + Math.floor(Math.random() * tplPool.length)) % tplPool.length];
@@ -1460,11 +1396,7 @@
     }
 
     function resetTitleInstant() {
-      state.title = {
-        theme: NONE, char: NONE, style: NONE, lang: NONE,
-        source: NONE, len: NONE, mood: NONE,
-        keyword: "", symbol: "", final: ""
-      };
+      state.title = { theme: NONE, char: NONE, style: NONE, lang: NONE, source: NONE, len: NONE, mood: NONE, keyword: "", symbol: "", final: "" };
       saveState();
       initTitleCart();
       $("out-title").value = "";
@@ -1494,9 +1426,7 @@
 
     function resetAll17BlocksInstant() {
       const nextBlocks = {};
-      BLOCK_FLOW.forEach(b => {
-        nextBlocks[b.id] = makeBlankBlock(b, state.blocks[b.id]);
-      });
+      BLOCK_FLOW.forEach(b => { nextBlocks[b.id] = makeBlankBlock(b, state.blocks[b.id]); });
       state.blocks = nextBlocks;
       saveState();
       selectBlock(activeBlockIndex);
@@ -1504,7 +1434,100 @@
       $("toast-lyrics").textContent = "";
     }
 
-    /* ==================== BAGIAN 4 & BAGIAN 5 ==================== */
+    /* ==================== KIRIM 1–4 -> BAGIAN 5 (KERTAS JADI SUNO) ==================== */
+    function formatChordPayload() {
+      const p4 = state.chordEngine.part4;
+      return [
+        `Key: ${p4.key}`,
+        `Verse Chords: ${p4.verseChords}`,
+        `Chorus Chords: ${p4.chorusChords}`,
+        `Transition: ${p4.transition}`
+      ].join("\n");
+    }
+
+    function sendPartTo5(partNum, openPrompt = true) {
+      const inbox = state.chordEngine.part5.inbox;
+      if (partNum === 1) inbox.p1 = buildTitleTemplate();
+      if (partNum === 2) {
+        buildStyleOutputs();
+        inbox.p2 = ($("out-style-compact").value || "").trim();
+      }
+      if (partNum === 3) {
+        inbox.p3 = ($("out-all-lyrics").value || assembleAll17Blocks()).trim();
+      }
+      if (partNum === 4) {
+        syncChordStateFromInputs();
+        inbox.p4 = formatChordPayload();
+      }
+      saveState();
+      renderPart5Sheet();
+      $("ce-copy-status").textContent = `Bagian ${partNum} masuk ke Bagian 5`;
+      if (openPrompt) switchTab("prompt");
+    }
+
+    function updateInboxBadges() {
+      const inbox = state.chordEngine.part5.inbox;
+      const map = [
+        ["st-p1", "1. Judul", inbox.p1],
+        ["st-p2", "2. Style", inbox.p2],
+        ["st-p3", "3. Lirik 17 Blok", inbox.p3],
+        ["st-p4", "4. Chord", inbox.p4]
+      ];
+      map.forEach(([id, label, val]) => {
+        const el = $(id);
+        const ok = Boolean((val || "").trim());
+        el.textContent = `${label}: ${ok ? "masuk" : "belum"}`;
+        el.classList.toggle("ready", ok);
+      });
+    }
+
+    function buildSunoLyricsFromInbox(p3Text) {
+      if (p3Text && p3Text.trim()) return p3Text.trim();
+      return BLOCK_FLOW.map(b => {
+        const cur = state.blocks[b.id];
+        const lyr = (cur.lyrics || "").trim();
+        return lyr ? `[${b.tag}]\n${lyr}` : `[${b.tag}]`;
+      }).join("\n\n");
+    }
+
+    function renderPart5Sheet() {
+      updateInboxBadges();
+      const inbox = state.chordEngine.part5.inbox;
+      const p4 = state.chordEngine.part4;
+      const p5 = state.chordEngine.part5;
+      const title = (state.title.final || "").trim() || NONE;
+
+      const styleCompact = (inbox.p2 || $("out-style-compact").value || "").trim().slice(0, 1000);
+      $("suno-style-box").value = styleCompact;
+      $("suno-style-count").textContent = `${styleCompact.length} / 1000`;
+      $("suno-style-count").classList.toggle("over", styleCompact.length > 1000);
+
+      const lyricsSheet = buildSunoLyricsFromInbox(inbox.p3);
+      $("suno-lyrics-box").value = lyricsSheet;
+
+      const chordBlock = (inbox.p4 || formatChordPayload()).trim();
+      const titleBlock = (inbox.p1 || buildTitleTemplate()).trim();
+
+      $("ce-prompt-out").value = [
+        `TITLE: ${title}`,
+        `BPM: ${p5.bpm} | KEY: ${p4.key} | MOOD: ${p5.mood}`,
+        `VOCAL: ${p5.vocal}`,
+        `DYNAMICS: ${p5.dynamics}`,
+        "",
+        "--- [1. TITLE BUILDER] ---",
+        titleBlock,
+        "",
+        "--- [4. CHORD & TRANSITION] ---",
+        chordBlock,
+        "",
+        "--- [2. SUNO STYLE] ---",
+        styleCompact,
+        "",
+        "--- [3. SUNO LYRICS / 17 BLOK] ---",
+        lyricsSheet
+      ].join("\n");
+    }
+
     function ensureCustomPresetChip() {
       try {
         if (!localStorage.getItem(CE_PRESET_KEY)) return;
@@ -1516,22 +1539,6 @@
         chip.textContent = "Preset Tersimpan";
         $("ce-preset-list").appendChild(chip);
       } catch (_) {}
-    }
-
-    function buildChordPromptTemplate() {
-      const p4 = state.chordEngine.part4;
-      const p5 = state.chordEngine.part5;
-      const title = (state.title.final || "").trim();
-      const header = title ? `Track: ${title}\n` : "";
-
-      $("ce-prompt-out").value =
-        header +
-        `Key: ${p4.key} | BPM: ${p5.bpm} | Mood: ${p5.mood}\n` +
-        `Verse Chords: ${p4.verseChords}\n` +
-        `Chorus Chords: ${p4.chorusChords}\n` +
-        `Transition: ${p4.transition}\n` +
-        `Vocal: ${p5.vocal}\n` +
-        `Dynamics: ${p5.dynamics}`;
     }
 
     function syncChordStateFromInputs() {
@@ -1562,7 +1569,7 @@
         chip.classList.toggle("on", chip.dataset.preset === name);
       });
       syncChordStateFromInputs();
-      buildChordPromptTemplate();
+      renderPart5Sheet();
     }
 
     function initChordEngineP4P5() {
@@ -1585,14 +1592,19 @@
       });
 
       ["ce-key","ce-verse-chords","ce-chorus-chords","ce-transition","ce-bpm","ce-mood","ce-vocal","ce-dynamics"].forEach(id => {
-        $(id).addEventListener("input", () => {
-          syncChordStateFromInputs();
-          buildChordPromptTemplate();
-        });
-        $(id).addEventListener("change", () => {
-          syncChordStateFromInputs();
-          buildChordPromptTemplate();
-        });
+        $(id).addEventListener("input", () => { syncChordStateFromInputs(); renderPart5Sheet(); });
+        $(id).addEventListener("change", () => { syncChordStateFromInputs(); renderPart5Sheet(); });
+      });
+
+      $("suno-style-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p2 = $("suno-style-box").value;
+        $("suno-style-count").textContent = `${$("suno-style-box").value.length} / 1000`;
+        saveState();
+      });
+
+      $("suno-lyrics-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p3 = $("suno-lyrics-box").value;
+        saveState();
       });
 
       $("ce-preset-list").addEventListener("click", (e) => {
@@ -1623,23 +1635,14 @@
         setTimeout(() => { $("ce-copy-status").textContent = "Siap disalin"; }, 1600);
       };
 
-      $("ce-sync-p5").onclick = () => {
-        syncChordStateFromInputs();
-        buildChordPromptTemplate();
-        $("ce-p4-status").textContent = "Tersinkron ke 5. Prompt";
-        switchTab("prompt");
-      };
-
       $("ce-pull-keranjang").onclick = () => {
         const matchBpm = String(state.style.bpm || "").match(/\d+/);
         if (matchBpm) $("ce-bpm").value = matchBpm[0];
         const styleMoods = (state.style.multi.mood || []).filter(x => x !== NONE);
-        const moodVal = state.title.mood && state.title.mood !== NONE
-          ? state.title.mood
-          : styleMoods.join(", ");
+        const moodVal = state.title.mood && state.title.mood !== NONE ? state.title.mood : styleMoods.join(", ");
         if (moodVal) $("ce-mood").value = moodVal;
         syncChordStateFromInputs();
-        buildChordPromptTemplate();
+        renderPart5Sheet();
         $("ce-p4-status").textContent = "Diambil dari 1–2";
       };
 
@@ -1656,23 +1659,39 @@
         $("ce-transition").value = state.chordEngine.part4.transition;
         saveState();
         $("ce-p4-status").textContent = "Direset ke default";
-        buildChordPromptTemplate();
+        renderPart5Sheet();
+      };
+
+      $("btn-pull-all-14").onclick = () => {
+        sendPartTo5(1, false);
+        sendPartTo5(2, false);
+        sendPartTo5(3, false);
+        sendPartTo5(4, false);
+        $("ce-copy-status").textContent = "Semua (1–4) ditarik ke Kertas Jadi";
+      };
+
+      $("btn-clear-p5-inbox").onclick = () => {
+        state.chordEngine.part5.inbox = { p1: "", p2: "", p3: "", p4: "" };
+        saveState();
+        renderPart5Sheet();
+        $("ce-copy-status").textContent = "Kiriman dikosongkan";
       };
 
       $("ce-rebuild-btn").onclick = () => {
         syncChordStateFromInputs();
-        buildChordPromptTemplate();
-        $("ce-copy-status").textContent = "Template diperbarui";
-        setTimeout(() => { $("ce-copy-status").textContent = "Siap disalin"; }, 1400);
+        renderPart5Sheet();
+        $("ce-copy-status").textContent = "Kertas jadi diperbarui";
       };
 
+      $("btn-copy-suno-style").onclick = () => copyText($("suno-style-box").value, "ce-copy-status", "Suno Style tersalin!");
+      $("btn-copy-suno-lyrics").onclick = () => copyText($("suno-lyrics-box").value, "ce-copy-status", "Suno Lyrics tersalin!");
       $("ce-copy-btn").onclick = () => {
         syncChordStateFromInputs();
-        buildChordPromptTemplate();
-        copyText($("ce-prompt-out").value, "ce-copy-status", "Prompt tersalin!");
+        renderPart5Sheet();
+        copyText($("ce-prompt-out").value, "ce-copy-status", "Master Sheet tersalin!");
       };
 
-      buildChordPromptTemplate();
+      renderPart5Sheet();
     }
 
     document.querySelectorAll(".tab").forEach(tab => {
@@ -1692,11 +1711,13 @@
     assembleAll17Blocks();
 
     $("btn-gen-title").onclick = () => { buildTitleTemplate(); };
+    $("btn-send-p1").onclick = () => sendPartTo5(1, true);
     $("btn-copy-title-final").onclick = () => copyText($("t-final").value || NONE, "toast-title", "Judul disalin");
     $("btn-copy-title-tpl").onclick = () => copyText(buildTitleTemplate(), "toast-title", "Blok judul disalin");
     $("btn-reset-title").onclick = resetTitleInstant;
 
     $("btn-build-style").onclick = () => { buildStyleOutputs(); $("toast-style").textContent = "Style dirakit"; };
+    $("btn-send-p2").onclick = () => sendPartTo5(2, true);
     $("btn-copy-style-compact").onclick = () => copyText($("out-style-compact").value, "toast-style", "Style Suno disalin");
     $("btn-copy-style-full").onclick = () => copyText($("out-style-full").value, "toast-style", "[MUSIC STYLE] disalin");
     $("out-style-compact").addEventListener("input", updateStyleCounter);
@@ -1709,10 +1730,13 @@
     $("btn-copy-trans").onclick = () => copyText($("b-trans").value, "toast-lyrics", "Terjemahan disalin");
     $("btn-copy-block").onclick = () => copyText(renderActiveBlockText(), "toast-lyrics", "Blok aktif disalin");
     $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); };
+    $("btn-send-p3").onclick = () => sendPartTo5(3, true);
     $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
     $("btn-reset-active-block").onclick = resetActiveBlockInstant;
     $("btn-reset-lyrics").onclick = resetActiveBlockInstant;
     $("btn-reset-all-blocks").onclick = resetAll17BlocksInstant;
+
+    $("btn-send-p4").onclick = () => sendPartTo5(4, true);
 
     $("btn-load-vocab").onclick = loadExternalVocabCategory;
     $("btn-seed-vocab").onclick = seedVocabToLyrics;
