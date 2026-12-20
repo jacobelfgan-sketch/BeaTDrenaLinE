@@ -280,6 +280,7 @@
             <select id="b-lang" style="width:auto;min-width:165px;"></select>
             <button class="btn primary" id="btn-translate-block">Translate Blok</button>
             <button class="btn" id="btn-copy-trans">Copy Terjemahan</button>
+            <button type="button" class="btn" id="btn-reset-active-block">Reset Alur Ini</button>
           </div>
         </div>
         <textarea id="b-trans" placeholder="Hasil terjemahan Indonesia / English / Jawa / China / Melayu / Rusia / Arab..."></textarea>
@@ -1083,462 +1084,100 @@
       });
     }
   </script>
- 
   <script>
 (function () {
-  function getActiveBlockIndex() {
-    // Cari tombol alur 1-17 yang sedang aktif (mis. punya kelas active / btn-primary / aria-pressed)
-    const blockButtons = Array.from(document.querySelectorAll("button"))
-      .filter((btn) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)/i.test(btn.textContent.trim()));
+  let isolatingSingleBlock = false;
+  let protectedSnapshot = null;
+  let protectedActiveIdx = null;
 
-    const activeBtn = blockButtons.find((btn) => {
-      const cls = btn.className || "";
-      const bg = getComputedStyle(btn).backgroundColor || "";
-      return /active|selected|current|primary|rose|red|indigo/i.test(cls) ||
-        btn.getAttribute("aria-pressed") === "true" ||
-        /rgb\(225|rgb\(244|rgb\(79|rgb\(59|rgb\(239/i.test(bg);
-    });
-
-    if (activeBtn) {
-      const m = activeBtn.textContent.trim().match(/^(1[0-7]|[1-9])\./);
-      if (m) return Number(m[1]);
-    }
-
-    // Fallback dari heading "1. Intro — [INTRO]"
+  function getActiveBlockIdx() {
+    if (typeof window.activeBlockIndex === "number") return window.activeBlockIndex;
+    if (typeof window.currentBlockIndex === "number") return window.currentBlockIndex;
+    if (window.state && typeof window.state.activeBlock === "number") return window.state.activeBlock;
     const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4,div"))
       .find((el) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)\s*—/i.test((el.textContent || "").trim()));
     if (heading) {
       const m = heading.textContent.trim().match(/^(1[0-7]|[1-9])\./);
-      if (m) return Number(m[1]);
+      if (m) return Number(m[1]) - 1;
     }
-
-    return Number(window.activeBlockIndex || window.currentBlockIndex || 1);
+    return 0;
   }
 
-  function setSelectToNone(sel) {
-    if (!sel || sel.tagName !== "SELECT") return;
-    const opts = Array.from(sel.options || []);
-    const noneOpt = opts.find((o) => {
-      const v = String(o.value || "").trim().toLowerCase();
-      const t = String(o.textContent || "").trim().toLowerCase();
-      return v === "none" || v === "" || t === "none" || t === "— none —";
+  function makeEmptyBlock(existing) {
+    const base = (existing && typeof existing === "object") ? JSON.parse(JSON.stringify(existing)) : {};
+    Object.keys(base).forEach((k) => {
+      if (Array.isArray(base[k])) base[k] = [];
+      else if (typeof base[k] === "boolean") base[k] = false;
+      else if (typeof base[k] === "number") base[k] = 0;
+      else base[k] = "";
     });
-    if (noneOpt) {
-      sel.value = noneOpt.value;
-    } else if (opts.length > 0) {
-      sel.selectedIndex = 0;
-    }
-    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    if ("vocal1" in base) base.vocal1 = "none";
+    if ("vocal2" in base) base.vocal2 = "none";
+    if ("vocal3" in base) base.vocal3 = "none";
+    if ("humming" in base) base.humming = "none";
+    if ("arrangement" in base) base.arrangement = "none";
+    if ("chorusEnding" in base) base.chorusEnding = "none";
+    return base;
   }
 
-  function findActiveBlockContainer() {
-    const copyBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
-    if (!copyBtn) return null;
-
-    let node = copyBtn.parentElement;
-    for (let i = 0; i < 5 && node; i++) {
-      if (node.querySelector("select") || node.querySelector("textarea")) {
-        // Naik satu tingkat lagi jika masih membungkus header tombol saja
-        const parent = node.parentElement;
-        if (parent && parent.querySelectorAll("select, textarea").length >= 2) {
-          return parent;
-        }
-        return node;
+  function guardStateBlocks() {
+    if (!isolatingSingleBlock || !protectedSnapshot || !window.state || !Array.isArray(window.state.blocks)) return;
+    for (let i = 0; i < window.state.blocks.length; i++) {
+      if (i === protectedActiveIdx) continue;
+      if (protectedSnapshot[i]) {
+        window.state.blocks[i] = JSON.parse(JSON.stringify(protectedSnapshot[i]));
       }
-      node = node.parentElement;
     }
-    return copyBtn.parentElement;
   }
 
-  window.resetCurrentFlowOnly = function () {
-    const idx = getActiveBlockIndex();
-    const container = findActiveBlockContainer();
-
-    if (container) {
-      container.querySelectorAll("select").forEach(setSelectToNone);
-      container.querySelectorAll("textarea, input[type='text'], input[type='search']").forEach((el) => {
-        el.value = "";
-        el.dispatchEvent(new Event("input", { bubbles: true }));
-        el.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-    }
-
-    // Update state khusus indeks blok aktif saja (bukan semua 17)
-    const zeroIdx = idx - 1;
-    const emptyBlock = {
-      lyrics: "",
-      direction: "",
-      vocal1: "none",
-      vocal2: "none",
-      vocal3: "none",
-      humming: "none",
-      arrangement: "none",
-      chorusEnding: "none",
-      translation: ""
+  if (typeof window.saveState === "function" && !window.saveState.__btdGuarded) {
+    const origSave = window.saveState;
+    const guardedSave = function (...args) {
+      guardStateBlocks();
+      return origSave.apply(this, args);
     };
-
-    if (Array.isArray(window.blocksState) && window.blocksState[zeroIdx]) {
-      Object.assign(window.blocksState[zeroIdx], emptyBlock);
-    }
-    if (window.state && Array.isArray(window.state.blocks) && window.state.blocks[zeroIdx]) {
-      Object.assign(window.state.blocks[zeroIdx], emptyBlock);
-    }
-
-    // Hapus cache key per blok jika ada
-    [
-      `beatdrenaline_block_${idx}`,
-      `beatdrenaline_flow_${idx}`,
-      `btd_block_${idx}`
-    ].forEach((k) => localStorage.removeItem(k));
-
-    // Render ulang preview blok aktif saja (tanpa memanggil resetAll)
-    if (typeof window.renderActiveBlock === "function") {
-      try { window.renderActiveBlock(idx); } catch (_) {}
-    }
-    if (typeof window.renderPreview === "function") {
-      try { window.renderPreview(); } catch (_) {}
-    }
-  };
-
-  function injectPerFlowResetButton() {
-    if (document.getElementById("btn-reset-flow-only")) return;
-    const copyBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
-    if (!copyBtn || !copyBtn.parentElement) return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btn-reset-flow-only";
-    btn.className = copyBtn.className;
-    btn.textContent = "Reset Alur Ini";
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      window.resetCurrentFlowOnly();
-    });
-
-    copyBtn.insertAdjacentElement("afterend", btn);
+    guardedSave.__btdGuarded = true;
+    window.saveState = guardedSave;
   }
 
-  function boot() {
-    injectPerFlowResetButton();
-    const obs = new MutationObserver(injectPerFlowResetButton);
-    obs.observe(document.body, { childList: true, subtree: true });
-  }
+  function resetOnlyActiveFlow() {
+    if (!window.state || !Array.isArray(window.state.blocks)) return;
+    const idx = getActiveBlockIdx();
+    if (idx < 0 || idx >= window.state.blocks.length) return;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-})();
-</script>
-  <script>
-(function () {
-  const SEED_MAP = {
-    wanita: { id: "wanita", en: "woman", jv: "wadon" },
-    perempuan: { id: "perempuan", en: "woman", jv: "wadon" },
-    api: { id: "api", en: "fire", jv: "geni" },
-    jump: { id: "lompat", en: "jump", jv: "mlumpat" },
-    "jump around": { id: "lompat ke mana-mana", en: "jump around", jv: "mlumpat mubeng" },
-    "above all": { id: "di atas segalanya", en: "above all", jv: "ngungkuli kabeh" }
-  };
+    protectedActiveIdx = idx;
+    protectedSnapshot = window.state.blocks.map((b) => JSON.parse(JSON.stringify(b)));
+    isolatingSingleBlock = true;
 
-  function normalizeSeed(raw, lang) {
-    const clean = String(raw || "").trim().toLowerCase();
-    const firstLine = clean.split(/\r?\n/)[0].trim();
-    if (!firstLine) return lang === "en" ? "fire" : lang === "jv" ? "geni" : "api";
-    if (SEED_MAP[firstLine]) return SEED_MAP[firstLine][lang] || SEED_MAP[firstLine].en;
-    const firstWord = firstLine.split(/\s+/)[0];
-    if (SEED_MAP[firstWord]) return SEED_MAP[firstWord][lang] || SEED_MAP[firstWord].en;
-    return firstLine;
-  }
+    try {
+      const freshDefault = (typeof window.defaultState === "function") ? window.defaultState().blocks?.[idx] : null;
+      window.state.blocks[idx] = freshDefault
+        ? JSON.parse(JSON.stringify(freshDefault))
+        : makeEmptyBlock(window.state.blocks[idx]);
 
-  function pickVocab(lang, idx) {
-    const bank = Array.isArray(window.loadedVocab) ? window.loadedVocab : [];
-    if (!bank.length) return lang === "en" ? "static" : lang === "jv" ? "swara" : "bising";
-    const item = bank[idx % bank.length] || {};
-    if (lang === "en") return item.en_meaning || item.term || "static";
-    if (lang === "jv") return item.jv_meaning || item.term || "swara";
-    return item.term || item.id_meaning || "bising";
-  }
+      if (typeof window.saveState === "function") window.saveState();
+      if (typeof window.initBlocks === "function") window.initBlocks();
+      if (typeof window.assembleAll17Blocks === "function") window.assembleAll17Blocks();
 
-  function buildLines(seed, lang, count) {
-    const v1 = pickVocab(lang, 1);
-    const v2 = pickVocab(lang, 2);
-    const v3 = pickVocab(lang, 3);
-
-    const bank = {
-      en: [
-        `No crown for ${seed}, she owns the static`,
-        `Heavy riff tears through ${v1} tonight`,
-        `Every scar still echoes ${seed} in the dark`,
-        `Turn it up, ${v2} never breaks`,
-        `Stand above the noise, ${v3} stays loud`
-      ],
-      id: [
-        `Bukan sekadar ${seed}, suaranya membelah bising`,
-        `Riff berat menghantam ${v1} malam ini`,
-        `Tiap luka menyimpan jejak ${seed} di gelap`,
-        `Naikkan volume, ${v2} takkan padam`,
-        `Berdiri di atas ${v3}, tetap membara`
-      ],
-      jv: [
-        `Ora mung ${seed}, swarane nembus rame`,
-        `Riff abot ngantem ${v1} wengi iki`,
-        `Saben tatu nyimpen jejak ${seed} ing peteng`,
-        `Gas volumené, ${v2} ora bakal mati`,
-        `Ngadeg ing ndhuwur ${v3}, tetep murub`
-      ]
-    };
-
-    const pool = bank[lang] || bank.en;
-    return pool.slice(0, Math.max(1, Math.min(count || 4, pool.length))).join("\n");
-  }
-
-  function findLyricsTextarea() {
-    const genBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /generate lirik blok/i.test((b.textContent || "").trim()));
-    if (genBtn) {
-      let node = genBtn.parentElement;
-      for (let i = 0; i < 6 && node; i++) {
-        const ta = node.querySelector("textarea");
-        if (ta) return ta;
-        node = node.parentElement;
-      }
-    }
-    return document.querySelector("textarea");
-  }
-
-  function ensureLangSelect() {
-    if (document.getElementById("btd-gen-lang")) return;
-    const genBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /generate lirik blok/i.test((b.textContent || "").trim()));
-    if (!genBtn || !genBtn.parentElement) return;
-
-    const sel = document.createElement("select");
-    sel.id = "btd-gen-lang";
-    sel.className = "px-3 py-2 rounded-lg bg-slate-800 text-white border border-slate-600 text-sm";
-    sel.innerHTML = `
-      <option value="en" selected>Gen: EN</option>
-      <option value="id">Gen: ID</option>
-      <option value="jv">Gen: JV</option>
-    `;
-    genBtn.insertAdjacentElement("beforebegin", sel);
-  }
-
-  function hookGenerateButton() {
-    const genBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /generate lirik blok/i.test((b.textContent || "").trim()));
-    if (!genBtn || genBtn.dataset.btdLangHooked) return;
-    genBtn.dataset.btdLangHooked = "1";
-
-    genBtn.addEventListener(
-      "click",
-      (e) => {
-        const sel = document.getElementById("btd-gen-lang");
-        const lang = sel ? sel.value : "en";
-        const ta = findLyricsTextarea();
-        if (!ta) return;
-
-        // Cegah handler lama menimpa balik ke Bahasa Indonesia
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        const seed = normalizeSeed(ta.value, lang);
-        const lineCount = Number(document.querySelector("select[id*='line' i], input[id*='line' i]")?.value || 4);
-        ta.value = buildLines(seed, lang, lineCount);
-        ta.dispatchEvent(new Event("input", { bubbles: true }));
-        ta.dispatchEvent(new Event("change", { bubbles: true }));
-      },
-      true
-    );
-  }
-
-  function boot() {
-    ensureLangSelect();
-    hookGenerateButton();
-    const obs = new MutationObserver(() => {
-      ensureLangSelect();
-      hookGenerateButton();
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-})();
-</script>
-  <script>
-(function () {
-  function findCopyActiveBtn() {
-    return Array.from(document.querySelectorAll("button"))
-      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
-  }
-
-  function findOldPerFlowResetBtn(copyBtn) {
-    const candidates = Array.from(document.querySelectorAll("button")).filter((btn) => {
-      if (btn === copyBtn) return false;
-      const txt = (btn.textContent || "").trim().toLowerCase();
-      // Abaikan tombol reset total 17 blok
-      if (/17\s*blok|semua|all/i.test(txt)) return false;
-      return /reset/i.test(txt);
-    });
-
-    if (!candidates.length) return null;
-
-    // Prioritaskan tombol reset yang berada di dekat area blok aktif
-    if (copyBtn) {
-      const root = copyBtn.closest("section, article, .card, [class*='block']") || copyBtn.parentElement?.parentElement;
-      if (root) {
-        const near = candidates.find((b) => root.contains(b));
-        if (near) return near;
-      }
-    }
-    return candidates[0];
-  }
-
-  function promoteExistingResetButton() {
-    const copyBtn = findCopyActiveBtn();
-    if (!copyBtn || !copyBtn.parentElement) return;
-
-    const resetBtn = findOldPerFlowResetBtn(copyBtn);
-    if (!resetBtn) return;
-
-    // Pindahkan tombol lama ke posisi baru (sebelah Copy Blok Aktif)
-    if (copyBtn.nextElementSibling !== resetBtn) {
-      copyBtn.insertAdjacentElement("afterend", resetBtn);
-    }
-
-    if (resetBtn.dataset.btdPromoted === "1") return;
-    resetBtn.dataset.btdPromoted = "1";
-    resetBtn.className = copyBtn.className;
-    resetBtn.textContent = "Reset Alur Ini";
-
-    // Ambil alih klik agar menjalankan reset 1 alur saja, bukan reset total lama
-    resetBtn.addEventListener(
-      "click",
-      (e) => {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (typeof window.resetCurrentFlowOnly === "function") {
-          window.resetCurrentFlowOnly();
-        }
-      },
-      true
-    );
-  }
-
-  function bootPromote() {
-    promoteExistingResetButton();
-    const obs = new MutationObserver(promoteExistingResetButton);
-    obs.observe(document.body, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootPromote);
-  } else {
-    bootPromote();
-  }
-})();
-</script>
-  <script>
-(function () {
-  // Cegah handler reset-all bawaan kepanggil dari tombol "Reset Alur Ini"
-  let allowResetAll17 = false;
-
-  function getActiveIndex() {
-    const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4,div"))
-      .find((el) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)\s*—/i.test((el.textContent || "").trim()));
-    if (heading) {
-      const m = heading.textContent.trim().match(/^(1[0-7]|[1-9])\./);
-      if (m) return Number(m[1]);
-    }
-    return Number(window.activeBlockIndex || window.currentBlockIndex || 1);
-  }
-
-  function resetOnlyActiveBlock(idx) {
-    const i = idx - 1;
-    const emptyBlock = {
-      lyrics: "",
-      direction: "",
-      vocal1: "none",
-      vocal2: "none",
-      vocal3: "none",
-      humming: "none",
-      arrangement: "none",
-      chorusEnding: "none",
-      translation: ""
-    };
-
-    if (window.state && Array.isArray(window.state.blocks) && window.state.blocks[i]) {
-      Object.assign(window.state.blocks[i], emptyBlock);
-    }
-    if (Array.isArray(window.blocksState) && window.blocksState[i]) {
-      Object.assign(window.blocksState[i], emptyBlock);
-    }
-
-    // Kosongkan select & textarea di card blok aktif saja
-    const copyBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
-    const root = copyBtn ? copyBtn.closest("section, .card, [class*='space-y']") : null;
-    if (root) {
-      root.querySelectorAll("select").forEach((sel) => {
-        const noneOpt = Array.from(sel.options).find((o) => /none|no vocal/i.test(o.textContent || o.value));
-        if (noneOpt) sel.value = noneOpt.value;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-      root.querySelectorAll("textarea").forEach((ta) => {
-        ta.value = "";
-        ta.dispatchEvent(new Event("input", { bubbles: true }));
-      });
-    }
-
-    // Sembunyikan teks "17 blok direset" jika muncul akibat reset per-alur
-    document.querySelectorAll("*").forEach((el) => {
-      if (el.children.length === 0 && /17 blok direset/i.test((el.textContent || "").trim())) {
-        el.textContent = `Blok ${idx} direset`;
-      }
-    });
-
-    if (typeof window.renderActiveBlock === "function") {
-      try { window.renderActiveBlock(idx); } catch (_) {}
+      const toast = document.getElementById("toast-lyrics");
+      if (toast) toast.textContent = `Blok ${idx + 1} direset`;
+    } finally {
+      setTimeout(() => {
+        guardStateBlocks();
+        isolatingSingleBlock = false;
+        protectedSnapshot = null;
+        protectedActiveIdx = null;
+      }, 120);
     }
   }
 
   document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
+    const btn = e.target.closest("#btn-reset-active-block, [data-reset-active-block]");
     if (!btn) return;
-    const label = (btn.textContent || "").trim().toLowerCase();
-
-    if (label === "reset 17 blok") {
-      allowResetAll17 = true;
-      setTimeout(() => { allowResetAll17 = false; }, 300);
-      return;
-    }
-
-    if (label === "reset alur ini") {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      allowResetAll17 = false;
-      resetOnlyActiveBlock(getActiveIndex());
-    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    resetOnlyActiveFlow();
   }, true);
-
-  // Guard untuk fungsi reset semua bawaan jika terpanggil tanpa izin
-  const origResetAll = window.resetAllBlocks || window.resetLyricsAll;
-  if (typeof origResetAll === "function") {
-    const guarded = function (...args) {
-      if (!allowResetAll17) return;
-      return origResetAll.apply(this, args);
-    };
-    if (window.resetAllBlocks) window.resetAllBlocks = guarded;
-    if (window.resetLyricsAll) window.resetLyricsAll = guarded;
-  }
 })();
 </script>
 </body>
