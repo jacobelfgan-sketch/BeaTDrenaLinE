@@ -458,7 +458,7 @@
         mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious","Haunting","Triumphant"]
       },
       style: {
-        mainGenre: [NONE,"Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Cinematic","Acoustic"],
+        mainGenre: [NONE,"Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Cinematic","Acoustic","Arabic Traditional","Arabic Maqam","Arabic Folk"],
         fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral"],
         vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
         mumble: MUMBLE_POOL,
@@ -1188,7 +1188,6 @@
     return 0;
   }
 
-  // Pindahkan tombol Reset Alur Ini ke sebelah Reset 17 Blok agar tidak ketuker
   function placeButtonBesideGlobalReset() {
     const globalBtn = document.getElementById("btn-reset-lyrics");
     const activeBtn = document.getElementById("btn-reset-active-block");
@@ -1218,7 +1217,6 @@
     const blockName = FLOW[idx];
     const isIntro = blockName === "Intro" || blockName === "Outro";
 
-    // 1. Update localStorage hanya untuk blockName aktif
     let parsed = {};
     try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
     if (!parsed.blocks || typeof parsed.blocks !== "object") parsed.blocks = {};
@@ -1242,7 +1240,6 @@
     };
     try { localStorage.setItem(KEY, JSON.stringify(parsed)); } catch (_) {}
 
-    // 2. Kosongkan input/select blok aktif di layar secara langsung
     if (document.getElementById("b-lyrics")) document.getElementById("b-lyrics").value = "";
     if (document.getElementById("b-trans")) document.getElementById("b-trans").value = "";
     if (document.getElementById("b-dir")) document.getElementById("b-dir").value = "";
@@ -1290,7 +1287,6 @@
     });
   }
 
-  // Catat tab saat diklik
   document.addEventListener("click", (e) => {
     const tab = e.target.closest(".tab");
     if (tab && tab.dataset.cart) {
@@ -1298,7 +1294,6 @@
     }
   }, true);
 
-  // Pulihkan tab terakhir setelah reload
   function restoreTab() {
     let savedTab = null;
     try { savedTab = sessionStorage.getItem(TAB_KEY); } catch (_) {}
@@ -1307,7 +1302,6 @@
     }
   }
 
-  // Pindahkan tombol Reset Alur Ini ke sebelah Reset 17 Blok
   function placeButtonBesideGlobalReset() {
     const globalBtn = document.getElementById("btn-reset-lyrics");
     const activeBtn = document.getElementById("btn-reset-active-block");
@@ -1318,7 +1312,6 @@
     }
   }
 
-  // Konfirmasi Reset 17 Blok
   document.addEventListener("click", (e) => {
     const globalBtn = e.target.closest("#btn-reset-lyrics");
     if (!globalBtn) return;
@@ -1328,7 +1321,6 @@
     }
   }, true);
 
-  // Reset 1 blok aktif saja, lalu tetap di tab 3. Lirik
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("#btn-reset-active-block");
     if (!btn) return;
@@ -1597,7 +1589,63 @@
     }
   }, true);
 
-  <script src="./reset-guard.js?v=2"></script>
+  document.addEventListener("click", (e) => {
+    const globalBtn = e.target.closest("#btn-reset-lyrics");
+    if (!globalBtn) return;
+    if (!armedResetAll) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      armedResetAll = true;
+      const toast = document.getElementById("toast-lyrics");
+      if (toast) toast.textContent = "Klik Reset 17 Blok sekali lagi untuk konfirmasi";
+      clearTimeout(armedTimer);
+      armedTimer = setTimeout(() => { armedResetAll = false; }, 3500);
+    }
+  }, true);
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#btn-reset-active-block");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const idx = getActiveIdx();
+    const blockName = FLOW[idx];
+    let parsed = {};
+    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    if (!parsed.blocks || typeof parsed.blocks !== "object") parsed.blocks = {};
+    parsed.blocks[blockName] = buildBlockEntry(blockName, parsed.blocks[blockName]);
+
+    try {
+      localStorage.setItem(KEY, JSON.stringify(parsed));
+      sessionStorage.setItem(TAB_KEY, "lyrics");
+      sessionStorage.setItem(BLOCK_KEY, String(idx));
+    } catch (_) {}
+
+    const toast = document.getElementById("toast-lyrics");
+    if (toast) toast.textContent = `Blok ${idx + 1} (${blockName}) direset`;
+    setTimeout(() => location.reload(), 160);
+  }, true);
+
+  function restoreView() {
+    let savedTab = null;
+    let savedIdx = null;
+    try {
+      savedTab = sessionStorage.getItem(TAB_KEY);
+      savedIdx = sessionStorage.getItem(BLOCK_KEY);
+    } catch (_) {}
+    if (savedTab && ["title", "style", "lyrics"].includes(savedTab)) setTab(savedTab);
+    if (savedIdx !== null) {
+      const idx = Math.max(0, Math.min(16, Number(savedIdx)));
+      if (!Number.isNaN(idx) && getActiveIdx() !== idx) setBlock(idx);
+    }
+  }
+
+  restoreView();
+  setTimeout(restoreView, 150);
+})();
+  </script>
+  <script src="./reset-guard.js?v=4"></script>
   <script>document.getElementById("btn-reset-lyrics")?.remove();</script>
 </body>
 </html>
