@@ -206,7 +206,7 @@
         <strong>Keranjang 3 — Alur 17 Blok</strong>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="toast" id="toast-lyrics"></span>
-          <button class="btn ghost" id="btn-reset-lyrics">Reset 17 Blok</button>
+          <button class="btn ghost" id="btn-reset-lyrics">Reset Intro</button>
         </div>
       </div>
       <div id="block-order" class="order-list"></div>
@@ -281,7 +281,7 @@
             <select id="b-lang" style="width:auto;min-width:165px;"></select>
             <button class="btn primary" id="btn-translate-block">Translate Blok</button>
             <button class="btn" id="btn-copy-trans">Copy Terjemahan</button>
-            <button type="button" class="btn" id="btn-reset-active-block">Reset Alur Ini</button>
+            <button type="button" class="btn" id="btn-reset-active-block">Reset Intro</button>
           </div>
         </div>
         <textarea id="b-trans" placeholder="Hasil terjemahan Indonesia / English / Jawa / China / Melayu / Rusia / Arab..."></textarea>
@@ -906,6 +906,12 @@
       renderActiveBlockText();
     }
 
+    function syncResetLabels(blockName) {
+      const label = `Reset ${blockName}`;
+      $("btn-reset-lyrics").textContent = label;
+      $("btn-reset-active-block").textContent = label;
+    }
+
     function initBlocks() {
       const list = $("block-order");
       list.innerHTML = "";
@@ -928,6 +934,7 @@
       const b = BLOCK_FLOW[idx];
       const cur = state.blocks[b.id];
       $("active-block-title").textContent = `${idx + 1}. ${b.id} — [${b.tag}]`;
+      syncResetLabels(b.id);
 
       fillSelect("b-v1", VOCAL_BANK_51, cur.v1);
       fillSelect("b-v2", VOCAL_BANK_51, cur.v2);
@@ -1079,18 +1086,6 @@
       $("toast-lyrics").textContent = "";
     }
 
-    function resetAll17BlocksInstant() {
-      const nextBlocks = {};
-      BLOCK_FLOW.forEach(b => {
-        nextBlocks[b.id] = makeBlankBlock(b, state.blocks[b.id]);
-      });
-      state.blocks = nextBlocks;
-      saveState();
-      selectBlock(activeBlockIndex);
-      assembleAll17Blocks();
-      $("toast-lyrics").textContent = "";
-    }
-
     document.querySelectorAll(".tab").forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -1131,7 +1126,7 @@
     $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); };
     $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
     $("btn-reset-active-block").onclick = resetActiveBlockInstant;
-    $("btn-reset-lyrics").onclick = resetAll17BlocksInstant;
+    $("btn-reset-lyrics").onclick = resetActiveBlockInstant;
 
     $("btn-load-vocab").onclick = loadExternalVocabCategory;
     $("btn-seed-vocab").onclick = seedVocabToLyrics;
