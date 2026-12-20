@@ -1647,5 +1647,76 @@
   </script>
   <script src="./reset-guard.js?v=4"></script>
   <script>document.getElementById("btn-reset-lyrics")?.remove();</script>
+  <script>
+(function () {
+  const KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
+  const NONE = "None";
+  const STYLE_KEYS = [
+    "mainGenre","fusion","vocalChar","mumble","vocalTech","instruments",
+    "guitarStyle","rhythm","tempo","mood","dynamics","production",
+    "soundChar","structure","special"
+  ];
+
+  function forceResetTitle() {
+    let parsed = {};
+    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    parsed.title = {
+      theme: NONE, char: NONE, style: NONE, lang: NONE,
+      source: NONE, len: NONE, mood: NONE,
+      keyword: "", symbol: "", final: ""
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(parsed)); } catch (_) {}
+
+    ["t-theme","t-char","t-style","t-lang","t-source","t-len","t-mood"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = NONE;
+    });
+    ["t-keyword","t-symbol","t-final","out-title"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    const toast = document.getElementById("toast-title");
+    if (toast) toast.textContent = "Judul direset ke None";
+  }
+
+  function forceResetStyle() {
+    let parsed = {};
+    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    const multi = {};
+    STYLE_KEYS.forEach((k) => { multi[k] = [NONE]; });
+    parsed.style = { bpm: "", excl: "", dir: "", multi };
+    try { localStorage.setItem(KEY, JSON.stringify(parsed)); } catch (_) {}
+
+    if (document.getElementById("s-bpm")) document.getElementById("s-bpm").value = "";
+    if (document.getElementById("s-excl")) document.getElementById("s-excl").value = "";
+    if (document.getElementById("s-dir")) document.getElementById("s-dir").value = "";
+    if (document.getElementById("out-style-compact")) document.getElementById("out-style-compact").value = "";
+    if (document.getElementById("out-style-full")) document.getElementById("out-style-full").value = "";
+
+    document.querySelectorAll("#style-banks .chip").forEach((chip) => {
+      chip.classList.toggle("on", chip.textContent.trim() === NONE);
+    });
+    const counter = document.getElementById("style-count");
+    if (counter) {
+      counter.textContent = "0 / 1000 karakter";
+      counter.classList.remove("over");
+    }
+    const toast = document.getElementById("toast-style");
+    if (toast) toast.textContent = "Style direset ke None";
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-reset-title")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      forceResetTitle();
+    } else if (e.target.closest("#btn-reset-style")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      forceResetStyle();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
