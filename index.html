@@ -1622,57 +1622,8 @@
     }
   }
 
-  // Reset 17 Blok: 2-tap aman (anti-loop di iOS Safari/PWA)
-  document.addEventListener("click", (e) => {
-    const globalBtn = e.target.closest("#btn-reset-lyrics");
-    if (!globalBtn) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    if (!armedResetAll) {
-      armedResetAll = true;
-      const origText = globalBtn.textContent;
-      globalBtn.textContent = "Tap Lagi: Reset 17";
-      const toast = document.getElementById("toast-lyrics");
-      if (toast) toast.textContent = "Tap Reset 17 Blok sekali lagi untuk konfirmasi";
-      clearTimeout(armedTimer);
-      armedTimer = setTimeout(() => {
-        armedResetAll = false;
-        globalBtn.textContent = origText || "Reset 17 Blok";
-      }, 4000);
-      return;
-    }
-
-    armedResetAll = false;
-    clearTimeout(armedTimer);
-
-    let parsed = {};
-    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
-    const oldBlocks = (parsed && parsed.blocks) || {};
-    const nextBlocks = {};
-    FLOW.forEach((name) => {
-      nextBlocks[name] = buildBlockEntry(name, oldBlocks[name]);
-    });
-    parsed.blocks = nextBlocks;
-
-    try {
-      localStorage.setItem(KEY, JSON.stringify(parsed));
-      sessionStorage.setItem(TAB_KEY, "lyrics");
-      sessionStorage.setItem(BLOCK_KEY, "0");
-    } catch (_) {}
-
-    ["b-lyrics", "b-trans", "b-dir", "out-all-lyrics"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.value = "";
-    });
-
-    const toast = document.getElementById("toast-lyrics");
-    if (toast) toast.textContent = "17 blok direset";
-
-    setTimeout(() => location.reload(), 180);
-  }, true);
 
 
+<script src="./reset-guard.js?v=1"></script>
 </body>
 </html>
