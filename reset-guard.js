@@ -155,3 +155,20 @@
   setTimeout(boot, 180);
 })();
 (() => { const b = document.getElementById("btn-reset-lyrics"); if (b) b.remove(); })();
+(() => {
+  const genres = ["Arabic Traditional", "Arabic Maqam", "Arabic Folk"];
+  const add = () => {
+    const sel = document.getElementById("style-main-genre");
+    if (!sel) return;
+    genres.forEach((g) => {
+      if (![...sel.options].some((o) => o.value === g || o.textContent === g)) {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        sel.appendChild(opt);
+      }
+    });
+  };
+  add();
+  setTimeout(add, 300);
+})();
