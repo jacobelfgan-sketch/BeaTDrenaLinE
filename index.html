@@ -1170,5 +1170,94 @@
   }, true);
 })();
 </script>
+  <script>
+(function () {
+  const KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
+  const FLOW = [
+    "Intro","Verse 1","Bridge 1","Solo 1","Transisi 1","Chorus 1",
+    "Verse 2","Bridge 2","Solo 2","Transisi 2","Chorus 2",
+    "Verse 3","Bridge 3","Solo 3","Transisi 3","Chorus 3","Outro"
+  ];
+
+  function getActiveIdx() {
+    const activePill = document.querySelector("#block-order .order-pill.active");
+    if (activePill) {
+      const m = (activePill.textContent || "").trim().match(/^(\d+)\./);
+      if (m) return Math.max(0, Math.min(16, Number(m[1]) - 1));
+    }
+    return 0;
+  }
+
+  // Pindahkan tombol Reset Alur Ini ke sebelah Reset 17 Blok agar tidak ketuker
+  function placeButtonBesideGlobalReset() {
+    const globalBtn = document.getElementById("btn-reset-lyrics");
+    const activeBtn = document.getElementById("btn-reset-active-block");
+    if (!globalBtn || !activeBtn || !globalBtn.parentElement) return;
+    if (globalBtn.nextElementSibling !== activeBtn) {
+      activeBtn.className = "btn ghost";
+      globalBtn.insertAdjacentElement("afterend", activeBtn);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const globalBtn = e.target.closest("#btn-reset-lyrics");
+    if (!globalBtn) return;
+    if (!confirm("Reset SEMUA 17 blok? Data semua blok akan terhapus.")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#btn-reset-active-block");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const idx = getActiveIdx();
+    const blockName = FLOW[idx];
+    const isIntro = blockName === "Intro" || blockName === "Outro";
+
+    // 1. Update localStorage hanya untuk blockName aktif
+    let parsed = {};
+    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    if (!parsed.blocks || typeof parsed.blocks !== "object") parsed.blocks = {};
+
+    const prev = parsed.blocks[blockName] || {};
+    const freshFields = {};
+    if (prev.fields && typeof prev.fields === "object") {
+      Object.keys(prev.fields).forEach((k) => { freshFields[k] = "None"; });
+    }
+    parsed.blocks[blockName] = {
+      v1: isIntro ? "No Vocal" : "Gritty Vocals",
+      v2: "None",
+      v3: "None",
+      mumble: isIntro ? "Humming" : "None",
+      fields: freshFields,
+      direction: "",
+      linesCount: 4,
+      lyrics: "",
+      targetLang: prev.targetLang || "English",
+      translation: ""
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(parsed)); } catch (_) {}
+
+    // 2. Kosongkan input/select blok aktif di layar secara langsung
+    if (document.getElementById("b-lyrics")) document.getElementById("b-lyrics").value = "";
+    if (document.getElementById("b-trans")) document.getElementById("b-trans").value = "";
+    if (document.getElementById("b-dir")) document.getElementById("b-dir").value = "";
+    if (document.getElementById("b-v1")) document.getElementById("b-v1").value = isIntro ? "No Vocal" : "Gritty Vocals";
+    if (document.getElementById("b-v2")) document.getElementById("b-v2").value = "None";
+    if (document.getElementById("b-v3")) document.getElementById("b-v3").value = "None";
+    if (document.getElementById("b-mumble")) document.getElementById("b-mumble").value = isIntro ? "Humming" : "None";
+    document.querySelectorAll("#block-fields select").forEach((sel) => { sel.value = "None"; });
+
+    const toast = document.getElementById("toast-lyrics");
+    if (toast) toast.textContent = `Blok ${idx + 1} (${blockName}) direset`;
+  }, true);
+
+  setTimeout(placeButtonBesideGlobalReset, 150);
+})();
+</script>
 </body>
 </html>
