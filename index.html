@@ -127,7 +127,7 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">3 Keranjang • 17 Blok • Bank 15.000 Kosakata • Translate 7 Bahasa • Tanda Baca Bebas</div>
+        <div class="sub">3 Keranjang • 17 Blok • 1.000 Kosakata Genre &amp; Ekspresi + Lyric Engine • Translate 7 Bahasa • Tanda Baca Bebas</div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-cart="title">1. Judul</button>
@@ -161,7 +161,7 @@
       </div>
       <div class="row">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary" id="btn-gen-title">Generate Judul & Template</button>
+          <button class="btn primary" id="btn-gen-title">Generate Judul &amp; Template</button>
           <button class="btn ok" id="btn-copy-title-final">Copy Judul Final</button>
           <button class="btn" id="btn-copy-title-tpl">Copy [SONG TITLE BUILDER]</button>
         </div>
@@ -172,7 +172,7 @@
     <!-- KERANJANG 2: STYLE -->
     <section id="cart-style" class="card hidden">
       <div class="row">
-        <strong>Keranjang 2 — Master Style Builder (14 Kategori + Bank Vokal & Bergumam + None)</strong>
+        <strong>Keranjang 2 — Master Style Builder (14 Kategori + Bank Vokal &amp; Bergumam + None)</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="counter" id="style-count">0 / 1000 karakter</span>
           <button class="btn ghost" id="btn-reset-style">Reset Style</button>
@@ -223,7 +223,7 @@
       </div>
 
       <div class="subbox">
-        <div class="subbox-title">Vocal 1 / Vocal 2 / Vocal 3 & Kategori Bergumam (Blok Aktif)</div>
+        <div class="subbox-title">Vocal 1 / Vocal 2 / Vocal 3 &amp; Kategori Bergumam (Blok Aktif)</div>
         <div class="grid3">
           <label>Vocal 1 <select id="b-v1"></select></label>
           <label>Vocal 2 <select id="b-v2"></select></label>
@@ -277,7 +277,7 @@
 
       <div class="subbox">
         <div class="row">
-          <span class="subbox-title">Translate 7 Bahasa & Bank 15.000 Kosakata</span>
+          <span class="subbox-title">Translate 7 Bahasa &amp; Bank 15.000 Kosakata</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <select id="b-lang" style="width:auto;min-width:165px;"></select>
             <button class="btn primary" id="btn-translate-block">Translate Blok</button>
@@ -288,7 +288,7 @@
         <textarea id="b-trans" placeholder="Hasil terjemahan Indonesia / English / Jawa / China / Melayu / Rusia / Arab..."></textarea>
 
         <div class="row" style="margin-top:4px;">
-          <span class="sub" id="vocab-status">Target Bank: 15.000 entri (lazy-load ./data/)</span>
+          <span class="sub" id="vocab-status">Bank aktif: 1.000 kosakata Genre &amp; Ekspresi + Lyric Engine (target 15.000 ./data/)</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <select id="vocab-cat" style="width:auto;min-width:170px;"></select>
             <input id="vocab-search" type="text" placeholder="Cari kata / dialek..." style="width:auto;min-width:150px;" />
@@ -316,6 +316,7 @@
 
   <script>
     const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
+    const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
     const NONE = "None";
 
     const VOCAB_15K_PLAN = [
@@ -332,6 +333,205 @@
     ];
 
     const LANG_LIST = ["Indonesia","English","Jawa","China (Mandarin)","Melayu","Rusia","Arab"];
+
+    const ID_LYRIC_ENGINE = {
+      idioms: [
+        "darah sampai ke ubun-ubun","tulang punggung tak patah","napas di ujung tanduk","mata tak berkedip","suara dari dasar jurang",
+        "api dalam sekam","langkah tanpa rem","jiwa di luar pagar","janji yang ditagih waktu","gema yang tak mau pulang",
+        "urat leher menegang","sisa nyawa di dada","pintu yang tak pernah terbuka","bayang yang menuntut balas","langit yang menahan petir",
+        "detak yang menolak reda","api yang menelan bayangan","suara yang memecah kebisuan","jejak yang tak terhapus hujan","bara di balik debu"
+      ],
+      closers: [
+        "sampai titik terakhir","di balik tirai yang retak","tanpa minta izin siapa pun","saat semua orang memilih diam","di tengah riuh yang lupa arah",
+        "sebelum fajar menelan nama","di batas yang tak lagi bisa ditawar","ketika semua pintu menutup","di ujung malam yang panjang","tanpa satu pun kata menyerah"
+      ],
+      patterns: [
+        "{n1} {adj} mulai {v} di balik {n2}",
+        "Saat {n1} {v}, {n2} menyimpan {idiom}",
+        "Bukan sekadar {n1}, {n2} ini {v} {closer}",
+        "Di antara {n1} dan {n2}, {idiom} {v}",
+        "Sisa {n1} yang {adj} {v} {n2} {closer}",
+        "Ketika {n1} runtuh, {n2} {adj} tetap {v}"
+      ]
+    };
+
+    const GENRE_VOCAB_1000 = {
+      nuMetalAggressive: [
+        "barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat",
+        "piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji",
+        "borgol","gembok","tinju","kepalan","tameng","pedang","belati","keris","peluru","selongsong",
+        "mesiu","ledak-keras","api-marah","bara-dendam","benturan","sengketa","gugatan","vonis","dakwaan","gebrakan",
+        "komando","panji","barisan","teriakan","simpul","perlawanan","jebol","dobrak","hantam","patahkan",
+        "gulingkan","tumbangkan","terobos","obrak","gilas","pacu","sentak","koyak","hajar","tikam",
+        "hadang","rebut","rampas","kuasai","taklukkan","tundukkan","injak","lumatkan","luluhlantakkan","potong",
+        "iris","gores","sayat","garang","liar","keras","membara","tak-gentar","bengis","tebal",
+        "lantang","beringas","buas","ganas","kejam","sadis","mematikan","mencekam","panik","utuh-kuat",
+        "keras-kepala","kunci-mati","gas-penuh","tanpa-rem","tanpa-ampun","di-luar-kendali","sampai-ke-akar","penuh-tekanan","rahang-terkunci","urat-menegang",
+        "api-sekam","ledak-drop","sikat-habis","tancap-gas","hantam-balik","lawan-arus","pecah-blok","tabrak-pagar","kawat-berduri","serbu-depan",
+        "gempur-total","raung-besi","dentum-nadi","gelegar-dinding","sorak-liar","amarah-murni","dendam-lama","murka-bangkit","sumpah-darah","ikrar-keras",
+        "geram-pekat","taring-tajam","cakar-besi","pukulan-telak","ledakan-awal","hantaman-akhir","suara-sirene","deru-piston","api-terbakar","bara-panas",
+        "retak-beton","pecah-kaca","hancur-lebur","remuk-redam","berantakan","kacau-balau","semrawut","terkunci-rapat","siaga-tempur","garis-depan",
+        "zona-merah","medan-tempur","adu-jotos","adu-nyali","tanpa-mundur","tanpa-tawar","sumbu-pendek","ledak-mendadak","serang-balik","tahan-banting",
+        "kokoh-baja","tegar-liar","berapi-api","menggelegar","nyaring-tajam","penuh-gejolak","darah-mendidih","napas-memburu","mata-menyala","kepalan-baja",
+        "jaringan-keras","blok-baja","palu-godam","tuas-tekan","katup-pecah","kopling-jebol","rpm-tinggi","distorsi-liar","feedback-tajam","sub-menggelegar",
+        "snare-hantam","kick-padat","riff-tebal","groove-kasar","chant-massa","teriak-bebas","saut-menyahut","adu-vokal","teriakan-sakit","geraman-bawah",
+        "tumbang-lawan","bangkit-lagi","kalah-bukan-akhir","menang-mutlak","rebut-takhta","bakar-jembatan","putus-rantai","lepas-borgol","buka-pintu","robohkan-tembok",
+        "kobar-dendam","api-perlawanan","nyala-marah","bara-tempur","suara-jalanan","jiwa-petarung","mental-baja","hati-cadas","tulang-besi","darah-juara",
+        "hantam-batas","tembus-blokade","pecah-keheningan","guncang-panggung","getar-lantai","gebrak-meja","tolak-tunduk","lawan-penindas","bantah-aturan","bongkar-palsu",
+        "kuliti-topeng","robek-naskah","hapus-jejak","kubur-ragu","bakar-sisa","sikat-habis","tuntas-keras","tak-terhentikan","liar-takluk","garang-abadi",
+        "gelombang-keras","arus-panas","tegangan-tinggi","percikan-api","bunga-bara","abu-panas","jelaga-hitam","asap-tebal","kabut-mesiu","bau-besi",
+        "keringat-perang","luka-juara","parut-bangga","tato-waktu","catatan-perih","saksi-bisu","vonis-keras","keputusan-mutlak","akhir-pertarungan","awal-kemenangan"
+      ],
+      altRockMelancholic: [
+        "retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema",
+        "dinding","jeda","asap","lampu","parut","cermin","rindu","batas","sunyi","hening",
+        "sekat","palung","resah","lelah","sesak","ingatan","bekas","kemelut","diam","beban",
+        "gerhana","orbit","bayangan","naskah","detak","denyut","tombak","angin","hujan","tembok",
+        "reruntuh","duri","suar","lantai","langit","malam","fajar","cahaya","kegelapan","arwah",
+        "bayu","debur","ombak","karang","tebing","pasir","tanah","batu","kunci","pintu",
+        "jendela","arang","gaung","resonansi","getaran","tempo","birama","misteri","rahasia","saksi",
+        "tatapan","air-mata","peluh","urat","tulang","rusuk","dada","pundak","langkah","arah",
+        "tujuan","dermaga","muara","sungai","kemarau","kekeringan","lumut","puing","kota","lorong",
+        "kamar","atap","tangga","embun","awan","mendung","detik","jam","hari","kenangan",
+        "nostalgia","cemburu","kecewa","ampun","maaf","pasrah","tabah","sabar","aib","noda",
+        "cela","fitnah","hujatan","rapuh","kelam","getir","lirih","terkunci","sendu","usang",
+        "pekat","tumpul","lebam","hampa","pucat","kusam","suram","temaram","samar","kabur",
+        "buram","jernih","bening","bersih","lusuh","tua","dingin-beku","redup","tenang","senyap",
+        "bisu","rindu-dendam","sadar","lupa","ingat","ragu","bimbang","menahan","mengikis","mengurai",
+        "menghantui","meredam","mengenang","memikul","menyesak","mencari","menutup","mengulang","menyimpan","menelan",
+        "membekukan","menyekap","memanggil","meninggalkan","mengaburkan","memudarkan","menghilangkan","melenyapkan","mengubur","menggores",
+        "menyayat","mengobati","memulihkan","menyembuhkan","menghilang","lenyap","padam","mati","layu","gugur",
+        "rontok","roboh","ambruk","tenggelam","mengakui","menyadari","memahami","di-balik-tirai","saat-semua-diam","sisa-malam",
+        "tanpa-sempat-pamit","di-ujung-jalan","belum-selesai","di-ujung-penantian","sisa-napas","keping-kaca","pecahan-malam","bayang-kelam","suara-hati","denyut-nadi",
+        "jejak-waktu","sisa-bara","kabut-pagi","langit-senja","pintu-keluar","jalan-buntu","reruntuh-kota","simpul-takdir","mata-elankoli","langit-retak",
+        "malam-sunyi","lembah-sunyi","jurang-dalam","luka-lama","parut-sunyi","rindu-hampa","janji-palsu","waktu-berlalu","jam-berdetak","bayang-masa",
+        "sepi-menusuk","dingin-malam","angin-lalu","hujan-rindu","daun-jatuh","ranting-kering","akar-terikat","tanah-basah","kaca-retak","cermin-buram",
+        "suara-pelan","bisik-luka","napas-berat","dada-sesak","mata-lelah","langkah-goyah","pulang-tanpa-arah","hilang-di-kabut","tersesat-di-waktu","tak-kembali",
+        "terjaga-malam","mimpi-buruk","bayang-sendiri","luka-terbuka","perih-menetap","sunyi-abadi","tenang-semu","damai-hilang","akhir-cerita","awal-sepi"
+      ],
+      acousticSoulful: [
+        "fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah",
+        "senandung","pantai","lembah","cahaya","rumah","surya","muara","sungai","aliran","padang",
+        "hutan","rimba","pohon","akar","daun","ranting","dahan","semak","mata-air","awan",
+        "pagi","siang","senja","bulan","bintang","langit-biru","tanah-air","peta","kompas","sauh",
+        "kapal","pelabuhan","ombak-tenang","pasir-putih","bukit","cerita","syair","sajak","bait","rima",
+        "catatan","petuah","amanat","nasihat","janji","ikrar","doa","mimpi","angan","ikhlas",
+        "tabah","sabar","gigih","ulet","wibawa","kehormatan","sorak","tepuk","hangat","jernih",
+        "tenang","tulus","utuh","damai","lembut","bening","teduh","terang","benderang","segar",
+        "teratur","rapi","luas","dalam","tinggi","halus","ringan","sadar","ingat","yakin",
+        "pasti","mungkin","nyata","asli","murni","suci","mulia","jujur","setia","adil",
+        "bijak","cerdas","pintar","lincah","menuntun","menyinari","merajut","memulihkan","menjaga","menjawab",
+        "memanggil","menghangatkan","menyambut","membangunkan","menghidupkan","mengukir","membangun","menyusun","menjalin","menguatkan",
+        "memperkokoh","mempertegas","memperjelas","memperluas","memperdalam","memperpanjang","menemukan","merakit","hidup","tumbuh",
+        "berkembang","mekar","berdiri","bertahan","menyelamatkan","memerdekakan","membebaskan","bertemu","menyatu","berdamai",
+        "mengakui","memahami","di-ujung-penantian","menuju-pulang","dalam-satu-napas","di-bawah-langit","tanpa-ragu-lagi","pelan-tapi-pasti","jiwa-bebas","fajar-baru",
+        "api-suci","puncak-gunung","mata-angin","garis-finish","cahaya-pagi","angin-sepoi","embun-pagi","surya-terbit","pelangi-senja","rumah-hati",
+        "pelukan-hangat","tangan-terbuka","jalan-terang","pintu-harapan","suara-damai","nyanyian-jiwa","rindu-pulang","kisah-abadi","jejak-indah","senyum-tulus",
+        "langkah-pasti","napas-lega","hati-terbuka","jiwa-tenang","cinta-sejati","kasih-sayang","persahabatan","kebersamaan","syukur-dalam","doa-ibu",
+        "restu-ayah","warisan-baik","lentera-kecil","cahaya-lilin","api-unggun","malam-hangat","kopi-pagi","cerita-lama","album-foto","surat-kecil",
+        "kunci-rumah","halaman-luas","pohon-rindang","bunga-mekar","burung-pagi","suara-air","desau-angin","irama-pelan","petikan-senar","dawai-harapan",
+        "nada-rindu","harmoni-jiwa","paduan-suara","koor-hangat","akhir-manis","fajar-menjanjikan","hari-esok","cakrawala-cerah","laut-teduh","langit-terbuka",
+        "iman-kokoh","harapan-baru","semangat-hidup","cahaya-penuntun","jalan-lurus","tujuan-jelas","langkah-berani","hati-bersih","jiwa-merdeka","damai-sejati",
+        "nyala-harapan","bara-kehidupan","api-semangat","terang-abadi","salam-hangat","pulang-selamat","sampai-tujuan","berkah-waktu","waktu-baik","masa-depan",
+        "cerita-baru","lembaran-putih","kertas-kosong","tinta-jujur","bait-syukur","lagu-pulang","senandung-damai","kidung-pagi","gema-kasih","abdi-cinta",
+        "tumbuh-bersama","mekar-kembali","kuat-kembali","utuh-kembali","bersinar-lagi","menang-bersama","damai-selamanya","abadi-di-hati","terkenang-indah","selalu-ada"
+      ],
+      electronicEnergetic: [
+        "frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak",
+        "spektrum","voltase","grid","cahaya","resonansi","getaran","tempo","birama","jeda","ketukan",
+        "energi","impuls","fase","modulasi","filter","synth","bassline","drop","strobo","laser",
+        "neon","krom","digital","siber","matriks","koordinat","vektor","akselerasi","momentum","sinkron",
+        "loop","sekuens","arsitektur","dimensi","horizon","kawah","petir","gerhana","meteor","eter",
+        "angkasa","ruang","waktu","kecepatan","arus","daya","tegangan","kutub","magnet","radiasi",
+        "foton","partikel","kuantum","radar","sonar","telemetri","protokol","kode","sinyal-kuat","detak-cepat",
+        "tajam","berdenyut","liar","terang","mendidih","presisi","cepat","kilat-cepat","aktif","siaga",
+        "tegang","padat","penuh","teratur","rapi","luas","dalam","tinggi","lincah","gesit",
+        "tangkas","cekatan","modern","baru","tajam-berlapis","berkilau","menggelegar","memacu","mengalirkan","menggetarkan",
+        "menerobos","meledakkan","menyalakan","mengunci","memantulkan","menyinari","menerangi","menggulung","menyapu","memuncak",
+        "berputar","berbalik","melayang","terbang","menukik","menyatu","beradu","menggilir","merakit","memperjelas",
+        "memperluas","mempercepat","menghubungkan","memindai","mengolah","menembus","menggema","naik-ke-puncak","tanpa-jeda","di-luar-batas",
+        "sinkron-penuh","pecah-di-drop","terus-berputar","titik-nol","garis-depan","arus-deras","gelombang-tinggi","frekuensi-liar","denyut-malam","sinyal-gelap",
+        "lampu-kota","neon-malam","bayang-digital","suara-masa","detak-jantung","pulse-keras","kick-tebal","sub-dalam","hi-hat-tajam","snare-pecah",
+        "synth-lebar","pad-gelap","arp-cepat","riser-naik","impact-keras","reverse-fx","glitch-halus","stutter-ritmis","vocal-chop","chop-dinamis",
+        "phase-shift","stereo-lebar","sidechain-kuat","master-padat","loudness-tinggi","dinamis-tajam","transien-cepat","oktaf-tinggi","harmonik-tajam","noise-bersih",
+        "sweep-turun","build-up","climax-drop","after-hours","midnight-run","club-pulse","warehouse","rave-grid","acid-line","tekno-gelap",
+        "trance-naik","house-groove","garage-beat","breakbeat","drum-n-bass","dub-berat","future-bass","electro-clash","synthwave","darksynth",
+        "cyberpunk","grid-runner","sky-signal","night-drive","turbo-mode","overdrive","hyper-beat","ultra-tempo","mega-drop","sonic-boom",
+        "shockwave","blast-wave","sound-wall","audio-storm","wave-rider","signal-lost","reconnected","boot-up","system-on","override",
+        "bypass","unlock","launch","ignite-grid","charge-up","full-power","max-output","peak-energy","zero-lag","instant-sync",
+        "echo-chamber","hall-pulse","void-signal","deep-space","star-orbit","nebula-glow","horizon-line","neon-rain","glass-city","tower-light",
+        "pulse-wave","sine-cut","saw-lead","square-hit","tri-synth","fm-bell","sub-rumble","kick-boom","clap-snap","rim-shot",
+        "endless-loop","infinite-mix","final-drop","lights-out","dawn-signal","grid-locked","ready-state","go-live","all-systems","beyond-limit"
+      ]
+    };
+
+    const GENRE_EXPRESSION_PROFILES = [
+      {
+        match: ["Nu Metal", "Metal", "Metalcore", "Industrial Metal", "Rap Rock", "Hip-Hop", "Rap", "Punk", "Punk Rock", "Pop Punk"],
+        moods: ["Angry", "Defiant", "Rebellious", "Aggressive"],
+        nouns: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat","piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji"],
+        verbs: ["menggebrak","menghantam","mematahkan","mendobrak","menjebol","menggulingkan","menerjang","menggilas","memacu","menyentak","mengoyak","menghajar"],
+        adjs: ["garang","liar","keras","membara","tak-gentar","baja","bengis","tebal","lantang","beringas"],
+        phrases: ["di luar kendali","tanpa rem","sampai ke akar","di depan pintu","penuh tekanan","kunci mati","gas penuh"],
+        hooks: [
+          "Hantam {n1} sampai pecah, {n2} ini gak bakal tunduk!",
+          "Biar {n1} bergetar, {v} {n2} tanpa ampun!",
+          "Sikat {n1} {adj}, {phrase}!"
+        ]
+      },
+      {
+        match: ["Alternative Rock", "Post-Grunge", "Rock", "Alternative", "Grunge", "Hard Rock", "Classic Rock", "Modern Rock"],
+        moods: ["Melancholic", "Emotional", "Dark", "Haunting"],
+        nouns: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"],
+        verbs: ["menahan","mengikis","mengurai","menghantui","meredam","mengenang","memikul","menutup","menjawab","menyimpan"],
+        adjs: ["rapuh","kelam","sunyi","getir","lirih","terkunci","sendu","usang","pekat","tumpul"],
+        phrases: ["di balik tirai","saat semua diam","sisa malam","tanpa sempat pamit","di ujung jalan","belum selesai"],
+        hooks: [
+          "Di balik {n1} yang {adj}, {n2} tetap {v}!",
+          "Kita bukan {n1} yang hilang—{n2} ini masih bernyawa!",
+          "Jawab {n1} {adj}, {phrase}!"
+        ]
+      },
+      {
+        match: ["Acoustic", "Folk", "Country", "Classical", "Orchestral", "Cinematic", "Soul", "R&B", "Jazz", "Blues"],
+        moods: ["Hopeful", "Triumphant", "Emotional", "Nostalgic"],
+        nouns: ["fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah","senandung","pantai","lembah","cahaya","rumah","surya"],
+        verbs: ["menuntun","menyinari","merajut","memulihkan","menjaga","menjawab","memanggil","menghangatkan","menyambut"],
+        adjs: ["hangat","jernih","tenang","tulus","utuh","damai","lembut","bening","teduh"],
+        phrases: ["di ujung penantian","menuju pulang","dalam satu napas","di bawah langit","tanpa ragu lagi","pelan tapi pasti"],
+        hooks: [
+          "Meski {n1} redup, {n2} {adj} tetap menuntun pulang!",
+          "Dari {n1} ke {n2}, kita {v} tanpa kehilangan arah!",
+          "Bawa {n1} {adj}, {phrase}!"
+        ]
+      },
+      {
+        match: ["Electronic", "EDM", "House", "Techno", "Trance", "Experimental", "Electronic Rock"],
+        moods: ["Energetic", "Dark", "Rebellious", "Triumphant"],
+        nouns: ["frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak","spektrum","voltase","grid","cahaya"],
+        verbs: ["mengalirkan","menggetarkan","menerobos","memacu","meledakkan","menyalakan","mengunci","memantulkan"],
+        adjs: ["tajam","berdenyut","liar","terang","mendidih","presisi","neon","cepat"],
+        phrases: ["naik ke puncak","tanpa jeda","di luar batas","sinkron penuh","pecah di drop","terus berputar"],
+        hooks: [
+          "Naikkan {n1}, pecahkan {n2}, biarkan {adj} mengambil alih!",
+          "Satu {n1} menyala, seluruh {n2} ikut {v}!",
+          "Hantam {n1} {adj}, {phrase}!"
+        ]
+      }
+    ];
+
+    const MOOD_LINE_FRAMES = {
+      Angry: ["{n1} meledak, {v} {n2} ({phrase})", "Gak ada ampun saat {n1} {v} {n2}"],
+      Defiant: ["{n1} menolak tunduk, {v} {n2} {phrase}", "Di depan {n1}, kita tetap {v} {n2}"],
+      Rebellious: ["Bongkar {n1}, {v} {n2} {phrase}", "Kita putus {n1} sebelum {n2} {v}"],
+      Aggressive: ["Hantam {n1} {adj}, {v} {n2} {phrase}", "Langsung {v} {n1} tanpa jeda"],
+      Melancholic: ["{n1} {adj} jatuh, {v} {n2} {phrase}", "Dalam {n1} yang sunyi, {n2} {v}"],
+      Dark: ["Di balik {n1} yang {adj}, {n2} {v}", "Bayang {n1} menelan {n2} {phrase}"],
+      Emotional: ["{n1} bergetar, {v} {n2} {phrase}", "Setiap {n1} menyimpan {n2} yang {adj}"],
+      Haunting: ["{n1} terus {v} di {n2} {phrase}", "Suara {n1} tak pernah pergi dari {n2}"],
+      Hopeful: ["{n1} {adj} membuka {n2} {phrase}", "Dari {n1} redup, {n2} mulai {v}"],
+      Triumphant: ["{n1} berdiri tegak, {v} {n2} {phrase}", "Kemenangan {n1} menembus {n2} {adj}"]
+    };
 
     const VOCAB_BANK = {
       "Indonesia": {
@@ -667,6 +867,22 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
+    function loadLyricHistory() {
+      try {
+        const raw = localStorage.getItem(LYRIC_HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function saveLyricHistory(lines) {
+      try {
+        const prev = loadLyricHistory();
+        const merged = [...prev, ...lines].slice(-500);
+        localStorage.setItem(LYRIC_HISTORY_KEY, JSON.stringify(merged));
+      } catch (_) {}
+    }
+
     function fillSelect(id, arr, selected) {
       $(id).innerHTML = arr.map(v => `<option value="${v}"${v === selected ? " selected" : ""}>${v}</option>`).join("");
     }
@@ -859,12 +1075,17 @@
         return;
       }
 
-      box.innerHTML = Object.keys(VOCAB_BANK)
-        .filter(lang => !q || lang.toLowerCase().includes(q) || VOCAB_BANK[lang].words.some(w => w.toLowerCase().includes(q)))
-        .map(lang => {
-          const item = VOCAB_BANK[lang];
-          return `<div class="lex-item"><strong>${item.label} (${lang})</strong><br>${item.words.join(" · ")}</div>`;
-        }).join("");
+      const vocabGroups = [
+        { label: "NU-METAL / RAP-ROCK", words: GENRE_VOCAB_1000.nuMetalAggressive.slice(0, 14) },
+        { label: "ALT-ROCK / POST-GRUNGE", words: GENRE_VOCAB_1000.altRockMelancholic.slice(0, 14) },
+        { label: "ACOUSTIC / SOUL", words: GENRE_VOCAB_1000.acousticSoulful.slice(0, 14) },
+        { label: "ELECTRONIC / ENERGETIC", words: GENRE_VOCAB_1000.electronicEnergetic.slice(0, 14) }
+      ];
+
+      box.innerHTML = vocabGroups
+        .filter(g => !q || g.label.toLowerCase().includes(q) || g.words.some(w => w.toLowerCase().includes(q)))
+        .map(g => `<div class="lex-item"><strong>${g.label} (250)</strong><br>${g.words.join(" · ")}</div>`)
+        .join("");
     }
 
     async function loadExternalVocabCategory() {
@@ -877,9 +1098,30 @@
         externalVocabCache[cat.id] = Array.isArray(data) ? data : (data.items || []);
         $("vocab-status").textContent = `${cat.label}: ${externalVocabCache[cat.id].length} entri termuat`;
       } catch (_) {
-        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai bank inti 7 bahasa (target 15.000 siap)`;
+        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai 1.000 kosakata Genre & Ekspresi + Lyric Engine aktif`;
       }
       renderLexiconBox();
+    }
+
+    function getActiveGenreAndMood() {
+      const genres = (state.style && state.style.multi && state.style.multi.mainGenre) || [];
+      const styleMoods = (state.style && state.style.multi && state.style.multi.mood) || [];
+      const mood = (state.title && state.title.mood) || styleMoods[0] || "";
+      const profile =
+        GENRE_EXPRESSION_PROFILES.find(p => genres.some(g => p.match.includes(g))) ||
+        GENRE_EXPRESSION_PROFILES[1];
+
+      let vocabKey = "altRockMelancholic";
+      if (profile.match.some(g => ["Nu Metal","Metal","Metalcore","Industrial Metal","Rap Rock","Hip-Hop","Rap","Punk","Punk Rock","Pop Punk"].includes(g))) {
+        vocabKey = "nuMetalAggressive";
+      } else if (profile.match.some(g => ["Acoustic","Folk","Country","Classical","Orchestral","Cinematic","Soul","R&B","Jazz","Blues"].includes(g))) {
+        vocabKey = "acousticSoulful";
+      } else if (profile.match.some(g => ["Electronic","EDM","House","Techno","Trance","Experimental","Electronic Rock"].includes(g))) {
+        vocabKey = "electronicEnergetic";
+      }
+
+      const extraVocab = GENRE_VOCAB_1000[vocabKey] || [];
+      return { genres, mood, profile, extraVocab };
     }
 
     function seedVocabToLyrics() {
@@ -890,7 +1132,12 @@
       if (externalVocabCache[catId] && externalVocabCache[catId].length) {
         sample = externalVocabCache[catId].slice(0, 6).map(x => typeof x === "string" ? x : (x.term || x.word || ""));
       } else {
-        sample = VOCAB_BANK["Jawa"].words.slice(0, 6);
+        const { extraVocab } = getActiveGenreAndMood();
+        const pool = [...extraVocab];
+        for (let i = 0; i < 6 && pool.length; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          sample.push(pool.splice(idx, 1)[0].replace(/-/g, " "));
+        }
       }
       const addition = sample.filter(Boolean).join(" / ");
       cur.lyrics = (cur.lyrics ? cur.lyrics.trim() + "\n" : "") + addition;
@@ -909,7 +1156,7 @@
 
       const out = [];
       for (let i = 0; i < count; i++) {
-        out.push(pack.lines[(i + activeBlockIndex) % pack.lines.length]);
+        out.push(pack.lines[(i + activeBlockIndex + Math.floor(Math.random() * pack.lines.length)) % pack.lines.length]);
       }
       cur.translation = out.join("\n");
       $("b-trans").value = cur.translation;
@@ -998,11 +1245,61 @@
       const b = BLOCK_FLOW[activeBlockIndex];
       const cur = state.blocks[b.id];
       const count = Math.min(7, Math.max(1, Number(cur.linesCount || 4)));
-      const pack = VOCAB_BANK["Indonesia"];
+      const { mood, profile, extraVocab } = getActiveGenreAndMood();
+
+      const cleanedExtra = extraVocab.map(w => w.replace(/-/g, " "));
+      const nouns = [...new Set([...profile.nouns, ...cleanedExtra])];
+      const verbs = [...new Set([...profile.verbs, ...cleanedExtra.filter(w => /^(meng|mem|men|me|ber|ter|di)/.test(w))])];
+      const adjs = [...new Set([...profile.adjs, ...cleanedExtra])];
+      const phrases = [...new Set([...(profile.phrases || []), ...(ID_LYRIC_ENGINE.idioms || []), ...cleanedExtra.filter(w => w.includes(" "))])];
+      const closers = ID_LYRIC_ENGINE.closers || ["sampai titik terakhir"];
+
+      const moodFrames = (mood && mood !== NONE && MOOD_LINE_FRAMES[mood]) || [];
+      const baseFrames = [...(ID_LYRIC_ENGINE.patterns || [])];
+      const hooks = profile.hooks || [
+        "Biar {n1} jadi saksi, {n2} ini takkan padam!",
+        "Dari {n1} ke {n2}, kita {v} tanpa ragu!"
+      ];
+
+      const usedWords = new Set();
+      const history = new Set(loadLyricHistory());
+
+      const pickFrom = (pool, fallbackPool) => {
+        const src = pool.length ? pool : fallbackPool;
+        const avail = src.filter(x => !usedWords.has(x));
+        const chosenPool = avail.length ? avail : src;
+        const val = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+        usedWords.add(val);
+        return val;
+      };
+
       const lines = [];
       for (let i = 0; i < count; i++) {
-        lines.push(pack.lines[(i + activeBlockIndex) % pack.lines.length]);
+        if (b.bank === "solo" || b.bank === "transition") {
+          lines.push(`[${b.tag} — ${pickFrom(nouns, cleanedExtra).toUpperCase()} ${pickFrom(adjs, cleanedExtra).toUpperCase()}]`);
+          continue;
+        }
+        const tplPool = b.bank === "chorus"
+          ? hooks
+          : [...moodFrames, ...baseFrames];
+
+        let line = "";
+        for (let attempt = 0; attempt < 12; attempt++) {
+          const tpl = tplPool[(i + attempt + Math.floor(Math.random() * tplPool.length)) % tplPool.length];
+          line = tpl
+            .replace(/\{n1\}/g, () => pickFrom(nouns, cleanedExtra))
+            .replace(/\{n2\}/g, () => pickFrom(nouns, cleanedExtra))
+            .replace(/\{v\}/g, () => pickFrom(verbs, nouns))
+            .replace(/\{adj\}/g, () => pickFrom(adjs, nouns))
+            .replace(/\{idiom\}/g, () => pickFrom(phrases, nouns))
+            .replace(/\{phrase\}/g, () => pickFrom(phrases, nouns))
+            .replace(/\{closer\}/g, () => pickFrom(closers, phrases));
+          if (!history.has(line)) break;
+        }
+        lines.push(line);
       }
+
+      saveLyricHistory(lines);
       cur.lyrics = lines.join("\n");
       $("b-lyrics").value = cur.lyrics;
       saveState();
