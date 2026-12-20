@@ -134,6 +134,12 @@
         <button class="tab" data-cart="style">2. Style</button>
         <button class="tab" data-cart="lyrics">3. Lirik (17 Blok)</button>
       </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+        <button type="button" class="btn" id="btn-import-json">Import JSON</button>
+        <input type="file" id="file-import-json" accept=".json,application/json" class="hidden" />
+        <span class="toast" id="toast-backup"></span>
+      </div>
     </header>
 
     <!-- KERANJANG 1: JUDUL -->
@@ -1406,6 +1412,82 @@
       $("toast-lyrics").textContent = "";
     }
 
+    function notifyBackup(msg) {
+      const el = $("toast-backup");
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 2200);
+    }
+
+    function exportBuilderJson() {
+      const slug = (state.title?.final || "beatdrenaline-song")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "beatdrenaline-song";
+
+      const payload = {
+        app: "BeaTDrenaLinE Master Song Builder",
+        version: 5,
+        exportedAt: new Date().toISOString(),
+        state,
+        lyricHistory: loadLyricHistory()
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug}-backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      notifyBackup("JSON diekspor");
+    }
+
+    function importBuilderJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const incomingState = parsed.state || parsed;
+          if (!incomingState || typeof incomingState !== "object" || !incomingState.blocks) {
+            throw new Error("format");
+          }
+
+          const base = defaultState();
+          state = {
+            title: { ...base.title, ...(incomingState.title || {}) },
+            style: {
+              ...base.style,
+              ...(incomingState.style || {}),
+              multi: { ...base.style.multi, ...((incomingState.style && incomingState.style.multi) || {}) }
+            },
+            blocks: { ...base.blocks, ...(incomingState.blocks || {}) }
+          };
+
+          if (Array.isArray(parsed.lyricHistory)) {
+            localStorage.setItem(LYRIC_HISTORY_KEY, JSON.stringify(parsed.lyricHistory.slice(-500)));
+          }
+
+          saveState();
+          initTitleCart();
+          initStyleBanks();
+          initBlocks();
+          buildTitleTemplate();
+          buildStyleOutputs();
+          assembleAll17Blocks();
+          notifyBackup("JSON diimpor");
+        } catch (_) {
+          notifyBackup("File JSON tidak valid");
+        } finally {
+          $("file-import-json").value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
     document.querySelectorAll(".tab").forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -1452,6 +1534,10 @@
     $("btn-load-vocab").onclick = loadExternalVocabCategory;
     $("btn-seed-vocab").onclick = seedVocabToLyrics;
     $("vocab-search").oninput = renderLexiconBox;
+
+    $("btn-export-json").onclick = exportBuilderJson;
+    $("btn-import-json").onclick = () => $("file-import-json").click();
+    $("file-import-json").onchange = (e) => importBuilderJsonFile(e.target.files && e.target.files[0]);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
