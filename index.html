@@ -1718,10 +1718,10 @@
   }, true);
 })();
 </script>
-  <script>
+<script>
 (function () {
-  const RESET_DELAY = 500;
-  const resetMap = {
+  const DELAY = 500;
+  const map = {
     "btn-reset-title": "toast-title",
     "btn-reset-style": "toast-style",
     "btn-reset-lyrics": "toast-lyrics",
@@ -1729,24 +1729,26 @@
   };
   const timers = {};
 
-  function armToastClear(toastId) {
+  function scheduleClear(toastId) {
     const el = document.getElementById(toastId);
     if (!el) return;
     clearTimeout(timers[toastId]);
     timers[toastId] = setTimeout(() => {
-      if ((el.textContent || "").toLowerCase().includes("reset")) {
+      const t = (el.textContent || "").toLowerCase();
+      if (t.includes("reset") || t.includes("direset") || t.includes("konfirmasi")) {
         el.textContent = "";
       }
-    }, RESET_DELAY);
+    }, DELAY);
   }
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("#btn-reset-title, #btn-reset-style, #btn-reset-lyrics, #btn-reset-active-block");
     if (!btn) return;
-    const toastId = resetMap[btn.id];
+    const toastId = map[btn.id];
     if (!toastId) return;
-    setTimeout(() => armToastClear(toastId), 20);
-    setTimeout(() => armToastClear(toastId), 120);
+    [30, 150, 300].forEach((ms) => {
+      setTimeout(() => scheduleClear(toastId), ms);
+    });
   }, true);
 })();
 </script>
