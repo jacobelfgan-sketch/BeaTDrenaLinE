@@ -157,26 +157,23 @@
 (() => { const b = document.getElementById("btn-reset-lyrics"); if (b) b.remove(); })();
 (() => {
   const genres = ["Arabic Traditional", "Arabic Maqam", "Arabic Folk"];
+  const findGenreBox = () => {
+    const btns = [...document.querySelectorAll("button")];
+    const anchor = btns.find((b) => (b.textContent || "").trim() === "Alternative Rock");
+    return anchor ? anchor.parentElement : null;
+  };
   const inject = () => {
-    const headings = [...document.querySelectorAll("h1,h2,h3,h4,div,span,label")];
-    const hdr = headings.find((el) => el.children.length === 0 && /^\s*1\.\s*Main Genre\s*$/i.test(el.textContent || ""));
-    const box = hdr?.parentElement?.querySelector("div:last-child") || hdr?.nextElementSibling;
+    const box = findGenreBox();
     if (!box) return;
     const sampleBtn = box.querySelector("button");
     genres.forEach((g) => {
-      const exists = [...box.querySelectorAll("button")].some((b) => (b.textContent || "").trim() === g);
-      if (exists) return;
+      if ([...box.querySelectorAll("button")].some((b) => (b.textContent || "").trim() === g)) return;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = g;
       if (sampleBtn) btn.className = sampleBtn.className;
       btn.addEventListener("click", () => {
         if (sampleBtn) sampleBtn.click();
-        const target = document.querySelector("#style-main-genre, [name='mainGenre'], [data-genre]");
-        if (target && "value" in target) {
-          target.value = g;
-          target.dispatchEvent(new Event("change", { bubbles: true }));
-        }
         btn.setAttribute("aria-pressed", "true");
       });
       box.appendChild(btn);
@@ -185,5 +182,5 @@
   inject();
   const obs = new MutationObserver(inject);
   obs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => obs.disconnect(), 8000);
+  setTimeout(() => obs.disconnect(), 10000);
 })();
