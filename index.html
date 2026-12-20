@@ -1673,41 +1673,6 @@
     setTimeout(() => location.reload(), 180);
   }, true);
 
-  // Reset 1 blok aktif saja
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("#btn-reset-active-block");
-    if (!btn) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
 
-    const idx = getActiveIdx();
-    const blockName = FLOW[idx];
-
-    let parsed = {};
-    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
-    if (!parsed.blocks || typeof parsed.blocks !== "object") parsed.blocks = {};
-
-    parsed.blocks[blockName] = buildBlockEntry(blockName, parsed.blocks[blockName]);
-
-    try {
-      localStorage.setItem(KEY, JSON.stringify(parsed));
-      sessionStorage.setItem(TAB_KEY, "lyrics");
-      sessionStorage.setItem(BLOCK_KEY, String(idx));
-    } catch (_) {}
-
-    const toast = document.getElementById("toast-lyrics");
-    if (toast) toast.textContent = `Blok ${idx + 1} (${blockName}) direset`;
-
-    setTimeout(() => location.reload(), 160);
-  }, true);
-
-  placeButtonBesideGlobalReset();
-  restoreView();
-  setTimeout(() => {
-    placeButtonBesideGlobalReset();
-    restoreView();
-  }, 150);
-})();
-</script>
 </body>
 </html>
