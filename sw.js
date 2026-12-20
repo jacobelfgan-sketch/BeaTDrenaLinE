@@ -1,4 +1,4 @@
-const CACHE_NAME = "beatdrenaline-v3";
+const CACHE_NAME = "beatdrenaline-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
