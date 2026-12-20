@@ -1380,5 +1380,148 @@
   }, 120);
 })();
 </script>
+  <script>
+(function () {
+  const KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
+  const TAB_KEY = "BEATDRENALINE_ACTIVE_TAB";
+  const BLOCK_KEY = "BEATDRENALINE_ACTIVE_BLOCK_IDX";
+  const FLOW = [
+    "Intro","Verse 1","Bridge 1","Solo 1","Transisi 1","Chorus 1",
+    "Verse 2","Bridge 2","Solo 2","Transisi 2","Chorus 2",
+    "Verse 3","Bridge 3","Solo 3","Transisi 3","Chorus 3","Outro"
+  ];
+
+  function getActiveIdx() {
+    const activePill = document.querySelector("#block-order .order-pill.active");
+    if (activePill) {
+      const m = (activePill.textContent || "").trim().match(/^(\d+)\./);
+      if (m) return Math.max(0, Math.min(16, Number(m[1]) - 1));
+    }
+    return 0;
+  }
+
+  function setTab(tabName) {
+    if (!tabName) return;
+    try { sessionStorage.setItem(TAB_KEY, tabName); } catch (_) {}
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.cart === tabName);
+    });
+    ["title", "style", "lyrics"].forEach((k) => {
+      const sec = document.getElementById("cart-" + k);
+      if (sec) sec.classList.toggle("hidden", k !== tabName);
+    });
+  }
+
+  function setBlock(idx) {
+    const pills = document.querySelectorAll("#block-order .order-pill");
+    if (pills && pills[idx]) {
+      pills[idx].click();
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest(".tab");
+    if (tab && tab.dataset.cart) {
+      try { sessionStorage.setItem(TAB_KEY, tab.dataset.cart); } catch (_) {}
+    }
+    const pill = e.target.closest("#block-order .order-pill");
+    if (pill) {
+      const m = (pill.textContent || "").trim().match(/^(\d+)\./);
+      if (m) {
+        try { sessionStorage.setItem(BLOCK_KEY, String(Number(m[1]) - 1)); } catch (_) {}
+      }
+    }
+  }, true);
+
+  function restoreView() {
+    let savedTab = null;
+    let savedIdx = null;
+    try {
+      savedTab = sessionStorage.getItem(TAB_KEY);
+      savedIdx = sessionStorage.getItem(BLOCK_KEY);
+    } catch (_) {}
+
+    if (savedTab && ["title", "style", "lyrics"].includes(savedTab)) {
+      setTab(savedTab);
+    }
+    if (savedIdx !== null) {
+      const idx = Math.max(0, Math.min(16, Number(savedIdx)));
+      if (!Number.isNaN(idx) && getActiveIdx() !== idx) {
+        setBlock(idx);
+      }
+    }
+  }
+
+  function placeButtonBesideGlobalReset() {
+    const globalBtn = document.getElementById("btn-reset-lyrics");
+    const activeBtn = document.getElementById("btn-reset-active-block");
+    if (!globalBtn || !activeBtn || !globalBtn.parentElement) return;
+    if (globalBtn.nextElementSibling !== activeBtn) {
+      activeBtn.className = "btn ghost";
+      globalBtn.insertAdjacentElement("afterend", activeBtn);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const globalBtn = e.target.closest("#btn-reset-lyrics");
+    if (!globalBtn) return;
+    if (!confirm("Reset SEMUA 17 blok? Data semua blok akan terhapus.")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#btn-reset-active-block");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const idx = getActiveIdx();
+    const blockName = FLOW[idx];
+    const isIntro = blockName === "Intro" || blockName === "Outro";
+
+    let parsed = {};
+    try { parsed = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    if (!parsed.blocks || typeof parsed.blocks !== "object") parsed.blocks = {};
+
+    const prev = parsed.blocks[blockName] || {};
+    const freshFields = {};
+    if (prev.fields && typeof prev.fields === "object") {
+      Object.keys(prev.fields).forEach((k) => { freshFields[k] = "None"; });
+    }
+    parsed.blocks[blockName] = {
+      v1: isIntro ? "No Vocal" : "Gritty Vocals",
+      v2: "None",
+      v3: "None",
+      mumble: isIntro ? "Humming" : "None",
+      fields: freshFields,
+      direction: "",
+      linesCount: 4,
+      lyrics: "",
+      targetLang: prev.targetLang || "English",
+      translation: ""
+    };
+
+    try {
+      localStorage.setItem(KEY, JSON.stringify(parsed));
+      sessionStorage.setItem(TAB_KEY, "lyrics");
+      sessionStorage.setItem(BLOCK_KEY, String(idx));
+    } catch (_) {}
+
+    const toast = document.getElementById("toast-lyrics");
+    if (toast) toast.textContent = `Blok ${idx + 1} (${blockName}) direset`;
+
+    setTimeout(() => location.reload(), 160);
+  }, true);
+
+  placeButtonBesideGlobalReset();
+  restoreView();
+  setTimeout(() => {
+    placeButtonBesideGlobalReset();
+    restoreView();
+  }, 150);
+})();
+</script>
 </body>
 </html>
