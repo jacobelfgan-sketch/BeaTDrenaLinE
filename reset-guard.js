@@ -154,3 +154,4 @@
   boot();
   setTimeout(boot, 180);
 })();
+(() => { const b = document.getElementById("btn-reset-lyrics"); if (b) b.remove(); })();
