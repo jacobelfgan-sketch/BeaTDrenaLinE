@@ -1086,120 +1086,88 @@
   </script>
   <script>
 (function () {
-  let isolatingSingleBlock = false;
-  let protectedSnapshot = null;
-  let protectedActiveIdx = null;
+  const KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
+  const FLOW = [
+    "Intro","Verse 1","Bridge 1","Solo 1","Transisi 1","Chorus 1",
+    "Verse 2","Bridge 2","Solo 2","Transisi 2","Chorus 2",
+    "Verse 3","Bridge 3","Solo 3","Transisi 3","Chorus 3","Outro"
+  ];
 
-  function getActiveBlockIdx() {
-    if (typeof window.activeBlockIndex === "number") return window.activeBlockIndex;
-    if (typeof window.currentBlockIndex === "number") return window.currentBlockIndex;
-    if (window.state && typeof window.state.activeBlock === "number") return window.state.activeBlock;
-    const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4,div"))
-      .find((el) => /^(1[0-7]|[1-9])\.\s*(Intro|Verse|Bridge|Solo|Transisi|Chorus|Outro)\s*—/i.test((el.textContent || "").trim()));
-    if (heading) {
-      const m = heading.textContent.trim().match(/^(1[0-7]|[1-9])\./);
-      if (m) return Number(m[1]) - 1;
+  function getActiveBlockName() {
+    const activePill = document.querySelector("#block-order .order-pill.active");
+    if (activePill) {
+      const m = (activePill.textContent || "").trim().match(/^\d+\.\s*(.+)$/);
+      if (m && FLOW.includes(m[1].trim())) return m[1].trim();
     }
-    return 0;
-  }
-
-  function makeEmptyBlock(existing) {
-    const base = (existing && typeof existing === "object") ? JSON.parse(JSON.stringify(existing)) : {};
-    Object.keys(base).forEach((k) => {
-      if (Array.isArray(base[k])) base[k] = [];
-      else if (typeof base[k] === "boolean") base[k] = false;
-      else if (typeof base[k] === "number") base[k] = 0;
-      else base[k] = "";
-    });
-    if ("vocal1" in base) base.vocal1 = "none";
-    if ("vocal2" in base) base.vocal2 = "none";
-    if ("vocal3" in base) base.vocal3 = "none";
-    if ("humming" in base) base.humming = "none";
-    if ("arrangement" in base) base.arrangement = "none";
-    if ("chorusEnding" in base) base.chorusEnding = "none";
-    return base;
-  }
-
-  function guardStateBlocks() {
-    if (!isolatingSingleBlock || !protectedSnapshot || !window.state || !Array.isArray(window.state.blocks)) return;
-    for (let i = 0; i < window.state.blocks.length; i++) {
-      if (i === protectedActiveIdx) continue;
-      if (protectedSnapshot[i]) {
-        window.state.blocks[i] = JSON.parse(JSON.stringify(protectedSnapshot[i]));
-      }
+    const titleEl = document.getElementById("active-block-title");
+    if (titleEl) {
+      const m = (titleEl.textContent || "").trim().match(/^\d+\.\s*(.+?)\s*—/);
+      if (m && FLOW.includes(m[1].trim())) return m[1].trim();
     }
+    return FLOW[0];
   }
 
-  if (typeof window.saveState === "function" && !window.saveState.__btdGuarded) {
-    const origSave = window.saveState;
-    const guardedSave = function (...args) {
-      guardStateBlocks();
-      return origSave.apply(this, args);
+  function makeFreshBlock(name, bank) {
+    const fields = {};
+    if (bank) Object.keys(bank).forEach((k) => { fields[k] = "None"; });
+    const isIntro = name === "Intro" || name === "Outro";
+    return {
+      v1: isIntro ? "No Vocal" : "Gritty Vocals",
+      v2: "None",
+      v3: "None",
+      mumble: isIntro ? "Humming" : "None",
+      fields,
+      direction: "",
+      linesCount: 4,
+      lyrics: "",
+      targetLang: "English",
+      translation: ""
     };
-    guardedSave.__btdGuarded = true;
-    window.saveState = guardedSave;
   }
 
-  function resetOnlyActiveFlow() {
-    if (!window.state || !Array.isArray(window.state.blocks)) return;
-    const idx = getActiveBlockIdx();
-    if (idx < 0 || idx >= window.state.blocks.length) return;
+  function getBankForBlock(name) {
+    if (name === "Intro" || name === "Outro") return window.BANK && window.BANK.intro;
+    if (name.startsWith("Verse")) return window.BANK && window.BANK.verse;
+    if (name.startsWith("Bridge")) return window.BANK && window.BANK.bridge;
+    if (name.startsWith("Solo")) return window.BANK && window.BANK.solo;
+    if (name.startsWith("Transisi")) return window.BANK && window.BANK.transition;
+    if (name.startsWith("Chorus")) return window.BANK && window.BANK.chorus;
+    return null;
+  }
 
-    protectedActiveIdx = idx;
-    protectedSnapshot = window.state.blocks.map((b) => JSON.parse(JSON.stringify(b)));
-    isolatingSingleBlock = true;
-
-    try {
-      const freshDefault = (typeof window.defaultState === "function") ? window.defaultState().blocks?.[idx] : null;
-      window.state.blocks[idx] = freshDefault
-        ? JSON.parse(JSON.stringify(freshDefault))
-        : makeEmptyBlock(window.state.blocks[idx]);
-
-      if (typeof window.saveState === "function") window.saveState();
-      if (typeof window.initBlocks === "function") window.initBlocks();
-      if (typeof window.assembleAll17Blocks === "function") window.assembleAll17Blocks();
-
-      const toast = document.getElementById("toast-lyrics");
-      if (toast) toast.textContent = `Blok ${idx + 1} direset`;
-    } finally {
-      setTimeout(() => {
-        guardStateBlocks();
-        isolatingSingleBlock = false;
-        protectedSnapshot = null;
-        protectedActiveIdx = null;
-      }, 120);
+  document.addEventListener("click", (e) => {
+    const globalBtn = e.target.closest("#btn-reset-lyrics");
+    if (!globalBtn) return;
+    if (!confirm("Reset SEMUA 17 blok? Data semua blok akan terhapus.")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
     }
-  }
+  }, true);
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("#btn-reset-active-block, [data-reset-active-block]");
     if (!btn) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    resetOnlyActiveFlow();
+
+    const blockName = getActiveBlockName();
+    const idx = FLOW.indexOf(blockName);
+    let parsed;
+    try {
+      parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
+    } catch (_) {
+      parsed = {};
+    }
+    if (!parsed.blocks || typeof parsed.blocks !== "object") parsed.blocks = {};
+
+    parsed.blocks[blockName] = makeFreshBlock(blockName, getBankForBlock(blockName));
+    localStorage.setItem(KEY, JSON.stringify(parsed));
+
+    const toast = document.getElementById("toast-lyrics");
+    if (toast) toast.textContent = `Blok ${idx + 1} (${blockName}) direset`;
+
+    setTimeout(() => location.reload(), 180);
   }, true);
-})();
-</script>
-  <script>
-(function () {
-  function injectResetActiveButton() {
-    if (document.getElementById("btn-reset-active-block")) return;
-    const copyBtn = Array.from(document.querySelectorAll("button"))
-      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
-    if (!copyBtn || !copyBtn.parentElement) return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btn-reset-active-block";
-    btn.className = copyBtn.className || "btn";
-    btn.textContent = "Reset Alur Ini";
-    copyBtn.insertAdjacentElement("afterend", btn);
-  }
-
-  const mo = new MutationObserver(injectResetActiveButton);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("DOMContentLoaded", injectResetActiveButton);
-  setTimeout(injectResetActiveButton, 300);
 })();
 </script>
 </body>
