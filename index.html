@@ -207,6 +207,7 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="toast" id="toast-lyrics"></span>
           <button class="btn ghost" id="btn-reset-lyrics">Reset Intro</button>
+          <button class="btn ghost" id="btn-reset-all-blocks">Reset All</button>
         </div>
       </div>
       <div id="block-order" class="order-list"></div>
@@ -1086,6 +1087,18 @@
       $("toast-lyrics").textContent = "";
     }
 
+    function resetAll17BlocksInstant() {
+      const nextBlocks = {};
+      BLOCK_FLOW.forEach(b => {
+        nextBlocks[b.id] = makeBlankBlock(b, state.blocks[b.id]);
+      });
+      state.blocks = nextBlocks;
+      saveState();
+      selectBlock(activeBlockIndex);
+      assembleAll17Blocks();
+      $("toast-lyrics").textContent = "";
+    }
+
     document.querySelectorAll(".tab").forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -1127,6 +1140,7 @@
     $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
     $("btn-reset-active-block").onclick = resetActiveBlockInstant;
     $("btn-reset-lyrics").onclick = resetActiveBlockInstant;
+    $("btn-reset-all-blocks").onclick = resetAll17BlocksInstant;
 
     $("btn-load-vocab").onclick = loadExternalVocabCategory;
     $("btn-seed-vocab").onclick = seedVocabToLyrics;
