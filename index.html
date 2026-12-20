@@ -1180,5 +1180,27 @@
   }, true);
 })();
 </script>
+  <script>
+(function () {
+  function injectResetActiveButton() {
+    if (document.getElementById("btn-reset-active-block")) return;
+    const copyBtn = Array.from(document.querySelectorAll("button"))
+      .find((b) => /copy blok aktif/i.test((b.textContent || "").trim()));
+    if (!copyBtn || !copyBtn.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btn-reset-active-block";
+    btn.className = copyBtn.className || "btn";
+    btn.textContent = "Reset Alur Ini";
+    copyBtn.insertAdjacentElement("afterend", btn);
+  }
+
+  const mo = new MutationObserver(injectResetActiveButton);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("DOMContentLoaded", injectResetActiveButton);
+  setTimeout(injectResetActiveButton, 300);
+})();
+</script>
 </body>
 </html>
