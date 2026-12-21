@@ -66,6 +66,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      position: relative;
     }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
@@ -114,10 +115,50 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      position: relative;
     }
     .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
     .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
     .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
+
+    /* Popup Genre Multi-Tag (Bagian 2 & Bagian 4) */
+    .btd-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .btd-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px; }
+    .btd-tag button { border: 0; background: transparent; color: var(--text); cursor: pointer; padding: 0; font-weight: 700; }
+    .btd-popover {
+      position: absolute;
+      right: 12px;
+      top: 54px;
+      z-index: 40;
+      width: min(350px, calc(100vw - 36px));
+      max-height: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 32px rgba(0,0,0,.5);
+    }
+    .btd-popover-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .btd-genre-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btd-genre-opt.is-active { background: rgba(56,189,248,.2); color: var(--accent-2); font-weight: 600; }
+    .btd-popover-foot { display: flex; justify-content: flex-end; gap: 6px; }
+
     .chord-picker-box {
       border: 1px solid var(--line);
       border-radius: 11px;
@@ -126,6 +167,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      position: relative;
     }
     .chord-picker-controls {
       display: grid;
@@ -133,6 +175,7 @@
       gap: 8px;
       align-items: end;
     }
+    .input-with-reset { display: flex; gap: 6px; align-items: center; }
     .chord-chip-strip {
       display: flex;
       flex-wrap: wrap;
@@ -178,7 +221,9 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+      cursor: pointer;
     }
+    .rec-item.active { border-color: var(--accent-2); }
     .chord-card {
       border: 1px solid var(--line);
       border-radius: 11px;
@@ -222,7 +267,6 @@
     }
     .hidden { display: none !important; }
     .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
-    #toast-title, #toast-lyrics { display: none !important; }
   </style>
 </head>
 <body>
@@ -230,7 +274,7 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">5 Bagian Terpisah • Kirim 1–4 ke 5 • Kertas Jadi Siap Suno</div>
+        <div class="sub">5 Bagian Terpisah • Sinkron 54 Genre • Suno Ready &amp; Master Sheet</div>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-cart="title">1. Judul</button>
@@ -278,12 +322,34 @@
     <!-- BAGIAN 2: STYLE -->
     <section id="cart-style" class="card hidden">
       <div class="row">
-        <strong>Bagian 2 — Master Style Builder (15 Kategori + Bank Vokal, Bergumam &amp; Guitar Efek + None)</strong>
+        <strong>Bagian 2 — Master Style Builder (54 Main Genre + 15 Kategori)</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="counter" id="style-count">0 / 1000 karakter</span>
           <button class="btn ghost" id="btn-reset-style">Reset Style</button>
         </div>
       </div>
+
+      <div class="subbox" id="part2-genre-box">
+        <div class="row">
+          <div>
+            <div class="subbox-title">Main Genre (54 Genre — Sinkron dengan Bagian 4)</div>
+            <div class="sub" id="p2-genre-count">0 / 54 terpilih (min. 1)</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn sm" id="p2-genre-reset">Reset</button>
+            <button type="button" class="btn sm primary" id="p2-genre-toggle" aria-expanded="false">Pilih Genre ▾</button>
+          </div>
+        </div>
+        <div id="p2-selected-tags" class="btd-tag-row"></div>
+        <div id="p2-genre-popover" class="btd-popover" hidden>
+          <input type="search" id="p2-genre-search" placeholder="Cari dari 54 genre..." autocomplete="off" />
+          <div id="p2-genre-list" class="btd-popover-list" role="listbox" aria-multiselectable="true"></div>
+          <div class="btd-popover-foot">
+            <button type="button" class="btn sm ok" id="p2-genre-done">Selesai</button>
+          </div>
+        </div>
+      </div>
+
       <div id="style-banks" class="grid2"></div>
       <div class="grid3">
         <label>BPM / Tempo Manual <input id="s-bpm" type="text" value="100 BPM" /></label>
@@ -428,10 +494,32 @@
         <span class="counter" id="ce-p4-status">None = Tidak Dipakai • 2–10 Chord • Putaran</span>
       </div>
 
-      <div class="chord-picker-box">
+      <div class="chord-picker-box" id="part4-genre-box">
+        <div class="row">
+          <div>
+            <div class="subbox-title">Genre Aktif (Sinkron 54 Genre dengan Bagian 2)</div>
+            <div class="sub" id="p4-genre-count">0 / 54 terpilih (min. 1)</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn sm" id="p4-genre-sync">Ikuti Bagian 2</button>
+            <button type="button" class="btn sm primary" id="p4-genre-toggle" aria-expanded="false">Pilih Genre ▾</button>
+          </div>
+        </div>
+        <div id="p4-selected-tags" class="btd-tag-row"></div>
+        <div id="p4-genre-popover" class="btd-popover" hidden>
+          <input type="search" id="p4-genre-search" placeholder="Cari dari 54 genre..." autocomplete="off" />
+          <div id="p4-genre-list" class="btd-popover-list" role="listbox" aria-multiselectable="true"></div>
+          <div class="btd-popover-foot">
+            <button type="button" class="btn sm ok" id="p4-genre-done">Selesai</button>
+          </div>
+        </div>
+
         <div class="chord-picker-controls">
           <label>Target Blok
-            <select id="ce-quick-block"></select>
+            <div class="input-with-reset">
+              <select id="ce-quick-block"></select>
+              <button type="button" class="btn sm" id="ce-reset-target-block">Reset</button>
+            </div>
           </label>
           <label>Mode Sisip
             <select id="ce-quick-mode">
@@ -441,11 +529,13 @@
           </label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn ok" id="ce-insert-combo">Sisipkan</button>
+            <button type="button" class="btn" id="ce-pop-last-chord">Hapus 1 Chord</button>
+            <button type="button" class="btn" id="ce-apply-rec-target">Isi Blok Target Saja</button>
             <button type="button" class="btn ghost" id="ce-none-target-chord">Set None</button>
           </div>
         </div>
 
-        <div class="sub" id="ce-combo-preview">Kombinasi aktif: <strong>Em</strong></div>
+        <div class="sub" id="ce-combo-preview">Kombinasi aktif: <strong>Em</strong> (klik chip untuk preview, klik Sisipkan untuk masuk)</div>
 
         <div class="subbox-title">12 Key Root (+ None)</div>
         <div id="ce-root-chips" class="chord-chip-strip"></div>
@@ -455,28 +545,34 @@
 
         <div class="rec-box">
           <div class="chord-picker-controls">
-            <label>Key Root Dasar (dari Intro / ketik)
-              <input id="ce-rec-root" type="text" value="Am" placeholder="cth: Am, Em, C" />
+            <label>Key Root Dasar
+              <div class="input-with-reset">
+                <input id="ce-rec-root" type="text" value="Am" placeholder="cth: Am, Em, C" />
+                <button type="button" class="btn sm" id="ce-reset-rec-root">Reset</button>
+              </div>
             </label>
             <label>Panjang Bar Rekomendasi
               <select id="ce-rec-bars">
                 <option value="4" selected>4 Bar</option>
                 <option value="6">6 Bar</option>
+                <option value="8">8 Bar</option>
               </select>
             </label>
             <label>Tension Chorus Akhir (Chorus 3)
               <select id="ce-rec-mod">
                 <option value="0">Off (Tetap)</option>
-                <option value="0.5">Naik +½ Nada (Semitone)</option>
-                <option value="1" selected>Naik +1 Nada (Tone)</option>
+                <option value="1">Naik +½ Nada (Semitone)</option>
+                <option value="2" selected>Naik +1 Nada (Tone)</option>
               </select>
             </label>
           </div>
           <div class="row" style="justify-content:flex-start;">
             <button type="button" class="btn primary" id="ce-apply-rec-all">Terapkan Rekomendasi ke 17 Blok</button>
-            <button type="button" class="btn" id="ce-apply-rec-target">Isi Blok Target Saja</button>
+            <button type="button" class="btn" id="ce-reset-rec-panel">Reset Rekomendasi</button>
             <button type="button" class="btn ghost" id="ce-set-all-none">Set Semua None</button>
           </div>
+          <div class="subbox-title">6 Variasi Progresi Otomatis (Klik untuk Pilih ke Target)</div>
+          <div id="ce-rec-variations" class="rec-list"></div>
           <div id="ce-rec-preview" class="rec-list"></div>
         </div>
       </div>
@@ -489,11 +585,15 @@
       </div>
     </section>
 
-    <!-- BAGIAN 5: PROMPT (3 KOLOM SAJA) -->
+    <!-- BAGIAN 5: PROMPT (SUNO READY + MASTER SHEET) -->
     <section id="cart-prompt" class="card hidden">
       <div class="row">
-        <strong>Bagian 5 — Prompt</strong>
-        <span class="toast" id="ce-copy-status">Siap disalin</span>
+        <strong>Bagian 5 — Prompt (Suno Ready &amp; Master Sheet)</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="toast" id="ce-copy-status">Siap disalin</span>
+          <button type="button" class="btn primary" id="btn-rebuild-p5">Rakit Ulang Suno Ready</button>
+          <button type="button" class="btn ok" id="btn-copy-p5-all">Copy Semua (Suno Bundle)</button>
+        </div>
       </div>
 
       <div class="subbox">
@@ -504,37 +604,65 @@
             <button type="button" class="btn ghost" id="btn-clear-p5-title">Hapus</button>
           </div>
         </div>
-        <textarea id="p5-title-box" spellcheck="false" style="min-height:84px;" placeholder="Belum ada kiriman dari Bagian 1. Judul"></textarea>
+        <textarea id="p5-title-box" spellcheck="false" style="min-height:74px;" placeholder="Belum ada kiriman dari Bagian 1. Judul"></textarea>
       </div>
 
       <div class="subbox">
         <div class="row">
           <span class="subbox-title">Kolom Style (dari Bagian 2. Style)</span>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="counter" id="p5-style-count">0 / 1000 karakter</span>
             <button type="button" class="btn ok" id="btn-copy-p5-style">Copy</button>
             <button type="button" class="btn ghost" id="btn-clear-p5-style">Hapus</button>
           </div>
         </div>
-        <textarea id="p5-style-box" spellcheck="false" style="min-height:110px;" placeholder="Belum ada kiriman dari Bagian 2. Style"></textarea>
+        <textarea id="p5-style-box" spellcheck="false" style="min-height:96px;" placeholder="Belum ada kiriman dari Bagian 2. Style"></textarea>
       </div>
 
       <div class="subbox">
         <div class="row">
-          <span class="subbox-title">Kolom Lirik (dari Bagian 3. Lirik 17 Blok)</span>
+          <span class="subbox-title">Kolom Lirik — Suno Ready (Bagian 3 + Bagian 4)</span>
           <div style="display:flex;gap:6px;">
-            <button type="button" class="btn ok" id="btn-copy-p5-lyrics">Copy</button>
+            <button type="button" class="btn ok" id="btn-copy-p5-lyrics">Copy Suno Ready</button>
             <button type="button" class="btn ghost" id="btn-clear-p5-lyrics">Hapus</button>
           </div>
         </div>
-        <textarea id="p5-lyrics-box" spellcheck="false" style="min-height:240px;" placeholder="Belum ada kiriman dari Bagian 3. Lirik 17 Blok"></textarea>
+        <textarea id="p5-lyrics-box" spellcheck="false" style="min-height:240px;" placeholder="Belum ada kiriman dari Bagian 3 & Bagian 4"></textarea>
+      </div>
+
+      <div class="subbox">
+        <div class="row">
+          <span class="subbox-title">Master Sheet (Arsip Lengkap / DAW / BandLab)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn" id="btn-copy-p5-master">Copy Master Sheet</button>
+          </div>
+        </div>
+        <textarea id="p5-master-box" readonly spellcheck="false" style="min-height:210px;"></textarea>
       </div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V8";
+    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V9";
     const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
     const NONE = "None";
+
+    const MAIN_GENRES_54 = [
+      "Alternative Rock", "Hard Rock", "Classic Rock", "Progressive Rock",
+      "Post-Grunge", "Grunge", "Indie Rock", "Arena Rock",
+      "Blues Rock", "Southern Rock", "Heavy Metal", "Alternative Metal",
+      "Progressive Metal", "Symphonic Metal", "Melodic Metal", "Gothic Metal",
+      "Nu Metal", "Power Metal", "Doom Metal", "Industrial Metal",
+      "Classical", "Orchestral", "Symphonic Orchestra", "Cinematic Orchestra",
+      "Epic Orchestral", "Neo-Classical", "Baroque", "Romantic Classical",
+      "Chamber Music", "Contemporary Classical", "Cinematic Rock", "Epic Cinematic",
+      "Dark Ambient", "Atmospheric", "Film Score", "Trailer Music",
+      "Post-Rock", "Ambient Rock", "Ethereal", "Gothic",
+      "Electronic Rock", "Synthwave", "Industrial", "Ambient Electronic",
+      "Progressive House", "Jazz", "Fusion Jazz", "Funk",
+      "Folk", "World Music", "Arabic", "Arabic Traditional",
+      "Arabic Maqam", "Arabic Folk"
+    ];
 
     const KEY_ROOTS_12 = [
       "C", "C# / Db", "D", "D# / Eb", "E", "F",
@@ -599,12 +727,12 @@
         mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious"]
       },
       style: {
-        mainGenre: [NONE,"Alternative Rock","Nu Metal","Post-Grunge","Rap Rock","Hard Rock","Metalcore","Rock"],
-        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock"],
+        mainGenre: MAIN_GENRES_54,
+        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Arabic Fusion Rock"],
         vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
         mumble: MUMBLE_POOL,
         vocalTech: VOCAL_TECH_BANK,
-        instruments: [NONE,"Clean Electric Guitar","Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums","Synthesizer","Violin"],
+        instruments: [NONE,"Clean Electric Guitar","Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums","Synthesizer","Violin","Oud"],
         guitarStyle: [NONE,"Palm Muting","Power Chords","Drop-Tuned Riffs","Atmospheric Arpeggios","Tapping"],
         rhythm: [NONE,"Straight 4/4","Half-Time","Driving Rhythm","Syncopated Groove"],
         tempo: [NONE,"Midtempo","Driving","Energetic","Explosive"],
@@ -645,7 +773,7 @@
     ];
 
     const STYLE_LABELS = {
-      mainGenre: "1. Main Genre", fusion: "2. Subgenre / Fusion", vocalChar: "3. Vocal Character",
+      fusion: "2. Subgenre / Fusion", vocalChar: "3. Vocal Character",
       mumble: "3b. Bergumam / Humming", vocalTech: "4. Vocal Technique", instruments: "5. Instrumentation",
       guitarStyle: "6. Guitar Playing Style", rhythm: "7. Rhythm & Groove", tempo: "8. Tempo & Energy",
       mood: "9. Mood & Atmosphere", dynamics: "10. Song Dynamics", production: "11. Production",
@@ -668,11 +796,7 @@
           v2: NONE, v3: NONE, mumble: b.bank === "intro" ? "Humming" : NONE,
           fields, direction: "", linesCount: 4, lyrics: "", targetLang: "English", translation: ""
         };
-        items[b.id] = {
-          chords: "",
-          bars: b.id === "Intro" ? "4" : "4",
-          rounds: b.id === "Intro" ? "2" : "1"
-        };
+        items[b.id] = { chords: "", bars: "4", rounds: b.id === "Intro" ? "2" : "1" };
       });
 
       return {
@@ -703,7 +827,7 @@
           }
         },
         chordEngine: {
-          part4: { items, recRoot: "Am", recBars: "4", recMod: "1" },
+          part4: { items, recRoot: "Am", recBars: "4", recMod: "2", genres: ["Alternative Rock","Nu Metal","Post-Grunge"], selectedVarIdx: 0 },
           part5: { inbox: { p1: "", p2: "", p3: "", p4: "" } }
         },
         blocks
@@ -715,10 +839,30 @@
     let quickRootIndex = 4; // E
     let quickTypeIndex = 1; // Minor (Em)
     let quickTargetId = BLOCK_FLOW[0].id;
+    let p2PopoverOpen = false;
+    let p4PopoverOpen = false;
+    let p2Search = "";
+    let p4Search = "";
 
     function isNoneChordStr(val) {
       const s = (val || "").trim().toLowerCase();
       return !s || s === "none" || s === "-" || s === "tak dipakai";
+    }
+
+    function sanitizeGenreList(arr) {
+      const valid = Array.from(new Set((arr || []).filter(g => MAIN_GENRES_54.includes(g))));
+      return valid.length ? valid : ["Nu Metal"];
+    }
+
+    function syncSharedGenres(genres, updatePart4 = false) {
+      const clean = sanitizeGenreList(genres);
+      state.style.multi.mainGenre = clean;
+      if (updatePart4) {
+        state.chordEngine.part4.genres = [...clean];
+      }
+      window.BEATDRENALINE_SHARED_GENRES = [...MAIN_GENRES_54];
+      window.BEATDRENALINE_ACTIVE_GENRES = [...clean];
+      saveState();
     }
 
     function ensureChordFlowData() {
@@ -728,7 +872,9 @@
       p4.items = p4.items || {};
       p4.recRoot = p4.recRoot || "Am";
       p4.recBars = p4.recBars === NONE ? "4" : String(p4.recBars || "4");
-      p4.recMod = String(p4.recMod ?? "1");
+      p4.recMod = String(p4.recMod ?? "2");
+      p4.genres = sanitizeGenreList(p4.genres || state.style.multi.mainGenre);
+      p4.selectedVarIdx = Number(p4.selectedVarIdx || 0);
 
       BLOCK_FLOW.forEach(b => {
         const cur = p4.items[b.id] || {};
@@ -761,15 +907,21 @@
             };
           }
         });
+        const mergedMulti = { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) };
+        mergedMulti.mainGenre = sanitizeGenreList(mergedMulti.mainGenre);
+        let modVal = String(p4Src.recMod ?? "2");
+        if (modVal === "0.5") modVal = "1";
         return {
           title: { ...base.title, ...(parsed.title || {}) },
-          style: { ...base.style, ...(parsed.style || {}), multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) } },
+          style: { ...base.style, ...(parsed.style || {}), multi: mergedMulti },
           chordEngine: {
             part4: {
               items: mergedItems,
               recRoot: p4Src.recRoot || "Am",
               recBars: p4Src.recBars || "4",
-              recMod: String(p4Src.recMod ?? "1")
+              recMod: modVal,
+              genres: sanitizeGenreList(p4Src.genres || mergedMulti.mainGenre),
+              selectedVarIdx: Number(p4Src.selectedVarIdx || 0)
             },
             part5: {
               ...base.chordEngine.part5,
@@ -808,6 +960,10 @@
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
       ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
+      p2PopoverOpen = false;
+      p4PopoverOpen = false;
+      renderGenrePicker("p2");
+      renderGenrePicker("p4");
       if (target === "prompt") renderPart5Sheet();
       if (target === "chord") renderChordGrid();
     }
@@ -850,6 +1006,125 @@
       ].join("\n");
       $("out-title").value = tpl;
       return tpl;
+    }
+
+    function getGenreListByPrefix(prefix) {
+      return prefix === "p2"
+        ? sanitizeGenreList(state.style.multi.mainGenre)
+        : sanitizeGenreList(ensureChordFlowData() && state.chordEngine.part4.genres);
+    }
+
+    function setGenreListByPrefix(prefix, nextArr) {
+      const clean = sanitizeGenreList(nextArr);
+      if (prefix === "p2") {
+        syncSharedGenres(clean, false);
+      } else {
+        state.chordEngine.part4.genres = clean;
+        saveState();
+      }
+      renderGenrePicker("p2");
+      renderGenrePicker("p4");
+      renderRecommendationPreview();
+    }
+
+    function renderGenrePicker(prefix) {
+      const isOpen = prefix === "p2" ? p2PopoverOpen : p4PopoverOpen;
+      const query = (prefix === "p2" ? p2Search : p4Search).trim().toLowerCase();
+      const selected = getGenreListByPrefix(prefix);
+
+      $(`${prefix}-genre-count`).textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
+      $(`${prefix}-selected-tags`).innerHTML = selected.map(g => {
+        const canRemove = selected.length > 1;
+        return `<span class="btd-tag">${g}${canRemove ? `<button type="button" data-rm="${g}" aria-label="Hapus ${g}">×</button>` : ""}</span>`;
+      }).join("");
+
+      const filtered = MAIN_GENRES_54.filter(g => g.toLowerCase().includes(query));
+      $(`${prefix}-genre-list`).innerHTML = filtered.map(g => {
+        const active = selected.includes(g);
+        return `<button type="button" class="btd-genre-opt${active ? " is-active" : ""}" data-g="${g}"><span>${g}</span><span>${active ? "✓" : ""}</span></button>`;
+      }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
+
+      $(`${prefix}-genre-popover`).hidden = !isOpen;
+      $(`${prefix}-genre-toggle`).setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function initGenrePickers() {
+      syncSharedGenres(state.style.multi.mainGenre, false);
+      renderGenrePicker("p2");
+      renderGenrePicker("p4");
+
+      ["p2", "p4"].forEach(prefix => {
+        $(`${prefix}-genre-toggle`).onclick = (e) => {
+          e.stopPropagation();
+          if (prefix === "p2") { p2PopoverOpen = !p2PopoverOpen; p4PopoverOpen = false; }
+          else { p4PopoverOpen = !p4PopoverOpen; p2PopoverOpen = false; }
+          renderGenrePicker("p2");
+          renderGenrePicker("p4");
+          if ((prefix === "p2" && p2PopoverOpen) || (prefix === "p4" && p4PopoverOpen)) {
+            $(`${prefix}-genre-search`).focus();
+          }
+        };
+
+        $(`${prefix}-genre-done`).onclick = () => {
+          p2PopoverOpen = false;
+          p4PopoverOpen = false;
+          renderGenrePicker("p2");
+          renderGenrePicker("p4");
+        };
+
+        $(`${prefix}-genre-search`).oninput = (e) => {
+          if (prefix === "p2") p2Search = e.target.value || "";
+          else p4Search = e.target.value || "";
+          renderGenrePicker(prefix);
+        };
+
+        $(`${prefix}-genre-list`).onclick = (e) => {
+          const btn = e.target.closest("[data-g]");
+          if (!btn) return;
+          const g = btn.dataset.g;
+          const cur = [...getGenreListByPrefix(prefix)];
+          const idx = cur.indexOf(g);
+          if (idx >= 0) {
+            if (cur.length === 1) return;
+            cur.splice(idx, 1);
+          } else {
+            cur.push(g);
+          }
+          setGenreListByPrefix(prefix, cur);
+        };
+
+        $(`${prefix}-selected-tags`).onclick = (e) => {
+          const btn = e.target.closest("[data-rm]");
+          if (!btn) return;
+          const g = btn.dataset.rm;
+          const cur = getGenreListByPrefix(prefix).filter(x => x !== g);
+          if (!cur.length) return;
+          setGenreListByPrefix(prefix, cur);
+        };
+      });
+
+      $("p2-genre-reset").onclick = () => {
+        p2Search = "";
+        $("p2-genre-search").value = "";
+        setGenreListByPrefix("p2", ["Nu Metal"]);
+      };
+
+      $("p4-genre-sync").onclick = () => {
+        p4Search = "";
+        $("p4-genre-search").value = "";
+        setGenreListByPrefix("p4", state.style.multi.mainGenre);
+        $("ce-p4-status").textContent = "Genre Bagian 4 disamakan dengan Bagian 2";
+      };
+
+      document.addEventListener("click", (e) => {
+        if (!p2PopoverOpen && !p4PopoverOpen) return;
+        if (!e.target.closest("#part2-genre-box") && !e.target.closest("#part4-genre-box")) {
+          p2PopoverOpen = false;
+          p4PopoverOpen = false;
+          renderGenrePicker("p2");
+          renderGenrePicker("p4");
+        }
+      });
     }
 
     function initStyleBanks() {
@@ -939,8 +1214,19 @@
     function updateStyleCounter() {
       const len = ($("out-style-compact").value || "").length;
       const el = $("style-count");
-      el.textContent = `${len} / 1000 karakter`;
-      el.classList.toggle("over", len > 1000);
+      if (el) {
+        el.textContent = `${len} / 1000 karakter`;
+        el.classList.toggle("over", len > 1000);
+      }
+    }
+
+    function updatePart5StyleCounter() {
+      const len = ($("p5-style-box").value || "").length;
+      const el = $("p5-style-count");
+      if (el) {
+        el.textContent = `${len} / 1000 karakter`;
+        el.classList.toggle("over", len > 1000);
+      }
     }
 
     function insertPunctuation(punct) {
@@ -1075,15 +1361,20 @@
       renderActiveBlockText();
     }
 
-    function formatChordLoopText(item) {
-      if (isNoneChordStr(item.chords) || item.bars === NONE || item.rounds === NONE) return NONE;
-      const raw = (item.chords || "")
+    function normalizeChordTokens(raw) {
+      if (isNoneChordStr(raw)) return [];
+      return String(raw)
         .split(/[|,\n]+/)
         .map(s => s.trim())
-        .filter(Boolean);
+        .filter(s => s && s.toLowerCase() !== "none");
+    }
+
+    function formatChordLoopText(item) {
+      if (!item || item.bars === NONE || item.rounds === NONE) return NONE;
+      const raw = normalizeChordTokens(item.chords);
+      if (!raw.length) return NONE;
       const bars = Math.min(10, Math.max(2, Number(item.bars || 4)));
       const rounds = Math.min(8, Math.max(1, Number(item.rounds || 1)));
-      if (!raw.length) return NONE;
       const seq = raw.slice(0, bars).join(" | ");
       return rounds > 1 ? Array.from({ length: rounds }, () => `[${seq}]`).join(" → ") : seq;
     }
@@ -1133,8 +1424,11 @@
     async function copyText(text, toastId, msg) {
       if (!text) return;
       try { await navigator.clipboard.writeText(text); } catch (_) {}
-      $(toastId).textContent = msg;
-      setTimeout(() => { $(toastId).textContent = ""; }, 1800);
+      const el = $(toastId);
+      if (el) {
+        el.textContent = msg;
+        setTimeout(() => { el.textContent = ""; }, 1800);
+      }
     }
 
     function makeBlankBlock(b, prev) {
@@ -1154,10 +1448,12 @@
     }
 
     function resetStyleInstant() {
-      const multi = {};
+      const multi = { mainGenre: ["Nu Metal"] };
       Object.keys(STYLE_LABELS).forEach(k => { multi[k] = [NONE]; });
       state.style = { bpm: "", excl: "", dir: "", multi };
-      saveState(); initStyleBanks(); $("out-style-compact").value = ""; $("out-style-full").value = ""; updateStyleCounter();
+      syncSharedGenres(["Nu Metal"], false);
+      initStyleBanks(); renderGenrePicker("p2");
+      $("out-style-compact").value = ""; $("out-style-full").value = ""; updateStyleCounter();
     }
 
     function resetActiveBlockInstant() {
@@ -1173,7 +1469,7 @@
       saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
     }
 
-    /* ==================== BAGIAN 4: CHORD + REKOMENDASI + NONE ==================== */
+    /* ==================== BAGIAN 4: CHORD + 6 VARIASI + NONE ==================== */
     function parseRootAndMinor(rawStr) {
       const cleaned = (rawStr || "Am").trim();
       const match = cleaned.match(/^([A-Ga-g][#b]?)(m(?!aj))?/);
@@ -1183,36 +1479,60 @@
       return { semi, isMinor };
     }
 
-    function transposeChord(chord, semiShift) {
-      if (!semiShift) return chord;
+    function transposeChord(chord, semitones) {
+      const shift = Math.round(Number(semitones) || 0);
+      if (!shift) return chord;
       const m = chord.trim().match(/^([A-Ga-g][#b]?)(.*)$/);
       if (!m) return chord;
       const baseSemi = Object.prototype.hasOwnProperty.call(NOTE_TO_SEMI, m[1].toUpperCase()) ? NOTE_TO_SEMI[m[1].toUpperCase()] : 0;
-      const nextSemi = (baseSemi + Math.round(semiShift * 2) + 24) % 12;
+      const nextSemi = (baseSemi + shift + 24) % 12;
       return `${NOTE_NAMES_SHARP[nextSemi]}${m[2]}`;
     }
 
-    function buildProgressionMap(rootStr, barsCount, modSemitones) {
+    function buildProgressionVariations(rootStr, barsCount, genres = []) {
       const { semi, isMinor } = parseRootAndMinor(rootStr);
-      const n = (semiOffset) => NOTE_NAMES_SHARP[(semi + semiOffset + 12) % 12];
-      const tonic = isMinor ? `${n(0)}m` : n(0);
-      const sub = isMinor ? n(8) : n(5); // F di Am, F di C
-      const dom = isMinor ? n(3) : n(7); // C di Am, G di C
-      const rel = isMinor ? n(10) : `${n(9)}m`; // G di Am, Am di C
-      const vDom = isMinor ? `${n(7)}7` : n(9); // E7 di Am
-      const pre = isMinor ? `${n(5)}m` : `${n(2)}m`; // Dm di Am
-      const hit = isMinor ? `${n(7)}5` : `${n(7)}5`; // E5 di Am
+      const n = (off) => NOTE_NAMES_SHARP[(semi + off + 12) % 12];
+      const t = isMinor ? `${n(0)}m` : n(0);
+      const iv = isMinor ? `${n(5)}m` : `${n(2)}m`;
+      const v = isMinor ? `${n(7)}7` : n(9);
+      const vi = isMinor ? n(8) : `${n(9)}m`;
+      const vii = isMinor ? n(10) : n(11);
+      const iii = isMinor ? n(3) : `${n(4)}m`;
+      const hit = `${n(7)}5`;
 
+      const genreText = (genres || []).join(" ").toLowerCase();
+      const isArabic = genreText.includes("arabic") || genreText.includes("maqam");
+      const isHeavy = genreText.includes("metal") || genreText.includes("nu metal") || genreText.includes("grunge");
+
+      const patterns = [
+        { name: "Var 1 • Anthem Core", base: isArabic ? [t, vii, vi, v] : [t, vi, iii, vii] },
+        { name: "Var 2 • Drive Pulse", base: isHeavy ? [t, hit, vi, v] : [t, iv, iii, vi] },
+        { name: "Var 3 • Lift Tension", base: [vi, iii, vii, t] },
+        { name: "Var 4 • Dark Descent", base: [t, vii, vi, iv] },
+        { name: "Var 5 • Hook Contrast", base: [vii, t, vi, v] },
+        { name: "Var 6 • Pedal Groove", base: [hit, t, hit, iv] }
+      ];
+
+      return patterns.map(p => {
+        const seq = Array.from({ length: barsCount }, (_, i) => p.base[i % p.base.length]);
+        return { name: p.name, chords: seq.join(" | ") };
+      });
+    }
+
+    function buildProgressionMap(rootStr, barsCount, modSemitones, varIdx = 0) {
+      const vars = buildProgressionVariations(rootStr, barsCount, getGenreListByPrefix("p4"));
+      const chosen = vars[varIdx % vars.length] || vars[0];
+      const baseTokens = normalizeChordTokens(chosen.chords);
       const take = (arr) => Array.from({ length: barsCount }, (_, i) => arr[i % arr.length]);
 
-      const intro = take(barsCount === 6 ? [tonic, tonic, sub, sub, dom, rel] : [tonic, sub, dom, rel]);
-      const verse = take(barsCount === 6 ? [tonic, rel, sub, sub, dom, vDom] : [tonic, rel, sub, vDom]);
-      const bridge = take(barsCount === 6 ? [pre, tonic, sub, sub, dom, vDom] : [pre, tonic, sub, vDom]);
-      const solo = take(barsCount === 6 ? [tonic, rel, dom, rel, sub, vDom] : [tonic, rel, dom, vDom]);
-      const trans = take(barsCount === 6 ? [hit, hit, sub, hit, hit, vDom] : [hit, hit, sub, hit]);
-      const chorus = take(barsCount === 6 ? [sub, dom, rel, tonic, sub, rel] : [sub, dom, rel, tonic]);
+      const intro = take(baseTokens);
+      const verse = take([...baseTokens.slice(1), baseTokens[0]]);
+      const bridge = take(baseTokens.slice().reverse());
+      const solo = take([...baseTokens.slice(2), ...baseTokens.slice(0, 2)]);
+      const trans = take(baseTokens.map((c, i) => i % 2 === 0 ? c : transposeChord(c, 1)));
+      const chorus = take([...baseTokens.slice(1), ...baseTokens.slice(0, 1)]);
       const chorusFinal = chorus.map(c => transposeChord(c, modSemitones));
-      const outro = take(barsCount === 6 ? [tonic, sub, tonic, tonic, chorusFinal[0], tonic] : [tonic, sub, tonic, tonic]);
+      const outro = take([baseTokens[0], baseTokens[Math.min(1, baseTokens.length - 1)], baseTokens[0], baseTokens[0]]);
 
       return {
         "Intro": { chords: intro.join(" | "), bars: String(barsCount), rounds: "2" },
@@ -1239,13 +1559,27 @@
       const p4 = state.chordEngine.part4;
       const rootStr = ($("ce-rec-root").value || p4.recRoot || "Am").trim() || "Am";
       const barsCount = Number($("ce-rec-bars").value || p4.recBars || 4);
-      const modSemitones = Number($("ce-rec-mod").value ?? p4.recMod ?? 1);
+      const modSemitones = Number($("ce-rec-mod").value ?? p4.recMod ?? 2);
       p4.recRoot = rootStr;
       p4.recBars = String(barsCount);
       p4.recMod = String(modSemitones);
       saveState();
 
-      const map = buildProgressionMap(rootStr, barsCount, modSemitones);
+      const vars = buildProgressionVariations(rootStr, barsCount, getGenreListByPrefix("p4"));
+      const activeIdx = Math.min(vars.length - 1, Math.max(0, Number(p4.selectedVarIdx || 0)));
+      $("ce-rec-variations").innerHTML = vars.map((v, idx) =>
+        `<div class="rec-item${idx === activeIdx ? " active" : ""}" data-var="${idx}"><strong>${v.name}</strong><span>${v.chords}</span></div>`
+      ).join("");
+
+      $("ce-rec-variations").querySelectorAll("[data-var]").forEach(el => {
+        el.onclick = () => {
+          p4.selectedVarIdx = Number(el.dataset.var);
+          saveState();
+          renderRecommendationPreview();
+        };
+      });
+
+      const map = buildProgressionMap(rootStr, barsCount, modSemitones, activeIdx);
       const keys = ["Intro", "Verse 1", "Bridge 1", "Transisi 1", "Chorus 1", "Chorus 3", "Outro"];
       $("ce-rec-preview").innerHTML = keys.map(k =>
         `<div class="rec-item"><strong>${k}</strong><span>${map[k].chords}</span></div>`
@@ -1305,7 +1639,7 @@
       const typeLabel = quickTypeIndex === -1 ? NONE : CHORD_TYPES_34[quickTypeIndex];
       const sym = buildChordSymbol(rootLabel, typeLabel);
       const el = $("ce-combo-preview");
-      if (el) el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${rootLabel} • ${typeLabel})`;
+      if (el) el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${rootLabel} • ${typeLabel}) — klik <em>Sisipkan</em> untuk masuk`;
       return sym;
     }
 
@@ -1318,6 +1652,15 @@
       $("ce-p4-status").textContent = `${targetId}: ${NONE}`;
     }
 
+    function resetSingleChordCard(targetId) {
+      const items = ensureChordFlowData();
+      items[targetId] = { chords: "", bars: "4", rounds: targetId === "Intro" ? "2" : "1" };
+      saveState();
+      renderChordGrid();
+      renderActiveBlockText();
+      $("ce-p4-status").textContent = `${targetId} di-reset ke awal`;
+    }
+
     function applyChordToTarget(symbol) {
       if (symbol === NONE) {
         setTargetBlockNone(quickTargetId);
@@ -1328,20 +1671,32 @@
       if (target.bars === NONE) target.bars = "4";
       if (target.rounds === NONE) target.rounds = "1";
       const mode = $("ce-quick-mode") ? $("ce-quick-mode").value : "append";
-      const existing = isNoneChordStr(target.chords) ? "" : target.chords.trim();
+      const existing = normalizeChordTokens(target.chords).join(" | ");
 
       if (mode === "replace" || !existing) {
         target.chords = symbol;
       } else {
-        const parts = existing.split(/[|,\n]+/).map(s => s.trim()).filter(Boolean);
-        parts.push(symbol);
-        target.chords = parts.join(" | ");
+        target.chords = `${existing} | ${symbol}`;
       }
       items[quickTargetId] = target;
       saveState();
       renderChordGrid();
       renderActiveBlockText();
       $("ce-p4-status").textContent = `Tersisip ke ${quickTargetId}: ${symbol}`;
+    }
+
+    function popLastChordFromTarget() {
+      const items = ensureChordFlowData();
+      const target = items[quickTargetId];
+      if (!target) return;
+      const tokens = normalizeChordTokens(target.chords);
+      if (!tokens.length) return;
+      tokens.pop();
+      target.chords = tokens.join(" | ");
+      saveState();
+      renderChordGrid();
+      renderActiveBlockText();
+      $("ce-p4-status").textContent = `1 chord terakhir dihapus dari ${quickTargetId}`;
     }
 
     function initQuickChordPicker() {
@@ -1370,7 +1725,7 @@
           btn.onclick = () => {
             quickRootIndex = Number(btn.dataset.r);
             renderChips();
-            applyChordToTarget(updateQuickComboPreview());
+            updateQuickComboPreview();
           };
         });
 
@@ -1378,7 +1733,7 @@
           btn.onclick = () => {
             quickTypeIndex = Number(btn.dataset.t);
             renderChips();
-            applyChordToTarget(updateQuickComboPreview());
+            updateQuickComboPreview();
           };
         });
       };
@@ -1386,11 +1741,34 @@
       const p4 = state.chordEngine.part4;
       $("ce-rec-root").value = p4.recRoot || "Am";
       $("ce-rec-bars").value = p4.recBars || "4";
-      $("ce-rec-mod").value = String(p4.recMod ?? "1");
+      $("ce-rec-mod").value = String(p4.recMod ?? "2");
 
       $("ce-rec-root").oninput = renderRecommendationPreview;
       $("ce-rec-bars").onchange = renderRecommendationPreview;
       $("ce-rec-mod").onchange = renderRecommendationPreview;
+
+      $("ce-reset-target-block").onclick = () => {
+        quickTargetId = BLOCK_FLOW[0].id;
+        syncQuickChordBlockSelect();
+        $("ce-p4-status").textContent = "Target Blok di-reset ke 1. Intro";
+      };
+
+      $("ce-reset-rec-root").onclick = () => {
+        $("ce-rec-root").value = "Am";
+        renderRecommendationPreview();
+      };
+
+      $("ce-reset-rec-panel").onclick = () => {
+        p4.recRoot = "Am";
+        p4.recBars = "4";
+        p4.recMod = "2";
+        p4.selectedVarIdx = 0;
+        $("ce-rec-root").value = "Am";
+        $("ce-rec-bars").value = "4";
+        $("ce-rec-mod").value = "2";
+        renderRecommendationPreview();
+        $("ce-p4-status").textContent = "Panel rekomendasi di-reset";
+      };
 
       $("ce-apply-rec-all").onclick = () => {
         const map = renderRecommendationPreview();
@@ -1429,6 +1807,7 @@
       renderRecommendationPreview();
 
       $("ce-insert-combo").onclick = () => applyChordToTarget(updateQuickComboPreview());
+      $("ce-pop-last-chord").onclick = popLastChordFromTarget;
       $("ce-none-target-chord").onclick = () => setTargetBlockNone(quickTargetId);
     }
 
@@ -1440,7 +1819,7 @@
 
       wrap.innerHTML = BLOCK_FLOW.map((b, i) => {
         const it = items[b.id];
-        const isNone = isNoneChordStr(it.chords) && it.bars === NONE && it.rounds === NONE;
+        const isNone = it.bars === NONE && it.rounds === NONE;
         const barOpts = [
           `<option value="${NONE}"${it.bars === NONE ? " selected" : ""}>${NONE}</option>`,
           ...Array.from({ length: 9 }, (_, n) => n + 2)
@@ -1461,6 +1840,7 @@
               <span>${i + 1}. ${b.id}</span>
               <div style="display:flex;gap:5px;align-items:center;">
                 <span class="sub" id="ce-meta-${i}">${it.bars === NONE ? NONE : it.bars + " chord"} • ${it.rounds === NONE ? NONE : it.rounds + "x"}</span>
+                <button type="button" class="btn sm ce-reset-card" data-id="${b.id}">Reset</button>
                 <button type="button" class="btn sm ce-set-none" data-id="${b.id}">${NONE}</button>
                 ${copyBtn}
               </div>
@@ -1491,6 +1871,10 @@
         renderActiveBlockText();
       };
 
+      wrap.querySelectorAll(".ce-reset-card").forEach(btn => {
+        btn.onclick = () => resetSingleChordCard(btn.dataset.id);
+      });
+
       wrap.querySelectorAll(".ce-set-none").forEach(btn => {
         btn.onclick = () => setTargetBlockNone(btn.dataset.id);
       });
@@ -1504,7 +1888,7 @@
           quickTargetId = inp.dataset.id;
           items[inp.dataset.id].chords = inp.value;
           if (inp.dataset.id === "Intro" && !isNoneChordStr(inp.value)) {
-            const firstToken = inp.value.split(/[|,\n]+/)[0].trim();
+            const firstToken = normalizeChordTokens(inp.value)[0];
             if (firstToken && $("ce-rec-root")) {
               $("ce-rec-root").value = firstToken;
               renderRecommendationPreview();
@@ -1550,20 +1934,74 @@
           const it = items[b.id];
           const loop = formatChordLoopText(it);
           return loop === NONE
-            ? `${i + 1}. ${b.id}: ${NONE}`
+            ? null
             : `${i + 1}. ${b.id} (${it.bars} chord, ${it.rounds}x): ${loop}`;
         })
+        .filter(Boolean)
         .join("\n");
+    }
+
+    function buildSunoReadyMergedLyrics() {
+      const items = ensureChordFlowData();
+      const rootLabel = (state.chordEngine.part4.recRoot || "").trim();
+      let firstActiveDone = false;
+
+      return BLOCK_FLOW
+        .map(b => {
+          const cur = state.blocks[b.id] || {};
+          const it = items[b.id] || {};
+          const chordTokens = normalizeChordTokens(it.chords);
+          const dedupedChords = chordTokens.filter((c, i) => i === 0 || c !== chordTokens[i - 1]);
+          const lyricsLines = (cur.lyrics || "")
+            .split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(Boolean);
+
+          const isChordNone = it.bars === NONE || it.rounds === NONE || dedupedChords.length === 0;
+          const isLyricsNone = lyricsLines.length === 0;
+          if (isChordNone && isLyricsNone) return null;
+
+          const meta = [];
+          if (!firstActiveDone && rootLabel) {
+            meta.push(`Key: ${rootLabel}`);
+            firstActiveDone = true;
+          }
+          if (!isChordNone) meta.push(dedupedChords.slice(0, Number(it.bars || 4)).join(" - "));
+
+          const header = meta.length ? `[${b.tag} | ${meta.join(", ")}]` : `[${b.tag}]`;
+          const body = isLyricsNone ? "(instrumental hook, clean answer)" : lyricsLines.join("\n");
+          return `${header}\n${body}`;
+        })
+        .filter(Boolean)
+        .join("\n\n");
+    }
+
+    function buildMasterSheetText() {
+      const inbox = state.chordEngine.part5.inbox;
+      const title = inbox.p1 || state.title.final || NONE;
+      const style = inbox.p2 || $("out-style-compact").value || NONE;
+      const chords = formatChordPayload() || NONE;
+      const lyrics = assembleAll17Blocks();
+      return [
+        `TITLE: ${title}`,
+        `STYLE: ${style}`,
+        "",
+        "[CHORD MAP - ACTIVE BLOCKS]",
+        chords,
+        "",
+        "[17-BLOCK MASTER ARRANGEMENT]",
+        lyrics
+      ].join("\n");
     }
 
     function sendPartTo5(partNum, openPrompt = true) {
       const inbox = state.chordEngine.part5.inbox;
       if (partNum === 1) inbox.p1 = ($("t-final").value || buildTitleTemplate() || "").trim();
       if (partNum === 2) { buildStyleOutputs(); inbox.p2 = ($("out-style-compact").value || "").trim(); }
-      if (partNum === 3) inbox.p3 = ($("out-all-lyrics").value || assembleAll17Blocks()).trim();
+      if (partNum === 3) inbox.p3 = buildSunoReadyMergedLyrics();
       if (partNum === 4) {
         inbox.p4 = formatChordPayload();
-        inbox.p3 = assembleAll17Blocks().trim();
+        inbox.p3 = buildSunoReadyMergedLyrics();
       }
       saveState();
       renderPart5Sheet();
@@ -1575,7 +2013,9 @@
       const inbox = state.chordEngine.part5.inbox;
       $("p5-title-box").value = inbox.p1 || "";
       $("p5-style-box").value = (inbox.p2 || "").slice(0, 1000);
-      $("p5-lyrics-box").value = inbox.p3 || "";
+      $("p5-lyrics-box").value = inbox.p3 || buildSunoReadyMergedLyrics();
+      $("p5-master-box").value = buildMasterSheetText();
+      updatePart5StyleCounter();
     }
 
     function initChordEngineP4P5() {
@@ -1590,16 +2030,45 @@
         $("ce-p4-status").textContent = "Dikosongkan";
       };
 
-      $("p5-title-box").addEventListener("input", () => { state.chordEngine.part5.inbox.p1 = $("p5-title-box").value; saveState(); });
-      $("p5-style-box").addEventListener("input", () => { state.chordEngine.part5.inbox.p2 = $("p5-style-box").value.slice(0, 1000); saveState(); });
-      $("p5-lyrics-box").addEventListener("input", () => { state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value; saveState(); });
+      $("p5-title-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p1 = $("p5-title-box").value;
+        saveState();
+        $("p5-master-box").value = buildMasterSheetText();
+      });
+      $("p5-style-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p2 = $("p5-style-box").value.slice(0, 1000);
+        saveState();
+        updatePart5StyleCounter();
+        $("p5-master-box").value = buildMasterSheetText();
+      });
+      $("p5-lyrics-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value;
+        saveState();
+      });
+
+      $("btn-rebuild-p5").onclick = () => {
+        state.chordEngine.part5.inbox.p3 = buildSunoReadyMergedLyrics();
+        saveState();
+        renderPart5Sheet();
+        $("ce-copy-status").textContent = "Suno Ready & Master Sheet dirakit ulang!";
+      };
+
+      $("btn-copy-p5-all").onclick = () => {
+        const bundle = [
+          `TITLE:\n${$("p5-title-box").value.trim() || NONE}`,
+          `STYLE:\n${$("p5-style-box").value.trim() || NONE}`,
+          `LYRICS (SUNO READY):\n${$("p5-lyrics-box").value.trim() || NONE}`
+        ].join("\n\n---\n\n");
+        copyText(bundle, "ce-copy-status", "Suno Bundle tersalin!");
+      };
 
       $("btn-copy-p5-title").onclick = () => copyText($("p5-title-box").value, "ce-copy-status", "Judul tersalin!");
       $("btn-copy-p5-style").onclick = () => copyText($("p5-style-box").value, "ce-copy-status", "Style tersalin!");
-      $("btn-copy-p5-lyrics").onclick = () => copyText($("p5-lyrics-box").value, "ce-copy-status", "Lirik tersalin!");
+      $("btn-copy-p5-lyrics").onclick = () => copyText($("p5-lyrics-box").value, "ce-copy-status", "Suno Ready tersalin!");
+      $("btn-copy-p5-master").onclick = () => copyText($("p5-master-box").value, "ce-copy-status", "Master Sheet tersalin!");
 
-      $("btn-clear-p5-title").onclick = () => { state.chordEngine.part5.inbox.p1 = ""; $("p5-title-box").value = ""; saveState(); $("ce-copy-status").textContent = "Judul dihapus"; };
-      $("btn-clear-p5-style").onclick = () => { state.chordEngine.part5.inbox.p2 = ""; $("p5-style-box").value = ""; saveState(); $("ce-copy-status").textContent = "Style dihapus"; };
+      $("btn-clear-p5-title").onclick = () => { state.chordEngine.part5.inbox.p1 = ""; $("p5-title-box").value = ""; saveState(); $("p5-master-box").value = buildMasterSheetText(); $("ce-copy-status").textContent = "Judul dihapus"; };
+      $("btn-clear-p5-style").onclick = () => { state.chordEngine.part5.inbox.p2 = ""; $("p5-style-box").value = ""; saveState(); updatePart5StyleCounter(); $("p5-master-box").value = buildMasterSheetText(); $("ce-copy-status").textContent = "Style dihapus"; };
       $("btn-clear-p5-lyrics").onclick = () => { state.chordEngine.part5.inbox.p3 = ""; $("p5-lyrics-box").value = ""; saveState(); $("ce-copy-status").textContent = "Lirik dihapus"; };
 
       renderChordGrid();
@@ -1612,6 +2081,7 @@
 
     initTitleCart();
     initStyleBanks();
+    initGenrePickers();
     initBlocks();
     initChordEngineP4P5();
     buildTitleTemplate();
