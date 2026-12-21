@@ -155,6 +155,30 @@
       color: var(--accent-2);
       font-weight: 700;
     }
+    .rec-box {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 9px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rec-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px;
+      font-size: 11px;
+    }
+    .rec-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
     .chord-card {
       border: 1px solid var(--line);
       border-radius: 11px;
@@ -168,6 +192,10 @@
       border-color: var(--accent-2);
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
+    .chord-card.is-none {
+      opacity: 0.72;
+      border-style: dashed;
+    }
     .chord-card-head {
       display: flex;
       justify-content: space-between;
@@ -179,7 +207,7 @@
     }
     .chord-row-wrap {
       display: grid;
-      grid-template-columns: 1fr 78px 78px;
+      grid-template-columns: 1fr 86px 86px;
       gap: 7px;
       align-items: end;
     }
@@ -393,11 +421,11 @@
       <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
     </section>
 
-    <!-- BAGIAN 4: 17 ALUR CHORD + JUMLAH (2-10) + PUTARAN + SISIP CEPAT -->
+    <!-- BAGIAN 4: 17 ALUR CHORD + REKOMENDASI + NONE + SISIP CEPAT -->
     <section id="cart-chord" class="card hidden">
       <div class="row">
         <strong>Bagian 4 — Chord per Alur (17 Blok)</strong>
-        <span class="counter" id="ce-p4-status">2–10 Chord • Putaran</span>
+        <span class="counter" id="ce-p4-status">None = Tidak Dipakai • 2–10 Chord • Putaran</span>
       </div>
 
       <div class="chord-picker-box">
@@ -413,17 +441,44 @@
           </label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn ok" id="ce-insert-combo">Sisipkan</button>
-            <button type="button" class="btn ghost" id="ce-clear-target-chord">Hapus Blok</button>
+            <button type="button" class="btn ghost" id="ce-none-target-chord">Set None</button>
           </div>
         </div>
 
         <div class="sub" id="ce-combo-preview">Kombinasi aktif: <strong>Em</strong></div>
 
-        <div class="subbox-title">12 Key Root</div>
+        <div class="subbox-title">12 Key Root (+ None)</div>
         <div id="ce-root-chips" class="chord-chip-strip"></div>
 
-        <div class="subbox-title">34 Jenis Chord</div>
+        <div class="subbox-title">34 Jenis Chord (+ None)</div>
         <div id="ce-type-chips" class="chord-chip-strip"></div>
+
+        <div class="rec-box">
+          <div class="chord-picker-controls">
+            <label>Key Root Dasar (dari Intro / ketik)
+              <input id="ce-rec-root" type="text" value="Am" placeholder="cth: Am, Em, C" />
+            </label>
+            <label>Panjang Bar Rekomendasi
+              <select id="ce-rec-bars">
+                <option value="4" selected>4 Bar</option>
+                <option value="6">6 Bar</option>
+              </select>
+            </label>
+            <label>Tension Chorus Akhir (Chorus 3)
+              <select id="ce-rec-mod">
+                <option value="0">Off (Tetap)</option>
+                <option value="0.5">Naik +½ Nada (Semitone)</option>
+                <option value="1" selected>Naik +1 Nada (Tone)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="justify-content:flex-start;">
+            <button type="button" class="btn primary" id="ce-apply-rec-all">Terapkan Rekomendasi ke 17 Blok</button>
+            <button type="button" class="btn" id="ce-apply-rec-target">Isi Blok Target Saja</button>
+            <button type="button" class="btn ghost" id="ce-set-all-none">Set Semua None</button>
+          </div>
+          <div id="ce-rec-preview" class="rec-list"></div>
+        </div>
       </div>
 
       <datalist id="dl-chord-bank"></datalist>
@@ -477,7 +532,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V7";
+    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V8";
     const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
     const NONE = "None";
 
@@ -492,6 +547,12 @@
       "9", "maj9", "m9", "add11", "m11", "13", "7sus4", "7#9", "7b9",
       "7#5", "7b5", "6/9", "/3", "/5", "pedal", "oct", "quartal"
     ];
+
+    const NOTE_NAMES_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const NOTE_TO_SEMI = {
+      "C":0, "B#":0, "C#":1, "DB":1, "D":2, "D#":3, "EB":3, "E":4, "FB":4,
+      "F":5, "E#":5, "F#":6, "GB":6, "G":7, "G#":8, "AB":8, "A":9, "A#":10, "BB":10, "B":11, "CB":11
+    };
 
     const VOCAB_15K_PLAN = [
       { id: "nouns", label: "Kata Benda (2.200)", target: 2200, file: "./data/nouns.json" },
@@ -510,9 +571,7 @@
 
     const GENRE_VOCAB_1000 = {
       nuMetalAggressive: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat","piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji"],
-      altRockMelancholic: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"],
-      acousticSoulful: ["fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah","senandung","pantai","lembah","cahaya","rumah","surya"],
-      electronicEnergetic: ["frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak","spektrum","voltase","grid","cahaya"]
+      altRockMelancholic: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"]
     };
 
     const VOCAB_BANK = {
@@ -611,8 +670,8 @@
         };
         items[b.id] = {
           chords: "",
-          bars: b.id === "Intro" ? 4 : 4,
-          rounds: b.id === "Intro" ? 2 : 1
+          bars: b.id === "Intro" ? "4" : "4",
+          rounds: b.id === "Intro" ? "2" : "1"
         };
       });
 
@@ -644,7 +703,7 @@
           }
         },
         chordEngine: {
-          part4: { items },
+          part4: { items, recRoot: "Am", recBars: "4", recMod: "1" },
           part5: { inbox: { p1: "", p2: "", p3: "", p4: "" } }
         },
         blocks
@@ -657,19 +716,31 @@
     let quickTypeIndex = 1; // Minor (Em)
     let quickTargetId = BLOCK_FLOW[0].id;
 
+    function isNoneChordStr(val) {
+      const s = (val || "").trim().toLowerCase();
+      return !s || s === "none" || s === "-" || s === "tak dipakai";
+    }
+
     function ensureChordFlowData() {
       state.chordEngine = state.chordEngine || {};
       state.chordEngine.part4 = state.chordEngine.part4 || {};
-      state.chordEngine.part4.items = state.chordEngine.part4.items || {};
+      const p4 = state.chordEngine.part4;
+      p4.items = p4.items || {};
+      p4.recRoot = p4.recRoot || "Am";
+      p4.recBars = p4.recBars === NONE ? "4" : String(p4.recBars || "4");
+      p4.recMod = String(p4.recMod ?? "1");
+
       BLOCK_FLOW.forEach(b => {
-        const cur = state.chordEngine.part4.items[b.id] || {};
-        state.chordEngine.part4.items[b.id] = {
+        const cur = p4.items[b.id] || {};
+        const rawBars = cur.bars === NONE ? NONE : String(cur.bars || 4);
+        const rawRounds = cur.rounds === NONE ? NONE : String(cur.rounds || (b.id === "Intro" ? 2 : 1));
+        p4.items[b.id] = {
           chords: typeof cur.chords === "string" ? cur.chords : "",
-          bars: Math.min(10, Math.max(2, Number(cur.bars || 4))),
-          rounds: Math.min(8, Math.max(1, Number(cur.rounds || (b.id === "Intro" ? 2 : 1))))
+          bars: rawBars,
+          rounds: rawRounds
         };
       });
-      return state.chordEngine.part4.items;
+      return p4.items;
     }
 
     function loadState() {
@@ -679,13 +750,14 @@
         if (!raw) return base;
         const parsed = JSON.parse(raw);
         const mergedItems = { ...base.chordEngine.part4.items };
-        const srcItems = (parsed.chordEngine && parsed.chordEngine.part4 && parsed.chordEngine.part4.items) || {};
+        const p4Src = (parsed.chordEngine && parsed.chordEngine.part4) || {};
+        const srcItems = p4Src.items || {};
         BLOCK_FLOW.forEach(b => {
           if (srcItems[b.id]) {
             mergedItems[b.id] = {
               chords: typeof srcItems[b.id].chords === "string" ? srcItems[b.id].chords : "",
-              bars: Math.min(10, Math.max(2, Number(srcItems[b.id].bars || 4))),
-              rounds: Math.min(8, Math.max(1, Number(srcItems[b.id].rounds || 1)))
+              bars: srcItems[b.id].bars === NONE ? NONE : String(srcItems[b.id].bars || 4),
+              rounds: srcItems[b.id].rounds === NONE ? NONE : String(srcItems[b.id].rounds || 1)
             };
           }
         });
@@ -693,8 +765,17 @@
           title: { ...base.title, ...(parsed.title || {}) },
           style: { ...base.style, ...(parsed.style || {}), multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) } },
           chordEngine: {
-            part4: { items: mergedItems },
-            part5: { ...base.chordEngine.part5, ...((parsed.chordEngine && parsed.chordEngine.part5) || {}), inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) } }
+            part4: {
+              items: mergedItems,
+              recRoot: p4Src.recRoot || "Am",
+              recBars: p4Src.recBars || "4",
+              recMod: String(p4Src.recMod ?? "1")
+            },
+            part5: {
+              ...base.chordEngine.part5,
+              ...((parsed.chordEngine && parsed.chordEngine.part5) || {}),
+              inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) }
+            }
           },
           blocks: { ...base.blocks, ...(parsed.blocks || {}) }
         };
@@ -995,13 +1076,14 @@
     }
 
     function formatChordLoopText(item) {
+      if (isNoneChordStr(item.chords) || item.bars === NONE || item.rounds === NONE) return NONE;
       const raw = (item.chords || "")
         .split(/[|,\n]+/)
         .map(s => s.trim())
         .filter(Boolean);
       const bars = Math.min(10, Math.max(2, Number(item.bars || 4)));
       const rounds = Math.min(8, Math.max(1, Number(item.rounds || 1)));
-      if (!raw.length) return "-";
+      if (!raw.length) return NONE;
       const seq = raw.slice(0, bars).join(" | ");
       return rounds > 1 ? Array.from({ length: rounds }, () => `[${seq}]`).join(" → ") : seq;
     }
@@ -1011,7 +1093,9 @@
       const items = ensureChordFlowData();
       const it = items[b.id];
       const loopText = formatChordLoopText(it);
-      if (loopText !== "-") lines.push(`Chord (${it.bars} chord, ${it.rounds}x): ${loopText}`);
+      if (loopText !== NONE) {
+        lines.push(`Chord (${it.bars} chord, ${it.rounds}x): ${loopText}`);
+      }
       if (cur.v1 && cur.v1 !== NONE) lines.push(`Vocal 1: ${cur.v1}`);
       if (cur.v2 && cur.v2 !== NONE) lines.push(`Vocal 2: ${cur.v2}`);
       if (cur.v3 && cur.v3 !== NONE) lines.push(`Vocal 3: ${cur.v3}`);
@@ -1089,7 +1173,86 @@
       saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
     }
 
-    /* ==================== BAGIAN 4: 17 ALUR CHORD + 2-10 + PUTARAN + SISIP CEPAT ==================== */
+    /* ==================== BAGIAN 4: CHORD + REKOMENDASI + NONE ==================== */
+    function parseRootAndMinor(rawStr) {
+      const cleaned = (rawStr || "Am").trim();
+      const match = cleaned.match(/^([A-Ga-g][#b]?)(m(?!aj))?/);
+      const rootRaw = match ? match[1].toUpperCase() : "A";
+      const isMinor = Boolean(match && match[2]);
+      const semi = Object.prototype.hasOwnProperty.call(NOTE_TO_SEMI, rootRaw) ? NOTE_TO_SEMI[rootRaw] : 9;
+      return { semi, isMinor };
+    }
+
+    function transposeChord(chord, semiShift) {
+      if (!semiShift) return chord;
+      const m = chord.trim().match(/^([A-Ga-g][#b]?)(.*)$/);
+      if (!m) return chord;
+      const baseSemi = Object.prototype.hasOwnProperty.call(NOTE_TO_SEMI, m[1].toUpperCase()) ? NOTE_TO_SEMI[m[1].toUpperCase()] : 0;
+      const nextSemi = (baseSemi + Math.round(semiShift * 2) + 24) % 12;
+      return `${NOTE_NAMES_SHARP[nextSemi]}${m[2]}`;
+    }
+
+    function buildProgressionMap(rootStr, barsCount, modSemitones) {
+      const { semi, isMinor } = parseRootAndMinor(rootStr);
+      const n = (semiOffset) => NOTE_NAMES_SHARP[(semi + semiOffset + 12) % 12];
+      const tonic = isMinor ? `${n(0)}m` : n(0);
+      const sub = isMinor ? n(8) : n(5); // F di Am, F di C
+      const dom = isMinor ? n(3) : n(7); // C di Am, G di C
+      const rel = isMinor ? n(10) : `${n(9)}m`; // G di Am, Am di C
+      const vDom = isMinor ? `${n(7)}7` : n(9); // E7 di Am
+      const pre = isMinor ? `${n(5)}m` : `${n(2)}m`; // Dm di Am
+      const hit = isMinor ? `${n(7)}5` : `${n(7)}5`; // E5 di Am
+
+      const take = (arr) => Array.from({ length: barsCount }, (_, i) => arr[i % arr.length]);
+
+      const intro = take(barsCount === 6 ? [tonic, tonic, sub, sub, dom, rel] : [tonic, sub, dom, rel]);
+      const verse = take(barsCount === 6 ? [tonic, rel, sub, sub, dom, vDom] : [tonic, rel, sub, vDom]);
+      const bridge = take(barsCount === 6 ? [pre, tonic, sub, sub, dom, vDom] : [pre, tonic, sub, vDom]);
+      const solo = take(barsCount === 6 ? [tonic, rel, dom, rel, sub, vDom] : [tonic, rel, dom, vDom]);
+      const trans = take(barsCount === 6 ? [hit, hit, sub, hit, hit, vDom] : [hit, hit, sub, hit]);
+      const chorus = take(barsCount === 6 ? [sub, dom, rel, tonic, sub, rel] : [sub, dom, rel, tonic]);
+      const chorusFinal = chorus.map(c => transposeChord(c, modSemitones));
+      const outro = take(barsCount === 6 ? [tonic, sub, tonic, tonic, chorusFinal[0], tonic] : [tonic, sub, tonic, tonic]);
+
+      return {
+        "Intro": { chords: intro.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Verse 1": { chords: verse.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Bridge 1": { chords: bridge.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Solo 1": { chords: solo.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Transisi 1": { chords: trans.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Chorus 1": { chords: chorus.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Verse 2": { chords: verse.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Bridge 2": { chords: bridge.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Solo 2": { chords: solo.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Transisi 2": { chords: trans.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Chorus 2": { chords: chorus.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Verse 3": { chords: verse.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Bridge 3": { chords: bridge.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Solo 3": { chords: solo.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Transisi 3": { chords: trans.join(" | "), bars: String(barsCount), rounds: "1" },
+        "Chorus 3": { chords: chorusFinal.join(" | "), bars: String(barsCount), rounds: "2" },
+        "Outro": { chords: outro.join(" | "), bars: String(barsCount), rounds: "1" }
+      };
+    }
+
+    function renderRecommendationPreview() {
+      const p4 = state.chordEngine.part4;
+      const rootStr = ($("ce-rec-root").value || p4.recRoot || "Am").trim() || "Am";
+      const barsCount = Number($("ce-rec-bars").value || p4.recBars || 4);
+      const modSemitones = Number($("ce-rec-mod").value ?? p4.recMod ?? 1);
+      p4.recRoot = rootStr;
+      p4.recBars = String(barsCount);
+      p4.recMod = String(modSemitones);
+      saveState();
+
+      const map = buildProgressionMap(rootStr, barsCount, modSemitones);
+      const keys = ["Intro", "Verse 1", "Bridge 1", "Transisi 1", "Chorus 1", "Chorus 3", "Outro"];
+      $("ce-rec-preview").innerHTML = keys.map(k =>
+        `<div class="rec-item"><strong>${k}</strong><span>${map[k].chords}</span></div>`
+      ).join("");
+      return map;
+    }
+
     function initChordDatalist() {
       const dl = $("dl-chord-bank");
       if (!dl) return;
@@ -1102,6 +1265,7 @@
     }
 
     function buildChordSymbol(rootLabel, typeLabel) {
+      if (rootLabel === NONE || typeLabel === NONE) return NONE;
       const root = (rootLabel || "E").split("/")[0].trim();
       const map = {
         "Major": "", "Minor": "m", "5": "5", "sus2": "sus2", "sus4": "sus4",
@@ -1137,17 +1301,34 @@
     }
 
     function updateQuickComboPreview() {
-      const sym = buildChordSymbol(KEY_ROOTS_12[quickRootIndex], CHORD_TYPES_34[quickTypeIndex]);
+      const rootLabel = quickRootIndex === -1 ? NONE : KEY_ROOTS_12[quickRootIndex];
+      const typeLabel = quickTypeIndex === -1 ? NONE : CHORD_TYPES_34[quickTypeIndex];
+      const sym = buildChordSymbol(rootLabel, typeLabel);
       const el = $("ce-combo-preview");
-      if (el) el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${KEY_ROOTS_12[quickRootIndex]} • ${CHORD_TYPES_34[quickTypeIndex]})`;
+      if (el) el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${rootLabel} • ${typeLabel})`;
       return sym;
     }
 
-    function applyChordToTarget(symbol) {
+    function setTargetBlockNone(targetId) {
       const items = ensureChordFlowData();
-      const target = items[quickTargetId] || { chords: "", bars: 4, rounds: 1 };
+      items[targetId] = { chords: NONE, bars: NONE, rounds: NONE };
+      saveState();
+      renderChordGrid();
+      renderActiveBlockText();
+      $("ce-p4-status").textContent = `${targetId}: ${NONE}`;
+    }
+
+    function applyChordToTarget(symbol) {
+      if (symbol === NONE) {
+        setTargetBlockNone(quickTargetId);
+        return;
+      }
+      const items = ensureChordFlowData();
+      const target = items[quickTargetId] || { chords: "", bars: "4", rounds: "1" };
+      if (target.bars === NONE) target.bars = "4";
+      if (target.rounds === NONE) target.rounds = "1";
       const mode = $("ce-quick-mode") ? $("ce-quick-mode").value : "append";
-      const existing = (target.chords || "").trim();
+      const existing = isNoneChordStr(target.chords) ? "" : target.chords.trim();
 
       if (mode === "replace" || !existing) {
         target.chords = symbol;
@@ -1169,13 +1350,21 @@
       if (!rootWrap || !typeWrap) return;
 
       const renderChips = () => {
-        rootWrap.innerHTML = KEY_ROOTS_12.map((r, i) =>
-          `<button type="button" class="chord-chip${i === quickRootIndex ? " active" : ""}" data-r="${i}">${r}</button>`
-        ).join("");
+        const rootChips = [
+          `<button type="button" class="chord-chip${quickRootIndex === -1 ? " active" : ""}" data-r="-1">${NONE}</button>`,
+          ...KEY_ROOTS_12.map((r, i) =>
+            `<button type="button" class="chord-chip${i === quickRootIndex ? " active" : ""}" data-r="${i}">${r}</button>`
+          )
+        ];
+        rootWrap.innerHTML = rootChips.join("");
 
-        typeWrap.innerHTML = CHORD_TYPES_34.map((t, i) =>
-          `<button type="button" class="chord-chip${i === quickTypeIndex ? " active" : ""}" data-t="${i}">${i + 1}. ${t}</button>`
-        ).join("");
+        const typeChips = [
+          `<button type="button" class="chord-chip${quickTypeIndex === -1 ? " active" : ""}" data-t="-1">${NONE}</button>`,
+          ...CHORD_TYPES_34.map((t, i) =>
+            `<button type="button" class="chord-chip${i === quickTypeIndex ? " active" : ""}" data-t="${i}">${i + 1}. ${t}</button>`
+          )
+        ];
+        typeWrap.innerHTML = typeChips.join("");
 
         rootWrap.querySelectorAll(".chord-chip").forEach(btn => {
           btn.onclick = () => {
@@ -1194,19 +1383,53 @@
         });
       };
 
-      syncQuickChordBlockSelect();
-      renderChips();
-      updateQuickComboPreview();
+      const p4 = state.chordEngine.part4;
+      $("ce-rec-root").value = p4.recRoot || "Am";
+      $("ce-rec-bars").value = p4.recBars || "4";
+      $("ce-rec-mod").value = String(p4.recMod ?? "1");
 
-      $("ce-insert-combo").onclick = () => applyChordToTarget(updateQuickComboPreview());
-      $("ce-clear-target-chord").onclick = () => {
+      $("ce-rec-root").oninput = renderRecommendationPreview;
+      $("ce-rec-bars").onchange = renderRecommendationPreview;
+      $("ce-rec-mod").onchange = renderRecommendationPreview;
+
+      $("ce-apply-rec-all").onclick = () => {
+        const map = renderRecommendationPreview();
         const items = ensureChordFlowData();
-        if (items[quickTargetId]) items[quickTargetId].chords = "";
+        BLOCK_FLOW.forEach(b => {
+          if (map[b.id]) items[b.id] = { ...map[b.id] };
+        });
         saveState();
         renderChordGrid();
         renderActiveBlockText();
-        $("ce-p4-status").textContent = `Chord ${quickTargetId} dihapus`;
+        $("ce-p4-status").textContent = "Rekomendasi 17 blok diterapkan";
       };
+
+      $("ce-apply-rec-target").onclick = () => {
+        const map = renderRecommendationPreview();
+        const items = ensureChordFlowData();
+        if (map[quickTargetId]) items[quickTargetId] = { ...map[quickTargetId] };
+        saveState();
+        renderChordGrid();
+        renderActiveBlockText();
+        $("ce-p4-status").textContent = `Rekomendasi masuk ke ${quickTargetId}`;
+      };
+
+      $("ce-set-all-none").onclick = () => {
+        const items = ensureChordFlowData();
+        BLOCK_FLOW.forEach(b => { items[b.id] = { chords: NONE, bars: NONE, rounds: NONE }; });
+        saveState();
+        renderChordGrid();
+        renderActiveBlockText();
+        $("ce-p4-status").textContent = "Semua blok di-set None";
+      };
+
+      syncQuickChordBlockSelect();
+      renderChips();
+      updateQuickComboPreview();
+      renderRecommendationPreview();
+
+      $("ce-insert-combo").onclick = () => applyChordToTarget(updateQuickComboPreview());
+      $("ce-none-target-chord").onclick = () => setTargetBlockNone(quickTargetId);
     }
 
     function renderChordGrid() {
@@ -1217,26 +1440,34 @@
 
       wrap.innerHTML = BLOCK_FLOW.map((b, i) => {
         const it = items[b.id];
-        const barOpts = Array.from({ length: 9 }, (_, n) => n + 2)
-          .map(n => `<option value="${n}"${it.bars === n ? " selected" : ""}>${n}</option>`).join("");
-        const roundOpts = Array.from({ length: 8 }, (_, r) => r + 1)
-          .map(r => `<option value="${r}"${it.rounds === r ? " selected" : ""}>${r}x</option>`).join("");
+        const isNone = isNoneChordStr(it.chords) && it.bars === NONE && it.rounds === NONE;
+        const barOpts = [
+          `<option value="${NONE}"${it.bars === NONE ? " selected" : ""}>${NONE}</option>`,
+          ...Array.from({ length: 9 }, (_, n) => n + 2)
+            .map(n => `<option value="${n}"${String(it.bars) === String(n) ? " selected" : ""}>${n}</option>`)
+        ].join("");
+        const roundOpts = [
+          `<option value="${NONE}"${it.rounds === NONE ? " selected" : ""}>${NONE}</option>`,
+          ...Array.from({ length: 8 }, (_, r) => r + 1)
+            .map(r => `<option value="${r}"${String(it.rounds) === String(r) ? " selected" : ""}>${r}x</option>`)
+        ].join("");
         const copyBtn = i > 0
           ? `<button type="button" class="btn sm ce-copy-prev" data-idx="${i}">Salin Prev</button>`
           : "";
 
         return `
-          <div class="chord-card${b.id === quickTargetId ? " focused" : ""}" data-id="${b.id}">
+          <div class="chord-card${b.id === quickTargetId ? " focused" : ""}${isNone ? " is-none" : ""}" data-id="${b.id}">
             <div class="chord-card-head">
               <span>${i + 1}. ${b.id}</span>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <span class="sub" id="ce-meta-${i}">${it.bars} chord • ${it.rounds}x</span>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="sub" id="ce-meta-${i}">${it.bars === NONE ? NONE : it.bars + " chord"} • ${it.rounds === NONE ? NONE : it.rounds + "x"}</span>
+                <button type="button" class="btn sm ce-set-none" data-id="${b.id}">${NONE}</button>
                 ${copyBtn}
               </div>
             </div>
             <div class="chord-row-wrap">
               <label>Chord
-                <input type="text" list="dl-chord-bank" class="ce-chord-input" data-id="${b.id}" data-idx="${i}" value="${it.chords}" placeholder="cth: Em | C | G | D" />
+                <input type="text" list="dl-chord-bank" class="ce-chord-input" data-id="${b.id}" data-idx="${i}" value="${it.chords}" placeholder="cth: Am | F | C | G atau None" />
               </label>
               <label>Jml (2-10)
                 <select class="ce-bars-select" data-id="${b.id}" data-idx="${i}">${barOpts}</select>
@@ -1254,11 +1485,15 @@
         const it = items[id];
         const metaEl = $(`ce-meta-${idx}`);
         const prevEl = $(`ce-prev-${idx}`);
-        if (metaEl) metaEl.textContent = `${it.bars} chord • ${it.rounds}x`;
+        if (metaEl) metaEl.textContent = `${it.bars === NONE ? NONE : it.bars + " chord"} • ${it.rounds === NONE ? NONE : it.rounds + "x"}`;
         if (prevEl) prevEl.textContent = formatChordLoopText(it);
         saveState();
         renderActiveBlockText();
       };
+
+      wrap.querySelectorAll(".ce-set-none").forEach(btn => {
+        btn.onclick = () => setTargetBlockNone(btn.dataset.id);
+      });
 
       wrap.querySelectorAll(".ce-chord-input").forEach(inp => {
         inp.onfocus = () => {
@@ -1268,20 +1503,27 @@
         inp.oninput = () => {
           quickTargetId = inp.dataset.id;
           items[inp.dataset.id].chords = inp.value;
+          if (inp.dataset.id === "Intro" && !isNoneChordStr(inp.value)) {
+            const firstToken = inp.value.split(/[|,\n]+/)[0].trim();
+            if (firstToken && $("ce-rec-root")) {
+              $("ce-rec-root").value = firstToken;
+              renderRecommendationPreview();
+            }
+          }
           syncCard(inp.dataset.id, inp.dataset.idx);
         };
       });
 
       wrap.querySelectorAll(".ce-bars-select").forEach(sel => {
         sel.onchange = () => {
-          items[sel.dataset.id].bars = Number(sel.value);
+          items[sel.dataset.id].bars = sel.value;
           syncCard(sel.dataset.id, sel.dataset.idx);
         };
       });
 
       wrap.querySelectorAll(".ce-rounds-select").forEach(sel => {
         sel.onchange = () => {
-          items[sel.dataset.id].rounds = Number(sel.value);
+          items[sel.dataset.id].rounds = sel.value;
           syncCard(sel.dataset.id, sel.dataset.idx);
         };
       });
@@ -1304,7 +1546,13 @@
     function formatChordPayload() {
       const items = ensureChordFlowData();
       return BLOCK_FLOW
-        .map((b, i) => `${i + 1}. ${b.id} (${items[b.id].bars} chord, ${items[b.id].rounds}x): ${formatChordLoopText(items[b.id])}`)
+        .map((b, i) => {
+          const it = items[b.id];
+          const loop = formatChordLoopText(it);
+          return loop === NONE
+            ? `${i + 1}. ${b.id}: ${NONE}`
+            : `${i + 1}. ${b.id} (${it.bars} chord, ${it.rounds}x): ${loop}`;
+        })
         .join("\n");
     }
 
@@ -1334,7 +1582,7 @@
       $("ce-reset-p4").onclick = () => {
         const items = ensureChordFlowData();
         BLOCK_FLOW.forEach(b => {
-          items[b.id] = { chords: "", bars: 4, rounds: b.id === "Intro" ? 2 : 1 };
+          items[b.id] = { chords: "", bars: "4", rounds: b.id === "Intro" ? "2" : "1" };
         });
         saveState();
         renderChordGrid();
