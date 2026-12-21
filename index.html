@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v2.3</title>
+  <title>BeaTDrenaLinE Studio v2.4</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -146,14 +146,14 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v2.3</h1>
-        <div class="sub">Album ALIVE • 5 Form (IVCO–IVCVCBCO) • Vocal per blok • AI Prompt/Paste + v1–v3</div>
+        <h1>BeaTDrenaLinE Studio v2.4</h1>
+        <div class="sub">Album ALIVE • Auto Track 01–NN • 5 Form (IVCO–IVCVCBCO) • AI Prompt/Paste + v1–v3</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
-        <button id="btn-add-song" class="primary">+ Lagu Baru</button>
+        <button id="btn-add-song" class="primary">+ Track Baru</button>
         <button id="btn-dup-song">Duplikat</button>
-        <button id="btn-del-song">Hapus Lagu</button>
+        <button id="btn-del-song">Hapus Track</button>
         <button id="btn-export">Export JSON</button>
         <button id="btn-import">Import JSON</button>
         <input type="file" id="file-import" accept="application/json" style="display:none;" />
@@ -172,6 +172,7 @@
             <div class="row" id="form-pills"></div>
           </div>
           <div class="row">
+            <label style="max-width:120px;">Prefix Tab <input id="track-prefix" placeholder="Track" /></label>
             <label>Judul <input id="title" /></label>
             <label>BPM <input id="bpm" /></label>
             <label>Key <input id="key" /></label>
@@ -234,8 +235,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V2_3";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V2_4";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const VOCALS = [
       "Default",
@@ -264,7 +265,7 @@
         : (baseLyrics ? [baseLyrics] : []);
       return {
         type,
-        vocal: opts.vocal || (type === "Solo" ? "Default" : "Default"),
+        vocal: opts.vocal || "Default",
         mood: opts.mood || "Raw",
         tag: opts.tag || (type === "Solo" ? "guitar lead, melodic bend, tight drums" : ""),
         chords: opts.chords || "Am | F | C | G",
@@ -287,16 +288,21 @@
       return (blocks || []).map(b => TYPE_TO_CODE[b.type] || "V").join("");
     }
 
+    function trackLabel(idx) {
+      const prefix = (state.trackPrefix || "Track").trim() || "Track";
+      return `${prefix} ${String(idx + 1).padStart(2, "0")}`;
+    }
+
     function defaultState() {
       const baseStyle = "Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs, clean guitar accents, punchy drums, dynamic contrast";
       return {
         activeId: "song-a",
         mode: "A",
         hideAI: false,
+        trackPrefix: "Track",
         songs: [
           {
             id: "song-a",
-            label: "Lagu A",
             title: "Ashes to Anthem",
             bpm: "110 BPM",
             key: "Cm",
@@ -323,7 +329,6 @@
           },
           {
             id: "song-b",
-            label: "Lagu B",
             title: "Static Pulse",
             bpm: "104 BPM",
             key: "Em",
@@ -332,7 +337,6 @@
           },
           {
             id: "song-c",
-            label: "Lagu C",
             title: "Wounds in the Silence",
             bpm: "100 BPM",
             key: "Am",
@@ -341,7 +345,6 @@
           },
           {
             id: "song-d",
-            label: "Lagu D",
             title: "ALIVE Final",
             bpm: "102 BPM",
             key: "Dm",
@@ -371,6 +374,11 @@
       return state.songs.find(s => s.id === state.activeId) || state.songs[0];
     }
 
+    function currentIndex() {
+      const idx = state.songs.findIndex(s => s.id === currentSong().id);
+      return idx >= 0 ? idx : 0;
+    }
+
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderOut();
@@ -389,8 +397,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.songs) && parsed.songs.length) {
             state = { ...defaultState(), ...parsed };
-            state.songs.forEach((s, idx) => {
-              s.label = s.label || `Lagu ${String.fromCharCode(65 + idx)}`;
+            state.songs.forEach(s => {
               s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b));
             });
           }
@@ -401,6 +408,7 @@
 
     function syncUI() {
       const s = currentSong();
+      $("track-prefix").value = state.trackPrefix || "Track";
       $("title").value = s.title || "";
       $("bpm").value = s.bpm || "";
       $("key").value = s.key || "";
@@ -449,10 +457,9 @@
       wrap.innerHTML = "";
       state.songs.forEach((s, idx) => {
         const code = formFromBlocks(s.blocks) || "CUSTOM";
-        const lbl = s.label || `Lagu ${idx + 1}`;
         const btn = document.createElement("button");
         btn.className = `song-tab ${s.id === currentSong().id ? "active" : ""}`;
-        btn.textContent = `${lbl} • ${code} (${s.blocks.length})`;
+        btn.textContent = `${trackLabel(idx)} • ${code} (${s.blocks.length})`;
         btn.onclick = () => { state.activeId = s.id; save(); syncUI(); };
         wrap.appendChild(btn);
       });
@@ -526,7 +533,7 @@
 
         el.querySelector('[data-act="copy-ai"]').onclick = () => {
           const prompt = [
-            `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${s.bpm}, Key ${s.key}, Form ${formFromBlocks(s.blocks)}).`,
+            `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${trackLabel(currentIndex())}, ${s.bpm}, Key ${s.key}, Form ${formFromBlocks(s.blocks)}).`,
             `Style: ${s.style}`,
             `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${b.chords}`,
             b.lyrics.trim() ? `Draft saat ini:\n${b.lyrics.trim()}` : "Belum ada draft."
@@ -536,7 +543,7 @@
 
         el.querySelector('[data-act="paste-ai"]').onclick = () => {
           pasteTargetIndex = i;
-          $("paste-meta").textContent = `${s.label} • Blok ${i + 1}. ${b.type} (${b.mood})`;
+          $("paste-meta").textContent = `${trackLabel(currentIndex())} • Blok ${i + 1}. ${b.type} (${b.mood})`;
           $("paste-input").value = "";
           $("paste-modal").classList.add("open");
           $("paste-input").focus();
@@ -585,6 +592,12 @@
       setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 1600);
     }
 
+    $("track-prefix").addEventListener("input", () => {
+      state.trackPrefix = $("track-prefix").value;
+      save();
+      renderSongTabs();
+    });
+
     ["title", "bpm", "key", "style"].forEach(id => {
       $(id).addEventListener("input", () => {
         const s = currentSong();
@@ -611,8 +624,7 @@
       const id = `song-${Date.now()}`;
       state.songs.push({
         id,
-        label: `Lagu ${n}`,
-        title: `Track ${n}`,
+        title: `Untitled ${String(n).padStart(2, "0")}`,
         bpm: "100 BPM",
         key: "Am",
         style: currentSong().style,
@@ -628,7 +640,7 @@
       const id = `song-${Date.now()}`;
       const copySong = JSON.parse(JSON.stringify(cur));
       copySong.id = id;
-      copySong.label = `${cur.title || cur.label} (Copy)`;
+      copySong.title = `${cur.title || "Track"} (Copy)`;
       state.songs.push(copySong);
       state.activeId = id;
       save();
@@ -648,7 +660,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beatdrenaline-studio-v2.3.json";
+      a.download = "beatdrenaline-studio-v2.4.json";
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -688,7 +700,7 @@
 
     $("copy-style").onclick = () => copy($("out-style").value, "Style tersalin");
     $("copy-lyrics").onclick = () => copy($("out-lyrics").value, "Lirik tersalin");
-    $("copy-all").onclick = () => copy(`TITLE: ${currentSong().title}\nFORM: ${formFromBlocks(currentSong().blocks)}\nSTYLE: ${$("out-style").value}\n\n${$("out-lyrics").value}`, "Semua tersalin");
+    $("copy-all").onclick = () => copy(`TRACK: ${trackLabel(currentIndex())}\nTITLE: ${currentSong().title}\nFORM: ${formFromBlocks(currentSong().blocks)}\nSTYLE: ${$("out-style").value}\n\n${$("out-lyrics").value}`, "Semua tersalin");
 
     load();
   </script>
