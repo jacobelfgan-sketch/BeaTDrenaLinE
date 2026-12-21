@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v2.8</title>
+  <title>BeaTDrenaLinE Studio v2.9</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -194,8 +194,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v2.8</h1>
-        <div class="sub">Album ALIVE • 4 Vocal + 1x Set • 5 Mood AI • Chord 12-Root (4/6/8 Bar + Am Auto-Suggest) • Auto-Close Popover</div>
+        <h1>BeaTDrenaLinE Studio v2.9</h1>
+        <div class="sub">Album ALIVE • Key 12-Root Popover • 4 Vocal + 1x Set • 5 Mood AI • Chord 12-Root (4/6/8 Bar + Am Auto-Suggest)</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -223,7 +223,10 @@
             <label style="max-width:120px;">Prefix Tab <input id="track-prefix" placeholder="Track" /></label>
             <label>Judul <input id="title" /></label>
             <label>BPM <input id="bpm" /></label>
-            <label>Key <input id="key" /></label>
+            <label>
+              <span class="label-row">Key <button type="button" class="help-btn" id="btn-key-pop" data-key-help="1">?</button></span>
+              <input id="key" />
+            </label>
           </div>
           <label>Style Prompt
             <textarea id="style" placeholder="Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs..."></textarea>
@@ -283,8 +286,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V2_8";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_7", "BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V2_9";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_8", "BTD_STUDIO_V2_7", "BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const VOCALS = [
       "Default",
@@ -540,6 +543,73 @@
       activePopBtn = null;
     }
 
+    function openKeyPopover(btn) {
+      if (activePopBtn === btn && pop.classList.contains("open")) {
+        closePopover();
+        return;
+      }
+      activePopBtn = btn;
+      const s = currentSong();
+      const curKey = (s.key || "Am").trim();
+      const curRoot = detectRoot(curKey, "A");
+      let isMinor = /m(?!aj)/i.test(curKey) || !curKey.trim();
+
+      pop.innerHTML = "";
+      const text = document.createElement("div");
+      text.innerHTML = "<strong>Key Lagu (12 Root):</strong> pilih mode lalu klik root (auto-close).";
+      pop.appendChild(text);
+
+      const modeRow = document.createElement("div");
+      modeRow.className = "pop-chips";
+      const rootRow = document.createElement("div");
+      rootRow.className = "pop-chips";
+
+      const renderKeyChips = () => {
+        modeRow.innerHTML = "";
+        [
+          { label: "Minor (m)", val: true },
+          { label: "Major", val: false }
+        ].forEach(opt => {
+          const mBtn = document.createElement("button");
+          mBtn.type = "button";
+          mBtn.className = `pop-chip ${isMinor === opt.val ? "active-ver" : ""}`;
+          mBtn.textContent = opt.label;
+          mBtn.onclick = (ev) => { ev.stopPropagation(); isMinor = opt.val; renderKeyChips(); };
+          modeRow.appendChild(mBtn);
+        });
+
+        rootRow.innerHTML = "";
+        NOTES.forEach(n => {
+          const val = isMinor ? `${n}m` : n;
+          const kBtn = document.createElement("button");
+          kBtn.type = "button";
+          kBtn.className = `pop-chip ${curKey === val || curRoot === n ? "active-ver" : ""}`;
+          kBtn.textContent = val;
+          kBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            s.key = val;
+            $("key").value = val;
+            save();
+            closePopover();
+            toastMsg(`Key diset ke ${val}`);
+          };
+          rootRow.appendChild(kBtn);
+        });
+      };
+
+      renderKeyChips();
+      pop.appendChild(modeRow);
+      pop.appendChild(rootRow);
+
+      const r = btn.getBoundingClientRect();
+      const popW = Math.min(350, window.innerWidth - 24);
+      const left = Math.min(window.innerWidth - popW - 12, Math.max(12, r.left));
+      const top = Math.min(window.innerHeight - 220, r.bottom + 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${Math.max(12, top)}px`;
+      pop.classList.add("open");
+    }
+
     function openPopover(btn, blockIndex) {
       if (activePopBtn === btn && pop.classList.contains("open")) {
         closePopover();
@@ -704,6 +774,12 @@
 
     document.addEventListener("click", (e) => {
       if (e.target.closest(".popover")) return;
+      const keyBtn = e.target.closest("[data-key-help]");
+      if (keyBtn) {
+        e.stopPropagation();
+        openKeyPopover(keyBtn);
+        return;
+      }
       const btn = e.target.closest("[data-help]");
       if (btn) {
         e.stopPropagation();
@@ -1084,7 +1160,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beatdrenaline-studio-v2.8.json";
+      a.download = "beatdrenaline-studio-v2.9.json";
       a.click();
       URL.revokeObjectURL(url);
     };
