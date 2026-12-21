@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v3.0</title>
+  <title>BeaTDrenaLinE Studio v3.1</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -205,8 +205,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v3.0</h1>
-        <div class="sub">Album ALIVE • 12-Root Key &amp; Chord (4/6/8 Bar) • Flat/Slash Transpose • Cek Nyambung • Take B Lift +1/+2/+3</div>
+        <h1>BeaTDrenaLinE Studio v3.1</h1>
+        <div class="sub">Album ALIVE • Preset Klik Nu Metal Core + 3 Style di JSON • 12-Root Key &amp; Chord • Take B Lift</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -242,6 +242,7 @@
           <label>Style Prompt
             <textarea id="style" placeholder="Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs..."></textarea>
           </label>
+          <div class="row" id="style-presets"></div>
           <div class="row" style="justify-content:space-between;">
             <div class="row">
               <span class="badge ok" id="key-sync-badge">Key: OK</span>
@@ -308,10 +309,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V3_0";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_9", "BTD_STUDIO_V2_8", "BTD_STUDIO_V2_7", "BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V3_1";
+    const LEGACY_KEYS = ["BTD_STUDIO_V3_0", "BTD_STUDIO_V2_9", "BTD_STUDIO_V2_8", "BTD_STUDIO_V2_7", "BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const FLAT_TO_SHARP = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#", Cb: "B", Fb: "E" };
+    const DEFAULT_STYLE_PRESETS = [
+      {
+        name: "Nu Metal Core",
+        prompt: "2000s Post-Grunge, Nu-Metal, Rap-Rock, sharp percussive rap flow alternating with expressive baritone chest singing and wide vibrato, heavy stop-start riffs, clean add9 delay accents, instrumental vinyl DJ turntable scratches, bouncy bass groove, hard-hitting drums, controlled gritty screams on Go, Yeah, Alive, no DJ vocals, no orchestra, no strings, no robotic vocals, no high-pitched shrieking"
+      },
+      {
+        name: "Post-Grunge Lift",
+        prompt: "Solo Drum Intro Showcase, Intricate Drum Fills, Catchy Clean Guitar Plucked Hook With Delay, Stop-Start Overdrive Distortion Pre-Chorus, Expressive Baritone Chest Singing, Soaring Emotional Post-Grunge Rock Vocal, Clean Add9 Guitar Accents, Instrumental DJ Turntable Effects Only, No DJ Vocals"
+      },
+      {
+        name: "DJ Scratch Bounce",
+        prompt: "96 BPM Dominant Creed Style Expressive Baritone Vocals, Wide Dramatic Vibrato, Clear Emotional Chest Belting, Sharp Aggressive Percussive Rap Flow, Aggressive Stop-Start Guitar Riffs, Heavy Groovy Bass, Instrumental Vinyl DJ Turntable Scratches, No DJ Vocals"
+      }
+    ];
     const VOCALS = [
       "Default",
       "Scott Stapp (Creed)",
@@ -346,82 +361,28 @@
     ];
     const BAR_TEMPLATES = {
       4: {
-        minor: [
-          "{R}m | {6} | {3} | {7}",
-          "{R}m | {4}m | {6} | {5}sus4"
-        ],
-        maj7: [
-          "{R}maj7 | {6}m9 | {4}maj7 | {5}6",
-          "{R}maj7 | {5}/{7} | {6}m7 | {4}"
-        ],
-        m7: [
-          "{R}m7 | {6}maj7 | {4}6 | {5}sus4",
-          "{R}m7 | {4}m9 | {6}maj7 | {5}7#9"
-        ],
-        add9: [
-          "{R}add9 | {6}m7 | {4}add9 | {5}sus4",
-          "{R}add9 | {3}m7 | {6}maj7 | {5}"
-        ],
-        sus: [
-          "{R}sus2 | {6}m7 | {4} | {5}sus4",
-          "{R}sus4 | {R} | {6} | {5}"
-        ],
-        power: [
-          "{R}5 | {6}5 | {3}5 | {7}5",
-          "{R}5 | {7}5 | {6}5 | {7}5"
-        ]
+        minor: ["{R}m | {6} | {3} | {7}", "{R}m | {4}m | {6} | {5}sus4"],
+        maj7: ["{R}maj7 | {6}m9 | {4}maj7 | {5}6", "{R}maj7 | {5}/{7} | {6}m7 | {4}"],
+        m7: ["{R}m7 | {6}maj7 | {4}6 | {5}sus4", "{R}m7 | {4}m9 | {6}maj7 | {5}7#9"],
+        add9: ["{R}add9 | {6}m7 | {4}add9 | {5}sus4", "{R}add9 | {3}m7 | {6}maj7 | {5}"],
+        sus: ["{R}sus2 | {6}m7 | {4} | {5}sus4", "{R}sus4 | {R} | {6} | {5}"],
+        power: ["{R}5 | {6}5 | {3}5 | {7}5", "{R}5 | {7}5 | {6}5 | {7}5"]
       },
       6: {
-        minor: [
-          "{R}m | {6} | {3} | {7} | {4}m | {5}",
-          "{R}m | {7} | {6} | {7} | {4}m | {5}sus4"
-        ],
-        maj7: [
-          "{R}maj7 | {6}m9 | {4}maj7 | {5}6 | {3}m7 | {4}add9",
-          "{R}maj7 | {3}m7 | {4}maj7 | {5}6 | {6}m7 | {5}sus4"
-        ],
-        m7: [
-          "{R}m7 | {6}maj7 | {4}6 | {5}sus4 | {3}m7 | {6}maj7",
-          "{R}m7 | {4}m9 | {6}maj7 | {5}7#9 | {4}m7 | {5}"
-        ],
-        add9: [
-          "{R}add9 | {6}m7 | {4}add9 | {5}sus4 | {3}m7 | {6}maj7",
-          "{R}add9 | {4}add9 | {6}m7 | {5} | {4} | {5}sus4"
-        ],
-        sus: [
-          "{R}sus2 | {6}m7 | {4} | {5}sus4 | {3}m7 | {5}",
-          "{R}sus4 | {R} | {6} | {5} | {4}sus2 | {5}"
-        ],
-        power: [
-          "{R}5 | {6}5 | {3}5 | {7}5 | {4}5 | {5}5",
-          "{R}5 | {7}5 | {6}5 | {7}5 | {6}5 | {5}5"
-        ]
+        minor: ["{R}m | {6} | {3} | {7} | {4}m | {5}", "{R}m | {7} | {6} | {7} | {4}m | {5}sus4"],
+        maj7: ["{R}maj7 | {6}m9 | {4}maj7 | {5}6 | {3}m7 | {4}add9", "{R}maj7 | {3}m7 | {4}maj7 | {5}6 | {6}m7 | {5}sus4"],
+        m7: ["{R}m7 | {6}maj7 | {4}6 | {5}sus4 | {3}m7 | {6}maj7", "{R}m7 | {4}m9 | {6}maj7 | {5}7#9 | {4}m7 | {5}"],
+        add9: ["{R}add9 | {6}m7 | {4}add9 | {5}sus4 | {3}m7 | {6}maj7", "{R}add9 | {4}add9 | {6}m7 | {5} | {4} | {5}sus4"],
+        sus: ["{R}sus2 | {6}m7 | {4} | {5}sus4 | {3}m7 | {5}", "{R}sus4 | {R} | {6} | {5} | {4}sus2 | {5}"],
+        power: ["{R}5 | {6}5 | {3}5 | {7}5 | {4}5 | {5}5", "{R}5 | {7}5 | {6}5 | {7}5 | {6}5 | {5}5"]
       },
       8: {
-        minor: [
-          "{R}m | {6} | {3} | {7} | {4}m | {6} | {5} | {5}sus4",
-          "{R}m | {7} | {6} | {7} | {4}m | {3} | {6} | {5}"
-        ],
-        maj7: [
-          "{R}maj7 | {6}m9 | {4}maj7 | {5}6 | {3}m7 | {6}m7 | {2}m9 | {5}6",
-          "{R}maj7 | {5}/{7} | {6}m7 | {4} | {3}m7 | {4}add9 | {6}m7 | {5}sus4"
-        ],
-        m7: [
-          "{R}m7 | {6}maj7 | {4}6 | {5}sus4 | {3}m7 | {4}m9 | {6}maj7 | {5}7#9",
-          "{R}m7 | {7}/{2} | {3} | {6}maj7 | {4}m7 | {5} | {6}m7 | {5}sus4"
-        ],
-        add9: [
-          "{R}add9 | {6}m7 | {4}add9 | {5}sus4 | {3}m7 | {6}m7 | {4}add9 | {5}",
-          "{R}add9 | {3}m7 | {6}maj7 | {5} | {4}add9 | {6}m7 | {2}m7 | {5}sus4"
-        ],
-        sus: [
-          "{R}sus2 | {6}m7 | {4} | {5}sus4 | {3}m7 | {6} | {4}sus2 | {5}",
-          "{R}sus4 | {R} | {6} | {5} | {4} | {3} | {6} | {5}sus4"
-        ],
-        power: [
-          "{R}5 | {6}5 | {3}5 | {7}5 | {4}5 | {5}5 | {6}5 | {7}5",
-          "{R}5 | {7}5 | {6}5 | {7}5 | {3}5 | {4}5 | {6}5 | {5}5"
-        ]
+        minor: ["{R}m | {6} | {3} | {7} | {4}m | {6} | {5} | {5}sus4", "{R}m | {7} | {6} | {7} | {4}m | {3} | {6} | {5}"],
+        maj7: ["{R}maj7 | {6}m9 | {4}maj7 | {5}6 | {3}m7 | {6}m7 | {2}m9 | {5}6", "{R}maj7 | {5}/{7} | {6}m7 | {4} | {3}m7 | {4}add9 | {6}m7 | {5}sus4"],
+        m7: ["{R}m7 | {6}maj7 | {4}6 | {5}sus4 | {3}m7 | {4}m9 | {6}maj7 | {5}7#9", "{R}m7 | {7}/{2} | {3} | {6}maj7 | {4}m7 | {5} | {6}m7 | {5}sus4"],
+        add9: ["{R}add9 | {6}m7 | {4}add9 | {5}sus4 | {3}m7 | {6}m7 | {4}add9 | {5}", "{R}add9 | {3}m7 | {6}maj7 | {5} | {4}add9 | {6}m7 | {2}m7 | {5}sus4"],
+        sus: ["{R}sus2 | {6}m7 | {4} | {5}sus4 | {3}m7 | {6} | {4}sus2 | {5}", "{R}sus4 | {R} | {6} | {5} | {4} | {3} | {6} | {5}sus4"],
+        power: ["{R}5 | {6}5 | {3}5 | {7}5 | {4}5 | {5}5 | {6}5 | {7}5", "{R}5 | {7}5 | {6}5 | {7}5 | {3}5 | {4}5 | {6}5 | {5}5"]
       }
     };
     const CODE_TO_TYPE = { I: "Intro", V: "Verse", C: "Chorus", B: "Bridge", S: "Solo", O: "Outro" };
@@ -455,7 +416,6 @@
     function shiftSingleChord(token, step) {
       const t = token.trim();
       if (!t) return t;
-      // Tangani slash chord seperti D/F# atau G/B
       if (t.includes("/")) {
         const [main, bass] = t.split("/");
         return `${shiftSingleChord(main, step)}/${shiftSingleChord(bass, step)}`;
@@ -481,7 +441,6 @@
       const m = first.match(/^([A-Ga-g][#b]?)(.*)$/);
       const root = (m && normalizeNote(m[1])) || fallbackRoot;
       const qual = (m?.[2] || "").trim();
-
       let kind = "minor";
       if (/5\b/.test(qual)) kind = "power";
       else if (/maj7/i.test(qual)) kind = "maj7";
@@ -489,36 +448,21 @@
       else if (/add9|9/i.test(qual)) kind = "add9";
       else if (/sus/i.test(qual)) kind = "sus";
       else if (/^m(?!aj)/i.test(qual)) kind = "minor";
-
-      const isSingle = Boolean(first) && !raw.includes("|");
-      return { root, kind, isSingle };
+      return { root, kind, isSingle: Boolean(first) && !raw.includes("|") };
     }
 
     function buildBarRecommendations(root, kind, bars = 4) {
       const i = NOTES.indexOf(normalizeNote(root) || root);
       if (i < 0) return [];
       const noteAt = (semi) => NOTES[(i + semi + 12) % 12];
-      const tokens = {
-        "{R}": NOTES[i],
-        "{2}": noteAt(2),
-        "{3}": noteAt(3),
-        "{4}": noteAt(5),
-        "{5}": noteAt(7),
-        "{6}": noteAt(9),
-        "{7}": noteAt(11)
-      };
-      const bank = BAR_TEMPLATES[bars] || BAR_TEMPLATES[4];
-      const list = bank[kind] || bank.minor;
-      return list.map(tpl =>
-        Object.entries(tokens).reduce((acc, [k, v]) => acc.replaceAll(k, v), tpl)
-      );
+      const tokens = { "{R}": NOTES[i], "{2}": noteAt(2), "{3}": noteAt(3), "{4}": noteAt(5), "{5}": noteAt(7), "{6}": noteAt(9), "{7}": noteAt(11) };
+      const list = (BAR_TEMPLATES[bars] || BAR_TEMPLATES[4])[kind] || BAR_TEMPLATES[4].minor;
+      return list.map(tpl => Object.entries(tokens).reduce((acc, [k, v]) => acc.replaceAll(k, v), tpl));
     }
 
     function makeBlock(type, opts = {}) {
       const baseLyrics = opts.lyrics ?? "";
-      const history = Array.isArray(opts.history) && opts.history.length
-        ? opts.history.slice(0, 3)
-        : (baseLyrics ? [baseLyrics] : []);
+      const history = Array.isArray(opts.history) && opts.history.length ? opts.history.slice(0, 3) : (baseLyrics ? [baseLyrics] : []);
       return {
         type,
         vocal: VOCALS.includes(opts.vocal) ? opts.vocal : "Default",
@@ -547,46 +491,26 @@
     }
 
     function defaultState() {
-      const baseStyle = "Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs, clean guitar accents, punchy drums, dynamic contrast";
+      const baseStyle = DEFAULT_STYLE_PRESETS[0].prompt;
       return {
         activeId: "song-a",
         mode: "A",
         liftSteps: 2,
         hideAI: false,
         trackPrefix: "Track",
+        stylePresets: DEFAULT_STYLE_PRESETS.map(p => ({ ...p })),
         songs: [
           {
-            id: "song-a",
-            title: "Ashes to Anthem",
-            bpm: "110 BPM",
-            key: "Cm",
-            style: baseStyle,
+            id: "song-a", title: "Ashes to Anthem", bpm: "110 BPM", key: "Cm", style: baseStyle,
             blocks: [
               makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Cm | Ab | Eb | Bb" }),
-              makeBlock("Verse", {
-                vocal: "Scott Stapp (Creed)",
-                mood: "Emotional",
-                tag: "wide vibrato, slow build",
-                chords: "Cm | Ab | Eb | Bb",
-                lyrics: "Heavy on the wire, counting every scar,\nStill holding onto who we are."
-              }),
-              makeBlock("Chorus", {
-                vocal: "Scott Stapp (Creed)",
-                mood: "Aggressive",
-                tag: "full drums, open chords",
-                chords: "Ab | Eb | Cm | Bb",
-                lyrics: "Break the quiet, let the speakers bleed!\nThis is the fire, everything we need."
-              }),
+              makeBlock("Verse", { vocal: "Scott Stapp (Creed)", mood: "Emotional", tag: "wide vibrato, slow build", chords: "Cm | Ab | Eb | Bb", lyrics: "Heavy on the wire, counting every scar,\nStill holding onto who we are." }),
+              makeBlock("Chorus", { vocal: "Scott Stapp (Creed)", mood: "Aggressive", tag: "full drums, open chords", chords: "Ab | Eb | Cm | Bb", lyrics: "Break the quiet, let the speakers bleed!\nThis is the fire, everything we need." }),
               makeBlock("Bridge", { vocal: "Anne-Marie", mood: "Dark", tag: "tension drop", chords: "Ab | Eb | Bb | Gm", lyrics: "Don't fold in the dark." }),
               makeBlock("Outro", { tag: "fade on riff", chords: "Cm | Ab" })
             ]
           },
-          { id: "song-b", title: "Static Pulse", bpm: "104 BPM", key: "Em", style: baseStyle, blocks: [
-            makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Em | C | G | D" }),
-            makeBlock("Verse", { vocal: "Mike Shinoda (Linkin Park)", mood: "Raw", tag: "dry snare, stop-start riffs", chords: "Em | C | G | D" }),
-            makeBlock("Chorus", { vocal: "Scott Stapp (Creed)", mood: "Aggressive", tag: "full drums, open chords", chords: "C | G | D | Em" }),
-            makeBlock("Outro", { tag: "fade on riff", chords: "Em | C" })
-          ]},
+          { id: "song-b", title: "Static Pulse", bpm: "104 BPM", key: "Em", style: baseStyle, blocks: blocksFromForm("IVCO") },
           { id: "song-c", title: "Wounds in the Silence", bpm: "100 BPM", key: "Am", style: baseStyle, blocks: blocksFromForm("IVCVCO") },
           { id: "song-d", title: "ALIVE Final", bpm: "102 BPM", key: "Dm", style: baseStyle, blocks: blocksFromForm("IVCBSCO") }
         ]
@@ -600,290 +524,141 @@
     pop.className = "popover";
     document.body.appendChild(pop);
     let activePopBtn = null;
-
-    function closePopover() {
-      pop.classList.remove("open");
-      activePopBtn = null;
-    }
+    function closePopover() { pop.classList.remove("open"); activePopBtn = null; }
 
     function openKeyPopover(btn) {
-      if (activePopBtn === btn && pop.classList.contains("open")) {
-        closePopover();
-        return;
-      }
+      if (activePopBtn === btn && pop.classList.contains("open")) { closePopover(); return; }
       activePopBtn = btn;
       const s = currentSong();
       const curKey = (s.key || "Am").trim();
       const curRoot = detectRoot(curKey, "A");
       let isMinor = /m(?!aj)/i.test(curKey) || !curKey.trim();
-
-      pop.innerHTML = "";
-      const text = document.createElement("div");
-      text.innerHTML = "<strong>Key Lagu (12 Root):</strong> pilih mode lalu klik root (auto-close).";
-      pop.appendChild(text);
-
-      const modeRow = document.createElement("div");
-      modeRow.className = "pop-chips";
-      const rootRow = document.createElement("div");
-      rootRow.className = "pop-chips";
-
-      const renderKeyChips = () => {
+      pop.innerHTML = "<div><strong>Key Lagu (12 Root):</strong> pilih mode lalu klik root (auto-close).</div>";
+      const modeRow = document.createElement("div"); modeRow.className = "pop-chips";
+      const rootRow = document.createElement("div"); rootRow.className = "pop-chips";
+      const paint = () => {
         modeRow.innerHTML = "";
-        [
-          { label: "Minor (m)", val: true },
-          { label: "Major", val: false }
-        ].forEach(opt => {
+        [{ label: "Minor (m)", val: true }, { label: "Major", val: false }].forEach(opt => {
           const mBtn = document.createElement("button");
-          mBtn.type = "button";
-          mBtn.className = `pop-chip ${isMinor === opt.val ? "active-ver" : ""}`;
+          mBtn.type = "button"; mBtn.className = `pop-chip ${isMinor === opt.val ? "active-ver" : ""}`;
           mBtn.textContent = opt.label;
-          mBtn.onclick = (ev) => { ev.stopPropagation(); isMinor = opt.val; renderKeyChips(); };
+          mBtn.onclick = (ev) => { ev.stopPropagation(); isMinor = opt.val; paint(); };
           modeRow.appendChild(mBtn);
         });
-
         rootRow.innerHTML = "";
         NOTES.forEach(n => {
           const val = isMinor ? `${n}m` : n;
           const kBtn = document.createElement("button");
-          kBtn.type = "button";
-          kBtn.className = `pop-chip ${curKey === val || curRoot === n ? "active-ver" : ""}`;
+          kBtn.type = "button"; kBtn.className = `pop-chip ${curKey === val || curRoot === n ? "active-ver" : ""}`;
           kBtn.textContent = val;
-          kBtn.onclick = (ev) => {
-            ev.stopPropagation();
-            s.key = val;
-            $("key").value = val;
-            save();
-            closePopover();
-            toastMsg(`Key diset ke ${val}`);
-          };
+          kBtn.onclick = (ev) => { ev.stopPropagation(); s.key = val; $("key").value = val; save(); closePopover(); toastMsg(`Key diset ke ${val}`); };
           rootRow.appendChild(kBtn);
         });
       };
-
-      renderKeyChips();
-      pop.appendChild(modeRow);
-      pop.appendChild(rootRow);
-
+      paint();
+      pop.append(modeRow, rootRow);
       const r = btn.getBoundingClientRect();
       const popW = Math.min(350, window.innerWidth - 24);
-      const left = Math.min(window.innerWidth - popW - 12, Math.max(12, r.left));
-      const top = Math.min(window.innerHeight - 220, r.bottom + 6);
-      pop.style.left = `${left}px`;
-      pop.style.top = `${Math.max(12, top)}px`;
+      pop.style.left = `${Math.min(window.innerWidth - popW - 12, Math.max(12, r.left))}px`;
+      pop.style.top = `${Math.max(12, Math.min(window.innerHeight - 220, r.bottom + 6))}px`;
       pop.classList.add("open");
     }
 
     function openPopover(btn, blockIndex) {
-      if (activePopBtn === btn && pop.classList.contains("open")) {
-        closePopover();
-        return;
-      }
+      if (activePopBtn === btn && pop.classList.contains("open")) { closePopover(); return; }
       activePopBtn = btn;
       const kind = btn.dataset.help;
       const song = currentSong();
       const b = song.blocks[blockIndex];
       pop.innerHTML = "";
-
       const text = document.createElement("div");
-      const chips = document.createElement("div");
-      chips.className = "pop-chips";
+      const chips = document.createElement("div"); chips.className = "pop-chips";
 
-      if (kind === "vocal") {
-        text.innerHTML = "<strong>Vocal Mode:</strong> gaya vokal utama blok (diabaikan untuk Solo). Klik untuk set &amp; tutup:";
+      if (kind === "vocal" || kind === "mood-ai" || kind === "tag-mood") {
+        const list = kind === "vocal" ? VOCALS : kind === "mood-ai" ? MOODS : (TAG_PRESETS[b.type] || TAG_PRESETS.Verse);
+        const prop = kind === "vocal" ? "vocal" : kind === "mood-ai" ? "mood" : "tag";
+        text.innerHTML = `<strong>${kind === "vocal" ? "Vocal Mode" : kind === "mood-ai" ? "Mood AI" : "Tag / Mood"}:</strong> klik untuk set &amp; tutup.`;
         pop.appendChild(text);
-        VOCALS.forEach(v => {
+        list.forEach(v => {
           const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = `pop-chip ${b.vocal === v ? "active-ver" : ""}`;
+          chip.type = "button"; chip.className = `pop-chip ${b[prop] === v ? "active-ver" : ""}`;
           chip.textContent = v;
-          chip.onclick = (ev) => { ev.stopPropagation(); b.vocal = v; save(); renderBlocks(); closePopover(); };
-          chips.appendChild(chip);
-        });
-        pop.appendChild(chips);
-      } else if (kind === "mood-ai") {
-        text.innerHTML = "<strong>Mood AI:</strong> Raw, Emotional, Aggressive, Dark, Defiant. Klik untuk set &amp; tutup:";
-        pop.appendChild(text);
-        MOODS.forEach(m => {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = `pop-chip ${b.mood === m ? "active-ver" : ""}`;
-          chip.textContent = m;
-          chip.onclick = (ev) => { ev.stopPropagation(); b.mood = m; save(); renderBlocks(); closePopover(); };
-          chips.appendChild(chip);
-        });
-        pop.appendChild(chips);
-      } else if (kind === "tag-mood") {
-        text.innerHTML = "<strong>Tag / Mood:</strong> 2–4 frasa instrumen/dinamika. Klik untuk set &amp; tutup:";
-        pop.appendChild(text);
-        (TAG_PRESETS[b.type] || TAG_PRESETS.Verse).forEach(p => {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = `pop-chip ${b.tag === p ? "active-ver" : ""}`;
-          chip.textContent = p;
-          chip.onclick = (ev) => { ev.stopPropagation(); b.tag = p; save(); renderBlocks(); closePopover(); };
+          chip.onclick = (ev) => { ev.stopPropagation(); b[prop] = v; save(); renderBlocks(); closePopover(); };
           chips.appendChild(chip);
         });
         pop.appendChild(chips);
       } else if (kind === "chords") {
         const songRoot = detectRoot(song.key, "A");
         const parsed = parseChordInput(b.chords, songRoot);
-        let selectedRoot = parsed.root;
-        let selectedKind = parsed.kind;
-        let selectedBars = 4;
-
-        text.innerHTML = "<strong>Chord Bank (12 Root):</strong> pilih root, kualitas, dan bar—lalu klik susunan untuk apply &amp; tutup.";
-        pop.appendChild(text);
-
-        const lblRoot = document.createElement("div");
-        lblRoot.className = "pop-sec-label";
-        lblRoot.textContent = "1. Root (12 Key)";
-        pop.appendChild(lblRoot);
-
-        const rootWrap = document.createElement("div");
-        rootWrap.className = "pop-chips";
-        pop.appendChild(rootWrap);
-
-        const lblKind = document.createElement("div");
-        lblKind.className = "pop-sec-label";
-        lblKind.textContent = "2. Kualitas / Lanjutan";
-        pop.appendChild(lblKind);
-
-        const kindWrap = document.createElement("div");
-        kindWrap.className = "pop-chips";
-        pop.appendChild(kindWrap);
-
-        const lblBar = document.createElement("div");
-        lblBar.className = "pop-sec-label";
-        lblBar.textContent = "3. Panjang Bar";
-        pop.appendChild(lblBar);
-
-        const barWrap = document.createElement("div");
-        barWrap.className = "pop-chips";
-        pop.appendChild(barWrap);
-
-        const lblSeq = document.createElement("div");
-        lblSeq.className = "pop-sec-label";
-        lblSeq.textContent = "4. Rekomendasi Susunan (Auto-Close)";
-        pop.appendChild(lblSeq);
-
-        const seqWrap = document.createElement("div");
-        seqWrap.className = "pop-chips";
-        pop.appendChild(seqWrap);
-
+        let selectedRoot = parsed.root, selectedKind = parsed.kind, selectedBars = 4;
+        text.innerHTML = "<strong>Chord Bank (12 Root):</strong> pilih root, kualitas, dan bar—lalu klik susunan (auto-close).";
+        const rootWrap = document.createElement("div"); rootWrap.className = "pop-chips";
+        const kindWrap = document.createElement("div"); kindWrap.className = "pop-chips";
+        const barWrap = document.createElement("div"); barWrap.className = "pop-chips";
+        const seqWrap = document.createElement("div"); seqWrap.className = "pop-chips";
+        const lbl = (t) => { const d = document.createElement("div"); d.className = "pop-sec-label"; d.textContent = t; return d; };
+        pop.append(text, lbl("1. Root"), rootWrap, lbl("2. Kualitas"), kindWrap, lbl("3. Bar"), barWrap, lbl("4. Susunan"), seqWrap);
         const paint = () => {
           rootWrap.innerHTML = "";
           NOTES.forEach(n => {
-            const btnRoot = document.createElement("button");
-            btnRoot.type = "button";
-            btnRoot.className = `pop-chip ${selectedRoot === n ? "active-ver" : ""}`;
-            btnRoot.textContent = n;
-            btnRoot.onclick = (ev) => { ev.stopPropagation(); selectedRoot = n; paint(); };
-            rootWrap.appendChild(btnRoot);
+            const btnR = document.createElement("button"); btnR.type = "button"; btnR.className = `pop-chip ${selectedRoot === n ? "active-ver" : ""}`;
+            btnR.textContent = n; btnR.onclick = (ev) => { ev.stopPropagation(); selectedRoot = n; paint(); }; rootWrap.appendChild(btnR);
           });
-          const syncBtn = document.createElement("button");
-          syncBtn.type = "button";
-          syncBtn.className = "pop-chip";
-          syncBtn.textContent = `Key (${songRoot})`;
-          syncBtn.onclick = (ev) => { ev.stopPropagation(); selectedRoot = songRoot; paint(); };
-          rootWrap.appendChild(syncBtn);
-
+          const syncBtn = document.createElement("button"); syncBtn.type = "button"; syncBtn.className = "pop-chip"; syncBtn.textContent = `Key (${songRoot})`;
+          syncBtn.onclick = (ev) => { ev.stopPropagation(); selectedRoot = songRoot; paint(); }; rootWrap.appendChild(syncBtn);
           kindWrap.innerHTML = "";
           CHORD_KINDS.forEach(k => {
-            const btnKind = document.createElement("button");
-            btnKind.type = "button";
-            btnKind.className = `pop-chip ${selectedKind === k.id ? "active-ver" : ""}`;
-            btnKind.textContent = k.label;
-            btnKind.onclick = (ev) => { ev.stopPropagation(); selectedKind = k.id; paint(); };
-            kindWrap.appendChild(btnKind);
+            const btnK = document.createElement("button"); btnK.type = "button"; btnK.className = `pop-chip ${selectedKind === k.id ? "active-ver" : ""}`;
+            btnK.textContent = k.label; btnK.onclick = (ev) => { ev.stopPropagation(); selectedKind = k.id; paint(); }; kindWrap.appendChild(btnK);
           });
-
           barWrap.innerHTML = "";
-          [4, 6, 8].forEach(barCount => {
-            const btnBar = document.createElement("button");
-            btnBar.type = "button";
-            btnBar.className = `pop-chip ${selectedBars === barCount ? "active-ver" : ""}`;
-            btnBar.textContent = `${barCount} Bar`;
-            btnBar.onclick = (ev) => { ev.stopPropagation(); selectedBars = barCount; paint(); };
-            barWrap.appendChild(btnBar);
+          [4, 6, 8].forEach(bc => {
+            const btnB = document.createElement("button"); btnB.type = "button"; btnB.className = `pop-chip ${selectedBars === bc ? "active-ver" : ""}`;
+            btnB.textContent = `${bc} Bar`; btnB.onclick = (ev) => { ev.stopPropagation(); selectedBars = bc; paint(); }; barWrap.appendChild(btnB);
           });
-
           seqWrap.innerHTML = "";
           buildBarRecommendations(selectedRoot, selectedKind, selectedBars).forEach(seq => {
-            const btnSeq = document.createElement("button");
-            btnSeq.type = "button";
-            btnSeq.className = `pop-chip seq ${b.chords === seq ? "active-ver" : ""}`;
-            btnSeq.textContent = seq;
-            btnSeq.onclick = (ev) => {
-              ev.stopPropagation();
-              b.chords = seq;
-              save();
-              renderBlocks();
-              closePopover();
-            };
-            seqWrap.appendChild(btnSeq);
+            const btnS = document.createElement("button"); btnS.type = "button"; btnS.className = `pop-chip seq ${b.chords === seq ? "active-ver" : ""}`;
+            btnS.textContent = seq;
+            btnS.onclick = (ev) => { ev.stopPropagation(); b.chords = seq; save(); renderBlocks(); closePopover(); };
+            seqWrap.appendChild(btnS);
           });
         };
         paint();
       }
-
       const r = btn.getBoundingClientRect();
       const popW = Math.min(350, window.innerWidth - 24);
-      const left = Math.min(window.innerWidth - popW - 12, Math.max(12, r.left));
-      const top = Math.min(window.innerHeight - 240, r.bottom + 6);
-      pop.style.left = `${left}px`;
-      pop.style.top = `${Math.max(12, top)}px`;
+      pop.style.left = `${Math.min(window.innerWidth - popW - 12, Math.max(12, r.left))}px`;
+      pop.style.top = `${Math.max(12, Math.min(window.innerHeight - 240, r.bottom + 6))}px`;
       pop.classList.add("open");
     }
 
     document.addEventListener("click", (e) => {
       if (e.target.closest(".popover")) return;
       const keyBtn = e.target.closest("[data-key-help]");
-      if (keyBtn) {
-        e.stopPropagation();
-        openKeyPopover(keyBtn);
-        return;
-      }
+      if (keyBtn) { e.stopPropagation(); openKeyPopover(keyBtn); return; }
       const btn = e.target.closest("[data-help]");
-      if (btn) {
-        e.stopPropagation();
-        openPopover(btn, Number(btn.dataset.idx));
-      } else {
-        closePopover();
-      }
+      if (btn) { e.stopPropagation(); openPopover(btn, Number(btn.dataset.idx)); } else { closePopover(); }
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopover(); });
 
-    function currentSong() {
-      return state.songs.find(s => s.id === state.activeId) || state.songs[0];
-    }
-
-    function currentIndex() {
-      const idx = state.songs.findIndex(s => s.id === currentSong().id);
-      return idx >= 0 ? idx : 0;
-    }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderOut();
-    }
+    function currentSong() { return state.songs.find(s => s.id === state.activeId) || state.songs[0]; }
+    function currentIndex() { const idx = state.songs.findIndex(s => s.id === currentSong().id); return idx >= 0 ? idx : 0; }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderOut(); }
 
     function load() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          for (const k of LEGACY_KEYS) {
-            const old = localStorage.getItem(k);
-            if (old) { raw = old; break; }
-          }
+          for (const k of LEGACY_KEYS) { const old = localStorage.getItem(k); if (old) { raw = old; break; } }
         }
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.songs) && parsed.songs.length) {
             state = { ...defaultState(), ...parsed };
+            state.stylePresets = Array.isArray(parsed.stylePresets) && parsed.stylePresets.length ? parsed.stylePresets : DEFAULT_STYLE_PRESETS.map(p => ({ ...p }));
             state.liftSteps = [1, 2, 3].includes(Number(state.liftSteps)) ? Number(state.liftSteps) : 2;
-            state.songs.forEach(s => {
-              s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b));
-            });
+            state.songs.forEach(s => { s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b)); });
           }
         }
       } catch (_) {}
@@ -900,55 +675,68 @@
       $("mode-a").className = state.mode === "A" ? "red" : "";
       $("mode-b").className = state.mode === "B" ? "red" : "";
       $("lift-row").style.display = state.mode === "B" ? "flex" : "none";
-      document.querySelectorAll(".lift-pill").forEach(btn => {
-        btn.classList.toggle("active", Number(btn.dataset.lift) === Number(state.liftSteps));
-      });
+      document.querySelectorAll(".lift-pill").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.lift) === Number(state.liftSteps)));
       $("btn-toggle-ai").textContent = state.hideAI ? "Tampilkan AI" : "Sembunyikan AI";
+      renderStylePresets();
       renderFormPills();
       renderSongTabs();
       renderBlocks();
       renderOut();
     }
 
+    function renderStylePresets() {
+      const wrap = $("style-presets");
+      const s = currentSong();
+      wrap.innerHTML = "";
+      (state.stylePresets || DEFAULT_STYLE_PRESETS).forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chord-hint-btn ${s.style.trim() === p.prompt.trim() ? "active-ver" : ""}`;
+        btn.textContent = p.name;
+        btn.title = p.prompt;
+        btn.onclick = () => {
+          s.style = p.prompt;
+          $("style").value = p.prompt;
+          save();
+          renderStylePresets();
+          toastMsg(`Style "${p.name}" aktif`);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
     function renderFormPills() {
       const s = currentSong();
       const curForm = formFromBlocks(s.blocks);
-      const wrap = $("form-pills");
-      wrap.innerHTML = "";
+      const wrap = $("form-pills"); wrap.innerHTML = "";
       FORMS.forEach(f => {
         const btn = document.createElement("button");
         btn.className = `form-pill ${curForm === f.code ? "active" : ""}`;
-        btn.title = f.desc;
-        btn.textContent = f.code;
+        btn.title = f.desc; btn.textContent = f.code;
         btn.onclick = () => {
           const hasLyrics = s.blocks.some(b => (b.lyrics || "").trim());
-          if (hasLyrics && !confirm(`Ganti struktur ke form ${f.code} (${f.desc})? Blok yang tidak cocok bisa terhapus.`)) return;
+          if (hasLyrics && !confirm(`Ganti struktur ke form ${f.code}?`)) return;
           const oldByType = {};
-          s.blocks.forEach(b => {
-            oldByType[b.type] = oldByType[b.type] || [];
-            oldByType[b.type].push(b);
-          });
+          s.blocks.forEach(b => { (oldByType[b.type] = oldByType[b.type] || []).push(b); });
           s.blocks = f.code.split("").map(ch => {
             const type = CODE_TO_TYPE[ch] || "Verse";
             const reused = oldByType[type]?.shift();
             return reused ? makeBlock(type, reused) : makeBlock(type, { chords: `${detectRoot(s.key, "A")}m | F | C | G` });
           });
-          save();
-          syncUI();
+          save(); syncUI();
         };
         wrap.appendChild(btn);
       });
     }
 
     function renderSongTabs() {
-      const wrap = $("song-tabs");
-      wrap.innerHTML = "";
+      const wrap = $("song-tabs"); wrap.innerHTML = "";
       state.songs.forEach((s, idx) => {
         const fullTitle = (s.title || trackLabel(idx)).trim();
         const code = formFromBlocks(s.blocks) || "CUSTOM";
         const btn = document.createElement("button");
         btn.className = `song-tab ${s.id === currentSong().id ? "active" : ""}`;
-        btn.title = `${trackLabel(idx)} • ${fullTitle} • ${code} (${s.blocks.length})`;
+        btn.title = `${trackLabel(idx)} • ${fullTitle} • ${code}`;
         btn.textContent = fullTitle;
         btn.onclick = () => { state.activeId = s.id; save(); syncUI(); };
         wrap.appendChild(btn);
@@ -959,22 +747,12 @@
       container.innerHTML = "";
       const parsed = parseChordInput(block.chords, detectRoot(currentSong().key, "A"));
       if (!parsed.isSingle) return;
-      const recs = [
-        ...buildBarRecommendations(parsed.root, parsed.kind, 4).slice(0, 1),
-        ...buildBarRecommendations(parsed.root, parsed.kind, 6).slice(0, 1),
-        ...buildBarRecommendations(parsed.root, parsed.kind, 8).slice(0, 1)
-      ];
-      recs.forEach((seq, idx) => {
-        const bars = [4, 6, 8][idx];
+      [4, 6, 8].forEach(bars => {
+        const seq = buildBarRecommendations(parsed.root, parsed.kind, bars)[0];
+        if (!seq) return;
         const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chord-hint-btn";
-        btn.textContent = `${bars}b: ${seq}`;
-        btn.onclick = () => {
-          block.chords = seq;
-          save();
-          renderBlocks();
-        };
+        btn.type = "button"; btn.className = "chord-hint-btn"; btn.textContent = `${bars}b: ${seq}`;
+        btn.onclick = () => { block.chords = seq; save(); renderBlocks(); };
         container.appendChild(btn);
       });
     }
@@ -982,129 +760,53 @@
     function renderBlocks() {
       closePopover();
       const s = currentSong();
-      const wrap = $("blocks");
-      wrap.innerHTML = "";
+      const wrap = $("blocks"); wrap.innerHTML = "";
       $("form-code").textContent = formFromBlocks(s.blocks) || "-";
       $("block-count").textContent = s.blocks.length;
-
       s.blocks.forEach((b, i) => {
-        const el = document.createElement("div");
-        el.className = "block";
+        const el = document.createElement("div"); el.className = "block";
         const vocalOpts = VOCALS.map(v => `<option value="${v}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
         const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m}</option>`).join("");
-        const histBtns = [0, 1, 2].map(hIdx => {
-          const has = Boolean(b.history[hIdx]);
-          const active = b.lyrics === b.history[hIdx] && has;
-          return `<button data-hist="${hIdx}" class="${active ? "active-ver" : ""}" ${has ? "" : "disabled"}>v${hIdx + 1}</button>`;
-        }).join("");
-
+        const histBtns = [0, 1, 2].map(hIdx => `<button data-hist="${hIdx}" class="${b.lyrics === b.history[hIdx] && b.history[hIdx] ? "active-ver" : ""}" ${b.history[hIdx] ? "" : "disabled"}>v${hIdx + 1}</button>`).join("");
         el.innerHTML = `
           <div class="block-head">
             <strong>${i + 1}. ${b.type} (${TYPE_TO_CODE[b.type] || "V"})</strong>
             <div class="row">
               <button data-act="preset-1x" class="primary">1x Set</button>
-              <button data-act="up">↑</button>
-              <button data-act="down">↓</button>
-              <button data-act="shift-down">-1 Key</button>
-              <button data-act="shift-up">+1 Key</button>
+              <button data-act="up">↑</button><button data-act="down">↓</button>
+              <button data-act="shift-down">-1 Key</button><button data-act="shift-up">+1 Key</button>
               <button data-act="del">×</button>
             </div>
           </div>
           <div class="row">
-            <label>
-              <span class="label-row">Vocal Mode <button type="button" class="help-btn" data-help="vocal" data-idx="${i}">?</button></span>
-              <select class="b-vocal">${vocalOpts}</select>
-            </label>
-            <label>
-              <span class="label-row">Mood AI <button type="button" class="help-btn" data-help="mood-ai" data-idx="${i}">?</button></span>
-              <select class="b-mood">${moodOpts}</select>
-            </label>
-            <label>
-              <span class="label-row">Tag / Mood <button type="button" class="help-btn" data-help="tag-mood" data-idx="${i}">?</button></span>
-              <input class="b-tag" value="${(b.tag || "").replace(/"/g, "&quot;")}" />
-            </label>
-            <label>
-              <span class="label-row">Chord <button type="button" class="help-btn" data-help="chords" data-idx="${i}">?</button></span>
-              <input class="b-chords" value="${(b.chords || "").replace(/"/g, "&quot;")}" />
-            </label>
+            <label><span class="label-row">Vocal Mode <button type="button" class="help-btn" data-help="vocal" data-idx="${i}">?</button></span><select class="b-vocal">${vocalOpts}</select></label>
+            <label><span class="label-row">Mood AI <button type="button" class="help-btn" data-help="mood-ai" data-idx="${i}">?</button></span><select class="b-mood">${moodOpts}</select></label>
+            <label><span class="label-row">Tag / Mood <button type="button" class="help-btn" data-help="tag-mood" data-idx="${i}">?</button></span><input class="b-tag" value="${(b.tag || "").replace(/"/g, "&quot;")}" /></label>
+            <label><span class="label-row">Chord <button type="button" class="help-btn" data-help="chords" data-idx="${i}">?</button></span><input class="b-chords" value="${(b.chords || "").replace(/"/g, "&quot;")}" /></label>
           </div>
           <div class="chord-hints"></div>
           <textarea class="b-lyrics" placeholder="${b.type === "Solo" ? "(instrumental / guitar lead)" : `Lirik ${b.type}...`}">${b.lyrics || ""}</textarea>
           <div class="ai-bar ${state.hideAI ? "hidden" : ""}">
             <button data-act="copy-ai" class="primary">Copy Prompt AI</button>
             <button data-act="paste-ai">Paste Hasil AI</button>
-            <span class="sub">Riwayat:</span>
-            ${histBtns}
-          </div>
-        `;
-
+            <span class="sub">Riwayat:</span>${histBtns}
+          </div>`;
         const hintsWrap = el.querySelector(".chord-hints");
         renderChordHints(hintsWrap, b);
-
         el.querySelector(".b-vocal").onchange = (e) => { b.vocal = e.target.value; save(); };
         el.querySelector(".b-mood").onchange = (e) => { b.mood = e.target.value; save(); };
         el.querySelector(".b-tag").oninput = (e) => { b.tag = e.target.value; save(); };
-        el.querySelector(".b-chords").oninput = (e) => {
-          b.chords = e.target.value;
-          save();
-          renderChordHints(hintsWrap, b);
-        };
-        el.querySelector(".b-lyrics").oninput = (e) => {
-          b.lyrics = e.target.value;
-          if (b.lyrics.trim()) {
-            b.history = [b.lyrics, ...b.history.filter(x => x !== b.lyrics)].slice(0, 3);
-          }
-          save();
-        };
-
-        el.querySelector('[data-act="preset-1x"]').onclick = () => {
-          const p = ONE_CLICK_PRESETS[b.type] || ONE_CLICK_PRESETS.Verse;
-          b.vocal = p.vocal;
-          b.mood = p.mood;
-          b.tag = p.tag;
-          save();
-          renderBlocks();
-          toastMsg(`1x Set ${b.type} diterapkan`);
-        };
-        el.querySelector('[data-act="up"]').onclick = () => {
-          if (i > 0) { [s.blocks[i - 1], s.blocks[i]] = [s.blocks[i], s.blocks[i - 1]]; save(); syncUI(); }
-        };
-        el.querySelector('[data-act="down"]').onclick = () => {
-          if (i < s.blocks.length - 1) { [s.blocks[i + 1], s.blocks[i]] = [s.blocks[i], s.blocks[i + 1]]; save(); syncUI(); }
-        };
+        el.querySelector(".b-chords").oninput = (e) => { b.chords = e.target.value; save(); renderChordHints(hintsWrap, b); };
+        el.querySelector(".b-lyrics").oninput = (e) => { b.lyrics = e.target.value; if (b.lyrics.trim()) b.history = [b.lyrics, ...b.history.filter(x => x !== b.lyrics)].slice(0, 3); save(); };
+        el.querySelector('[data-act="preset-1x"]').onclick = () => { const p = ONE_CLICK_PRESETS[b.type] || ONE_CLICK_PRESETS.Verse; Object.assign(b, p); save(); renderBlocks(); toastMsg(`1x Set ${b.type} diterapkan`); };
+        el.querySelector('[data-act="up"]').onclick = () => { if (i > 0) { [s.blocks[i - 1], s.blocks[i]] = [s.blocks[i], s.blocks[i - 1]]; save(); syncUI(); } };
+        el.querySelector('[data-act="down"]').onclick = () => { if (i < s.blocks.length - 1) { [s.blocks[i + 1], s.blocks[i]] = [s.blocks[i], s.blocks[i + 1]]; save(); syncUI(); } };
         el.querySelector('[data-act="shift-down"]').onclick = () => { b.chords = shiftChord(b.chords, -1); save(); renderBlocks(); };
         el.querySelector('[data-act="shift-up"]').onclick = () => { b.chords = shiftChord(b.chords, 1); save(); renderBlocks(); };
         el.querySelector('[data-act="del"]').onclick = () => { s.blocks.splice(i, 1); save(); syncUI(); };
-
-        el.querySelector('[data-act="copy-ai"]').onclick = () => {
-          const prompt = [
-            `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${trackLabel(currentIndex())}, ${s.bpm}, Key ${s.key}, Form ${formFromBlocks(s.blocks)}).`,
-            `Style: ${s.style}`,
-            `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${cleanChordsForSuno(b.chords)}`,
-            b.lyrics.trim() ? `Draft saat ini:\n${b.lyrics.trim()}` : "Belum ada draft."
-          ].join("\n");
-          copy(prompt, `Prompt AI ${b.type} tersalin`);
-        };
-
-        el.querySelector('[data-act="paste-ai"]').onclick = () => {
-          pasteTargetIndex = i;
-          $("paste-meta").textContent = `${trackLabel(currentIndex())} • Blok ${i + 1}. ${b.type} (${b.mood})`;
-          $("paste-input").value = "";
-          $("paste-modal").classList.add("open");
-          $("paste-input").focus();
-        };
-
-        el.querySelectorAll("[data-hist]").forEach(hb => {
-          hb.onclick = () => {
-            const idx = Number(hb.dataset.hist);
-            if (b.history[idx]) {
-              b.lyrics = b.history[idx];
-              save();
-              renderBlocks();
-            }
-          };
-        });
-
+        el.querySelector('[data-act="copy-ai"]').onclick = () => copy([`Buatkan/perbaiki lirik blok ${i + 1}. ${b.type} "${s.title}" (${s.bpm}, Key ${s.key}, Form ${formFromBlocks(s.blocks)}).`, `Style: ${s.style}`, `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${cleanChordsForSuno(b.chords)}`, b.lyrics.trim() ? `Draft:\n${b.lyrics.trim()}` : "Belum ada draft."].join("\n"), `Prompt AI ${b.type} tersalin`);
+        el.querySelector('[data-act="paste-ai"]').onclick = () => { pasteTargetIndex = i; $("paste-meta").textContent = `${trackLabel(currentIndex())} • Blok ${i + 1}. ${b.type}`; $("paste-input").value = ""; $("paste-modal").classList.add("open"); $("paste-input").focus(); };
+        el.querySelectorAll("[data-hist]").forEach(hb => { hb.onclick = () => { const idx = Number(hb.dataset.hist); if (b.history[idx]) { b.lyrics = b.history[idx]; save(); renderBlocks(); } }; });
         wrap.appendChild(el);
       });
     }
@@ -1112,177 +814,74 @@
     function updateKeySyncBadge(s) {
       const badge = $("key-sync-badge");
       const songRoot = detectRoot(s.key, "");
-      if (!songRoot) {
-        badge.className = "badge warn";
-        badge.textContent = "Key kosong";
-        return;
-      }
+      if (!songRoot) { badge.className = "badge warn"; badge.textContent = "Key kosong"; return; }
       const keyIdx = NOTES.indexOf(songRoot);
-      const isMinor = /m(?!aj)/i.test(s.key || "");
-      // Derajat diatonis kasar dalam semitone relatif root lagu
-      const allowedOffsets = isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
-      const allowed = new Set(allowedOffsets.map(o => NOTES[(keyIdx + o) % 12]));
-
-      const checkBlocks = s.blocks.filter(b => ["Intro", "Verse", "Chorus"].includes(b.type));
-      let mismatches = [];
-      checkBlocks.forEach(b => {
-        const clean = cleanChordsForSuno(b.chords);
-        clean.split("|").forEach(tok => {
+      const allowed = new Set((/m(?!aj)/i.test(s.key || "") ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11]).map(o => NOTES[(keyIdx + o) % 12]));
+      const mismatches = [];
+      s.blocks.filter(b => ["Intro", "Verse", "Chorus"].includes(b.type)).forEach(b => {
+        cleanChordsForSuno(b.chords).split("|").forEach(tok => {
           const base = tok.trim().split("/")[0];
           const m = base.match(/^([A-Ga-g][#b]?)/);
-          if (m) {
-            const norm = normalizeNote(m[1]);
-            if (norm && !allowed.has(norm)) mismatches.push(`${b.type}:${base}`);
-          }
+          const norm = m ? normalizeNote(m[1]) : "";
+          if (norm && !allowed.has(norm)) mismatches.push(`${b.type}:${base}`);
         });
       });
-
-      if (mismatches.length === 0) {
-        badge.className = "badge ok";
-        badge.textContent = `Key ${s.key}: Nyambung ✓`;
-      } else {
-        badge.className = "badge warn";
-        badge.textContent = `Cek Key (${mismatches[0]}) ⚠`;
-        badge.title = `Akor di luar keluarga ${s.key}: ${[...new Set(mismatches)].join(", ")}`;
-      }
+      badge.className = mismatches.length ? "badge warn" : "badge ok";
+      badge.textContent = mismatches.length ? `Cek Key (${mismatches[0]}) ⚠` : `Key ${s.key}: Nyambung ✓`;
     }
 
     function renderOut() {
       const s = currentSong();
       updateKeySyncBadge(s);
-
       const styleBase = [s.style.trim(), s.bpm.trim(), s.key && `Key ${s.key.trim()}`].filter(Boolean).join(", ");
       const styleFinal = (state.mode === "B" ? `${styleBase}, explosive final lift, wider stereo` : styleBase).slice(0, 1000);
       $("out-style").value = styleFinal;
       $("style-len").textContent = `${styleFinal.length} / 1000`;
-
-      const hitBleed = /\b(humming|hum|whisper|dj|scratch)\b/i.test(s.style);
-      $("bleed-warn").textContent = hitBleed ? "Ada kata vokal/efek di Style — hati-hati bocor ke vokal utama." : "";
-
+      $("bleed-warn").textContent = /\b(humming|hum|whisper|dj|scratch)\b/i.test(s.style) ? "Ada kata vokal/efek di Style — cek bocor vokal." : "";
       const lastChorusIdx = s.blocks.map(x => x.type).lastIndexOf("Chorus");
       const liftSteps = Number(state.liftSteps) || 2;
-      const lyricsOut = s.blocks.map((b, i) => {
+      $("out-lyrics").value = s.blocks.map((b, i) => {
         const isLastChorus = state.mode === "B" && b.type === "Chorus" && i === lastChorusIdx;
-        const cleanCh = cleanChordsForSuno(b.chords);
-        const ch = isLastChorus ? shiftChord(cleanCh, liftSteps) : cleanCh;
+        const ch = isLastChorus ? shiftChord(cleanChordsForSuno(b.chords), liftSteps) : cleanChordsForSuno(b.chords);
         const vocalTag = b.type !== "Solo" && b.vocal && b.vocal !== "Default" ? b.vocal : "";
         const meta = [vocalTag, b.tag, ch && `chords: ${ch}`, isLastChorus && `key lift +${liftSteps}`].filter(Boolean).join(" | ");
-        const body = (b.lyrics || "").trim() || (b.type === "Solo" ? "(guitar solo / instrumental)" : "(instrumental)");
-        return `[${b.type}${meta ? ` | ${meta}` : ""}]\n${body}`;
+        return `[${b.type}${meta ? ` | ${meta}` : ""}]\n${(b.lyrics || "").trim() || (b.type === "Solo" ? "(guitar solo / instrumental)" : "(instrumental)")}`;
       }).join("\n\n");
-      $("out-lyrics").value = lyricsOut;
     }
 
-    function toastMsg(msg) {
-      $("toast").textContent = msg;
-      setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 1600);
-    }
+    function toastMsg(msg) { $("toast").textContent = msg; setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 1600); }
+    async function copy(text, msg) { try { await navigator.clipboard.writeText(text); } catch (_) {} toastMsg(msg); }
 
-    async function copy(text, msg) {
-      try { await navigator.clipboard.writeText(text); } catch (_) {}
-      toastMsg(msg);
-    }
-
-    $("track-prefix").addEventListener("input", () => {
-      state.trackPrefix = $("track-prefix").value;
-      save();
-      renderSongTabs();
-    });
-
-    $("title").addEventListener("input", () => {
-      const s = currentSong();
-      s.title = $("title").value;
-      save();
-      renderSongTabs();
-    });
-
-    ["bpm", "key", "style"].forEach(id => {
-      $(id).addEventListener("input", () => {
-        const s = currentSong();
-        s[id] = $(id).value;
-        save();
-      });
-    });
-
-    document.querySelectorAll("[data-add]").forEach(btn => {
-      btn.onclick = () => {
-        const s = currentSong();
-        s.blocks.push(makeBlock(btn.dataset.add));
-        save();
-        syncUI();
-      };
-    });
-
+    $("track-prefix").addEventListener("input", () => { state.trackPrefix = $("track-prefix").value; save(); renderSongTabs(); });
+    $("title").addEventListener("input", () => { currentSong().title = $("title").value; save(); renderSongTabs(); });
+    ["bpm", "key", "style"].forEach(id => $(id).addEventListener("input", () => { currentSong()[id] = $(id).value; save(); renderStylePresets(); }));
+    document.querySelectorAll("[data-add]").forEach(btn => { btn.onclick = () => { currentSong().blocks.push(makeBlock(btn.dataset.add)); save(); syncUI(); }; });
     $("btn-toggle-ai").onclick = () => { state.hideAI = !state.hideAI; save(); syncUI(); };
     $("mode-a").onclick = () => { state.mode = "A"; save(); syncUI(); };
     $("mode-b").onclick = () => { state.mode = "B"; save(); syncUI(); };
-    document.querySelectorAll(".lift-pill").forEach(btn => {
-      btn.onclick = () => {
-        state.liftSteps = Number(btn.dataset.lift);
-        save();
-        syncUI();
-        toastMsg(`Take B lift: +${state.liftSteps} semitone`);
-      };
-    });
+    document.querySelectorAll(".lift-pill").forEach(btn => { btn.onclick = () => { state.liftSteps = Number(btn.dataset.lift); save(); syncUI(); toastMsg(`Take B lift: +${state.liftSteps} semitone`); }; });
 
-    $("btn-add-song").onclick = () => {
-      const n = state.songs.length + 1;
-      const id = `song-${Date.now()}`;
-      state.songs.push({
-        id,
-        title: `Untitled ${String(n).padStart(2, "0")}`,
-        bpm: "100 BPM",
-        key: "Am",
-        style: currentSong().style,
-        blocks: blocksFromForm("IVCO")
-      });
-      state.activeId = id;
-      save();
-      syncUI();
-    };
-
-    $("btn-dup-song").onclick = () => {
-      const cur = currentSong();
-      const id = `song-${Date.now()}`;
-      const copySong = JSON.parse(JSON.stringify(cur));
-      copySong.id = id;
-      copySong.title = `${cur.title || "Track"} (Copy)`;
-      state.songs.push(copySong);
-      state.activeId = id;
-      save();
-      syncUI();
-    };
-
-    $("btn-del-song").onclick = () => {
-      if (state.songs.length <= 1) return;
-      state.songs = state.songs.filter(s => s.id !== currentSong().id);
-      state.activeId = state.songs[0].id;
-      save();
-      syncUI();
-    };
+    $("btn-add-song").onclick = () => { const id = `song-${Date.now()}`; state.songs.push({ id, title: `Untitled ${String(state.songs.length + 1).padStart(2, "0")}`, bpm: "100 BPM", key: "Am", style: currentSong().style, blocks: blocksFromForm("IVCO") }); state.activeId = id; save(); syncUI(); };
+    $("btn-dup-song").onclick = () => { const cur = currentSong(), id = `song-${Date.now()}`, copySong = JSON.parse(JSON.stringify(cur)); copySong.id = id; copySong.title = `${cur.title || "Track"} (Copy)`; state.songs.push(copySong); state.activeId = id; save(); syncUI(); };
+    $("btn-del-song").onclick = () => { if (state.songs.length <= 1) return; state.songs = state.songs.filter(s => s.id !== currentSong().id); state.activeId = state.songs[0].id; save(); syncUI(); };
 
     $("btn-export").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const payload = { version: "3.1", stylePresets: state.stylePresets, trackPrefix: state.trackPrefix, liftSteps: state.liftSteps, songs: state.songs };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "beatdrenaline-studio-v3.0.json";
-      a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = "beatdrenaline-studio-v3.1.json"; a.click(); URL.revokeObjectURL(url);
     };
-
     $("btn-import").onclick = () => $("file-import").click();
     $("file-import").onchange = (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
         try {
           const data = JSON.parse(String(r.result || ""));
           if (Array.isArray(data.songs) && data.songs.length) {
-            state = { ...defaultState(), ...data };
-            save();
-            syncUI();
+            state = { ...defaultState(), ...data, stylePresets: Array.isArray(data.stylePresets) && data.stylePresets.length ? data.stylePresets : state.stylePresets };
+            state.songs.forEach(s => { s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b)); });
+            save(); syncUI(); toastMsg("JSON v3.1 di-import");
           }
         } catch (_) {}
       };
@@ -1292,18 +891,10 @@
     $("paste-cancel").onclick = () => { $("paste-modal").classList.remove("open"); pasteTargetIndex = null; };
     $("paste-save").onclick = () => {
       if (pasteTargetIndex === null) return;
-      const b = currentSong().blocks[pasteTargetIndex];
-      const text = $("paste-input").value.trim();
-      if (b && text) {
-        b.lyrics = text;
-        b.history = [text, ...b.history.filter(x => x !== text)].slice(0, 3);
-        save();
-        renderBlocks();
-      }
-      $("paste-modal").classList.remove("open");
-      pasteTargetIndex = null;
+      const b = currentSong().blocks[pasteTargetIndex], text = $("paste-input").value.trim();
+      if (b && text) { b.lyrics = text; b.history = [text, ...b.history.filter(x => x !== text)].slice(0, 3); save(); renderBlocks(); }
+      $("paste-modal").classList.remove("open"); pasteTargetIndex = null;
     };
-
     $("copy-style").onclick = () => copy($("out-style").value, "Style tersalin");
     $("copy-lyrics").onclick = () => copy($("out-lyrics").value, "Lirik tersalin");
     $("copy-all").onclick = () => copy(`TRACK: ${trackLabel(currentIndex())}\nTITLE: ${currentSong().title}\nFORM: ${formFromBlocks(currentSong().blocks)}\nSTYLE: ${$("out-style").value}\n\n${$("out-lyrics").value}`, "Semua tersalin");
