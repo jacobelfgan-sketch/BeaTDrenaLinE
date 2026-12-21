@@ -117,8 +117,6 @@
     .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
     .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
     .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
-    .badge-ok { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-    .badge-ok.ready { border-color: var(--ok); color: var(--ok); font-weight: 600; }
     .hidden { display: none !important; }
     .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
     #toast-title, #toast-lyrics { display: none !important; }
@@ -320,40 +318,16 @@
       <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
     </section>
 
-    <!-- BAGIAN 4: CHORD & TRANSISI -->
+    <!-- BAGIAN 4: 17 KOLOM CHORD PER ALUR (KHUSUS CHORD) -->
     <section id="cart-chord" class="card hidden">
       <div class="row">
-        <strong>Bagian 4 — Integrasi Progresi &amp; Transisi Blok</strong>
-        <span class="counter" id="ce-p4-status">Sinkron siap</span>
+        <strong>Bagian 4 — Chord per Alur (17 Blok)</strong>
+        <span class="counter" id="ce-p4-status">17 Kolom Chord</span>
       </div>
-      <div class="sub">Menghubungkan chord antar bagian aransemen sebelum dikirim ke kertas jadi di 5. Prompt.</div>
-
-      <div class="grid2">
-        <label>Root / Key
-          <select id="ce-key">
-            <option value="Em" selected>Em</option>
-            <option value="Dm">Dm</option>
-            <option value="Am">Am</option>
-            <option value="Cm">Cm</option>
-            <option value="Bm">Bm</option>
-            <option value="F#m">F#m</option>
-          </select>
-        </label>
-        <label>Chord Verse
-          <input id="ce-verse-chords" type="text" value="Em | C | G | D" />
-        </label>
-        <label>Chord Chorus
-          <input id="ce-chorus-chords" type="text" value="C | G | D | Em" />
-        </label>
-        <label>Catatan Transisi
-          <input id="ce-transition" type="text" value="Stop-start riff + clean arpeggio fill sebelum masuk chorus" />
-        </label>
-      </div>
-
+      <div id="ce-chord-grid" class="grid2"></div>
       <div class="row" style="justify-content:flex-start;">
         <button type="button" class="btn ok" id="btn-send-p4">Kirim Hasil Bagian 4 → Bagian 5</button>
-        <button type="button" class="btn" id="ce-pull-keranjang">Ambil Judul &amp; BPM (1–2)</button>
-        <button type="button" class="btn ghost" id="ce-reset-p4">Reset Bagian 4</button>
+        <button type="button" class="btn ghost" id="ce-reset-p4">Kosongkan</button>
       </div>
     </section>
 
@@ -400,7 +374,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
+    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V6";
     const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
     const NONE = "None";
 
@@ -420,333 +394,86 @@
     const LANG_LIST = ["Indonesia","English","Jawa","China (Mandarin)","Melayu","Rusia","Arab"];
 
     const GENRE_VOCAB_1000 = {
-      nuMetalAggressive: [
-        "barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat",
-        "piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji",
-        "borgol","gembok","tinju","kepalan","tameng","pedang","belati","keris","peluru","selongsong",
-        "mesiu","ledak-keras","api-marah","bara-dendam","benturan","sengketa","gugatan","vonis","dakwaan","gebrakan",
-        "komando","panji","barisan","teriakan","simpul","perlawanan","jebol","dobrak","hantam","patahkan",
-        "gulingkan","tumbangkan","terobos","obrak","gilas","pacu","sentak","koyak","hajar","tikam",
-        "hadang","rebut","rampas","kuasai","taklukkan","tundukkan","injak","lumatkan","luluhlantakkan","potong",
-        "iris","gores","sayat","garang","liar","keras","membara","tak-gentar","bengis","tebal",
-        "lantang","beringas","buas","ganas","kejam","sadis","mematikan","mencekam","panik","utuh-kuat",
-        "keras-kepala","kunci-mati","gas-penuh","tanpa-rem","tanpa-ampun","di-luar-kendali","sampai-ke-akar","penuh-tekanan","rahang-terkunci","urat-menegang",
-        "api-sekam","ledak-drop","sikat-habis","tancap-gas","hantam-balik","lawan-arus","pecah-blok","tabrak-pagar","kawat-berduri","serbu-depan",
-        "gempur-total","raung-besi","dentum-nadi","gelegar-dinding","sorak-liar","amarah-murni","dendam-lama","murka-bangkit","sumpah-darah","ikrar-keras",
-        "geram-pekat","taring-tajam","cakar-besi","pukulan-telak","ledakan-awal","hantaman-akhir","suara-sirene","deru-piston","api-terbakar","bara-panas",
-        "retak-beton","pecah-kaca","hancur-lebur","remuk-redam","berantakan","kacau-balau","semrawut","terkunci-rapat","siaga-tempur","garis-depan",
-        "zona-merah","medan-tempur","adu-jotos","adu-nyali","tanpa-mundur","tanpa-tawar","sumbu-pendek","ledak-mendadak","serang-balik","tahan-banting",
-        "kokoh-baja","tegar-liar","berapi-api","menggelegar","nyaring-tajam","penuh-gejolak","darah-mendidih","napas-memburu","mata-menyala","kepalan-baja",
-        "jaringan-keras","blok-baja","palu-godam","tuas-tekan","katup-pecah","kopling-jebol","rpm-tinggi","distorsi-liar","feedback-tajam","sub-menggelegar",
-        "snare-hantam","kick-padat","riff-tebal","groove-kasar","chant-massa","teriak-bebas","saut-menyahut","adu-vokal","teriakan-sakit","geraman-bawah",
-        "tumbang-lawan","bangkit-lagi","kalah-bukan-akhir","menang-mutlak","rebut-takhta","bakar-jembatan","putus-rantai","lepas-borgol","buka-pintu","robohkan-tembok",
-        "kobar-dendam","api-perlawanan","nyala-marah","bara-tempur","suara-jalanan","jiwa-petarung","mental-baja","hati-cadas","tulang-besi","darah-juara",
-        "hantam-batas","tembus-blokade","pecah-keheningan","guncang-panggung","getar-lantai","gebrak-meja","tolak-tunduk","lawan-penindas","bantah-aturan","bongkar-palsu",
-        "kuliti-topeng","robek-naskah","hapus-jejak","kubur-ragu","bakar-sisa","sikat-habis","tuntas-keras","tak-terhentikan","liar-takluk","garang-abadi",
-        "gelombang-keras","arus-panas","tegangan-tinggi","percikan-api","bunga-bara","abu-panas","jelaga-hitam","asap-tebal","kabut-mesiu","bau-besi",
-        "keringat-perang","luka-juara","parut-bangga","tato-waktu","catatan-perih","saksi-bisu","vonis-keras","keputusan-mutlak","akhir-pertarungan","awal-kemenangan"
-      ],
-      altRockMelancholic: [
-        "retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema",
-        "dinding","jeda","asap","lampu","parut","cermin","rindu","batas","sunyi","hening",
-        "sekat","palung","resah","lelah","sesak","ingatan","bekas","kemelut","diam","beban",
-        "gerhana","orbit","bayangan","naskah","detak","denyut","tombak","angin","hujan","tembok",
-        "reruntuh","duri","suar","lantai","langit","malam","fajar","cahaya","kegelapan","arwah",
-        "bayu","debur","ombak","karang","tebing","pasir","tanah","batu","kunci","pintu",
-        "jendela","arang","gaung","resonansi","getaran","tempo","birama","misteri","rahasia","saksi",
-        "tatapan","air-mata","peluh","urat","tulang","rusuk","dada","pundak","langkah","arah",
-        "tujuan","dermaga","muara","sungai","kemarau","kekeringan","lumut","puing","kota","lorong",
-        "kamar","atap","tangga","embun","awan","mendung","detik","jam","hari","kenangan",
-        "nostalgia","cemburu","kecewa","ampun","maaf","pasrah","tabah","sabar","aib","noda",
-        "cela","fitnah","hujatan","rapuh","kelam","getir","lirih","terkunci","sendu","usang",
-        "pekat","tumpul","lebam","hampa","pucat","kusam","suram","temaram","samar","kabur",
-        "buram","jernih","bening","bersih","lusuh","tua","dingin-beku","redup","tenang","senyap",
-        "bisu","rindu-dendam","sadar","lupa","ingat","ragu","bimbang","menahan","mengikis","mengurai",
-        "menghantui","meredam","mengenang","memikul","menyesak","mencari","menutup","mengulang","menyimpan","menelan",
-        "membekukan","menyekap","memanggil","meninggalkan","mengaburkan","memudarkan","menghilangkan","melenyapkan","mengubur","menggores",
-        "menyayat","mengobati","memulihkan","menyembuhkan","menghilang","lenyap","padam","mati","layu","gugur",
-        "rontok","roboh","ambruk","tenggelam","mengakui","menyadari","memahami","di-balik-tirai","saat-semua-diam","sisa-malam",
-        "tanpa-sempat-pamit","di-ujung-jalan","belum-selesai","di-ujung-penantian","sisa-napas","keping-kaca","pecahan-malam","bayang-kelam","suara-hati","denyut-nadi",
-        "jejak-waktu","sisa-bara","kabut-pagi","langit-senja","pintu-keluar","jalan-buntu","reruntuh-kota","simpul-takdir","mata-elankoli","langit-retak",
-        "malam-sunyi","lembah-sunyi","jurang-dalam","luka-lama","parut-sunyi","rindu-hampa","janji-palsu","waktu-berlalu","jam-berdetak","bayang-masa",
-        "sepi-menusuk","dingin-malam","angin-lalu","hujan-rindu","daun-jatuh","ranting-kering","akar-terikat","tanah-basah","kaca-retak","cermin-buram",
-        "suara-pelan","bisik-luka","napas-berat","dada-sesak","mata-lelah","langkah-goyah","pulang-tanpa-arah","hilang-di-kabut","tersesat-di-waktu","tak-kembali",
-        "terjaga-malam","mimpi-buruk","bayang-sendiri","luka-terbuka","perih-menetap","sunyi-abadi","tenang-semu","damai-hilang","akhir-cerita","awal-sepi"
-      ],
-      acousticSoulful: [
-        "fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah",
-        "senandung","pantai","lembah","cahaya","rumah","surya","muara","sungai","aliran","padang",
-        "hutan","rimba","pohon","akar","daun","ranting","dahan","semak","mata-air","awan",
-        "pagi","siang","senja","bulan","bintang","langit-biru","tanah-air","peta","kompas","sauh",
-        "kapal","pelabuhan","ombak-tenang","pasir-putih","bukit","cerita","syair","sajak","bait","rima",
-        "catatan","petuah","amanat","nasihat","janji","ikrar","doa","mimpi","angan","ikhlas",
-        "tabah","sabar","gigih","ulet","wibawa","kehormatan","sorak","tepuk","hangat","jernih",
-        "tenang","tulus","utuh","damai","lembut","bening","teduh","terang","benderang","segar",
-        "teratur","rapi","luas","dalam","tinggi","halus","ringan","sadar","ingat","yakin",
-        "pasti","mungkin","nyata","asli","murni","suci","mulia","jujur","setia","adil",
-        "bijak","cerdas","pintar","lincah","menuntun","menyinari","merajut","memulihkan","menjaga","menjawab",
-        "memanggil","menghangatkan","menyambut","membangunkan","menghidupkan","mengukir","membangun","menyusun","menjalin","menguatkan",
-        "memperkokoh","mempertegas","memperjelas","memperluas","memperdalam","memperpanjang","menemukan","merakit","hidup","tumbuh",
-        "berkembang","mekar","berdiri","bertahan","menyelamatkan","memerdekakan","membebaskan","bertemu","menyatu","berdamai",
-        "mengakui","memahami","di-ujung-penantian","menuju-pulang","dalam-satu-napas","di-bawah-langit","tanpa-ragu-lagi","pelan-tapi-pasti","jiwa-bebas","fajar-baru",
-        "api-suci","puncak-gunung","mata-angin","garis-finish","cahaya-pagi","angin-sepoi","embun-pagi","surya-terbit","pelangi-senja","rumah-hati",
-        "pelukan-hangat","tangan-terbuka","jalan-terang","pintu-harapan","suara-damai","nyanyian-jiwa","rindu-pulang","kisah-abadi","jejak-indah","senyum-tulus",
-        "langkah-pasti","napas-lega","hati-terbuka","jiwa-tenang","cinta-sejati","kasih-sayang","persahabatan","kebersamaan","syukur-dalam","doa-ibu",
-        "restu-ayah","warisan-baik","lentera-kecil","cahaya-lilin","api-unggun","malam-hangat","kopi-pagi","cerita-lama","album-foto","surat-kecil",
-        "kunci-rumah","halaman-luas","pohon-rindang","bunga-mekar","burung-pagi","suara-air","desau-angin","irama-pelan","petikan-senar","dawai-harapan",
-        "nada-rindu","harmoni-jiwa","paduan-suara","koor-hangat","akhir-manis","fajar-menjanjikan","hari-esok","cakrawala-cerah","laut-teduh","langit-terbuka",
-        "iman-kokoh","harapan-baru","semangat-hidup","cahaya-penuntun","jalan-lurus","tujuan-jelas","langkah-berani","hati-bersih","jiwa-merdeka","damai-sejati",
-        "nyala-harapan","bara-kehidupan","api-semangat","terang-abadi","salam-hangat","pulang-selamat","sampai-tujuan","berkah-waktu","waktu-baik","masa-depan",
-        "cerita-baru","lembaran-putih","kertas-kosong","tinta-jujur","bait-syukur","lagu-pulang","senandung-damai","kidung-pagi","gema-kasih","abdi-cinta",
-        "tumbuh-bersama","mekar-kembali","kuat-kembali","utuh-kembali","bersinar-lagi","menang-bersama","damai-selamanya","abadi-di-hati","terkenang-indah","selalu-ada"
-      ],
-      electronicEnergetic: [
-        "frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak",
-        "spektrum","voltase","grid","cahaya","resonansi","getaran","tempo","birama","jeda","ketukan",
-        "energi","impuls","fase","modulasi","filter","synth","bassline","drop","strobo","laser",
-        "neon","krom","digital","siber","matriks","koordinat","vektor","akselerasi","momentum","sinkron",
-        "loop","sekuens","arsitektur","dimensi","horizon","kawah","petir","gerhana","meteor","eter",
-        "angkasa","ruang","waktu","kecepatan","arus","daya","tegangan","kutub","magnet","radiasi",
-        "foton","partikel","kuantum","radar","sonar","telemetri","protokol","kode","sinyal-kuat","detak-cepat",
-        "tajam","berdenyut","liar","terang","mendidih","presisi","cepat","kilat-cepat","aktif","siaga",
-        "tegang","padat","penuh","teratur","rapi","luas","dalam","tinggi","lincah","gesit",
-        "tangkas","cekatan","modern","baru","tajam-berlapis","berkilau","menggelegar","memacu","mengalirkan","menggetarkan",
-        "menerobos","meledakkan","menyalakan","mengunci","memantulkan","menyinari","menerangi","menggulung","menyapu","memuncak",
-        "berputar","berbalik","melayang","terbang","menukik","menyatu","beradu","menggilir","merakit","memperjelas",
-        "memperluas","mempercepat","menghubungkan","memindai","mengolah","menembus","menggema","naik-ke-puncak","tanpa-jeda","di-luar-batas",
-        "sinkron-penuh","pecah-di-drop","terus-berputar","titik-nol","garis-depan","arus-deras","gelombang-tinggi","frekuensi-liar","denyut-malam","sinyal-gelap",
-        "lampu-kota","neon-malam","bayang-digital","suara-masa","detak-jantung","pulse-keras","kick-tebal","sub-dalam","hi-hat-tajam","snare-pecah",
-        "synth-lebar","pad-gelap","arp-cepat","riser-naik","impact-keras","reverse-fx","glitch-halus","stutter-ritmis","vocal-chop","chop-dinamis",
-        "phase-shift","stereo-lebar","sidechain-kuat","master-padat","loudness-tinggi","dinamis-tajam","transien-cepat","oktaf-tinggi","harmonik-tajam","noise-bersih",
-        "sweep-turun","build-up","climax-drop","after-hours","midnight-run","club-pulse","warehouse","rave-grid","acid-line","tekno-gelap",
-        "trance-naik","house-groove","garage-beat","breakbeat","drum-n-bass","dub-berat","future-bass","electro-clash","synthwave","darksynth",
-        "cyberpunk","grid-runner","sky-signal","night-drive","turbo-mode","overdrive","hyper-beat","ultra-tempo","mega-drop","sonic-boom",
-        "shockwave","blast-wave","sound-wall","audio-storm","wave-rider","signal-lost","reconnected","boot-up","system-on","override",
-        "bypass","unlock","launch","ignite-grid","charge-up","full-power","max-output","peak-energy","zero-lag","instant-sync",
-        "echo-chamber","hall-pulse","void-signal","deep-space","star-orbit","nebula-glow","horizon-line","neon-rain","glass-city","tower-light",
-        "pulse-wave","sine-cut","saw-lead","square-hit","tri-synth","fm-bell","sub-rumble","kick-boom","clap-snap","rim-shot",
-        "endless-loop","infinite-mix","final-drop","lights-out","dawn-signal","grid-locked","ready-state","go-live","all-systems","beyond-limit"
-      ]
+      nuMetalAggressive: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat","piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji"],
+      altRockMelancholic: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"],
+      acousticSoulful: ["fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah","senandung","pantai","lembah","cahaya","rumah","surya"],
+      electronicEnergetic: ["frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak","spektrum","voltase","grid","cahaya"]
     };
 
     const GENRE_EXPRESSION_PROFILES = [
       {
-        match: ["Nu Metal", "Metal", "Metalcore", "Industrial Metal", "Rap Rock", "Hip-Hop", "Rap", "Punk", "Punk Rock", "Pop Punk"],
-        moods: ["Angry", "Defiant", "Rebellious", "Aggressive"],
-        nouns: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat","piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji"],
-        verbs: ["menggebrak","menghantam","mematahkan","mendobrak","menjebol","menggulingkan","menerjang","menggilas","memacu","menyentak","mengoyak","menghajar"],
-        adjs: ["garang","liar","keras","membara","tak-gentar","baja","bengis","tebal","lantang","beringas"],
-        phrases: ["di luar kendali","tanpa rem","sampai ke akar","di depan pintu","penuh tekanan","kunci mati","gas penuh"],
-        hooks: [
-          "Hantam {n1} sampai pecah, {n2} ini gak bakal tunduk!",
-          "Biar {n1} bergetar, {v} {n2} tanpa ampun!",
-          "Sikat {n1} {adj}, {phrase}!"
-        ]
+        match: ["Nu Metal","Metal","Metalcore","Industrial Metal","Rap Rock","Hip-Hop","Rap","Punk","Punk Rock","Pop Punk"],
+        nouns: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat"],
+        verbs: ["menggebrak","menghantam","mematahkan","mendobrak","menjebol","menggulingkan","menerjang","menggilas"],
+        adjs: ["garang","liar","keras","membara","tak-gentar","baja","bengis","tebal"],
+        phrases: ["di luar kendali","tanpa rem","sampai ke akar","di depan pintu","penuh tekanan"],
+        hooks: ["Hantam {n1} sampai pecah, {n2} ini gak bakal tunduk!", "Biar {n1} bergetar, {v} {n2} tanpa ampun!"]
       },
       {
-        match: ["Alternative Rock", "Post-Grunge", "Rock", "Alternative", "Grunge", "Hard Rock", "Classic Rock", "Modern Rock"],
-        moods: ["Melancholic", "Emotional", "Dark", "Haunting"],
-        nouns: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"],
-        verbs: ["menahan","mengikis","mengurai","menghantui","meredam","mengenang","memikul","menutup","menjawab","menyimpan"],
-        adjs: ["rapuh","kelam","sunyi","getir","lirih","terkunci","sendu","usang","pekat","tumpul"],
-        phrases: ["di balik tirai","saat semua diam","sisa malam","tanpa sempat pamit","di ujung jalan","belum selesai"],
-        hooks: [
-          "Di balik {n1} yang {adj}, {n2} tetap {v}!",
-          "Kita bukan {n1} yang hilang—{n2} ini masih bernyawa!",
-          "Jawab {n1} {adj}, {phrase}!"
-        ]
-      },
-      {
-        match: ["Acoustic", "Folk", "Country", "Classical", "Orchestral", "Cinematic", "Soul", "R&B", "Jazz", "Blues"],
-        moods: ["Hopeful", "Triumphant", "Emotional", "Nostalgic"],
-        nouns: ["fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah","senandung","pantai","lembah","cahaya","rumah","surya"],
-        verbs: ["menuntun","menyinari","merajut","memulihkan","menjaga","menjawab","memanggil","menghangatkan","menyambut"],
-        adjs: ["hangat","jernih","tenang","tulus","utuh","damai","lembut","bening","teduh"],
-        phrases: ["di ujung penantian","menuju pulang","dalam satu napas","di bawah langit","tanpa ragu lagi","pelan tapi pasti"],
-        hooks: [
-          "Meski {n1} redup, {n2} {adj} tetap menuntun pulang!",
-          "Dari {n1} ke {n2}, kita {v} tanpa kehilangan arah!",
-          "Bawa {n1} {adj}, {phrase}!"
-        ]
-      },
-      {
-        match: ["Electronic", "EDM", "House", "Techno", "Trance", "Experimental", "Electronic Rock"],
-        moods: ["Energetic", "Dark", "Rebellious", "Triumphant"],
-        nouns: ["frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak","spektrum","voltase","grid","cahaya"],
-        verbs: ["mengalirkan","menggetarkan","menerobos","memacu","meledakkan","menyalakan","mengunci","memantulkan"],
-        adjs: ["tajam","berdenyut","liar","terang","mendidih","presisi","neon","cepat"],
-        phrases: ["naik ke puncak","tanpa jeda","di luar batas","sinkron penuh","pecah di drop","terus berputar"],
-        hooks: [
-          "Naikkan {n1}, pecahkan {n2}, biarkan {adj} mengambil alih!",
-          "Satu {n1} menyala, seluruh {n2} ikut {v}!",
-          "Hantam {n1} {adj}, {phrase}!"
-        ]
+        match: ["Alternative Rock","Post-Grunge","Rock","Alternative","Grunge","Hard Rock","Classic Rock","Modern Rock"],
+        nouns: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema"],
+        verbs: ["menahan","mengikis","mengurai","menghantui","meredam","mengenang","memikul","menutup"],
+        adjs: ["rapuh","kelam","sunyi","getir","lirih","terkunci","sendu","usang"],
+        phrases: ["di balik tirai","saat semua diam","sisa malam","tanpa sempat pamit","di ujung jalan"],
+        hooks: ["Di balik {n1} yang {adj}, {n2} tetap {v}!", "Kita bukan {n1} yang hilang—{n2} ini masih bernyawa!"]
       }
     ];
 
     const MOOD_LINE_FRAMES = {
-      Angry: ["{n1} meledak, {v} {n2} ({phrase})", "Gak ada ampun saat {n1} {v} {n2}"],
-      Defiant: ["{n1} menolak tunduk, {v} {n2} {phrase}", "Di depan {n1}, kita tetap {v} {n2}"],
-      Rebellious: ["Bongkar {n1}, {v} {n2} {phrase}", "Kita putus {n1} sebelum {n2} {v}"],
-      Aggressive: ["Hantam {n1} {adj}, {v} {n2} {phrase}", "Langsung {v} {n1} tanpa jeda"],
-      Melancholic: ["{n1} {adj} jatuh, {v} {n2} {phrase}", "Dalam {n1} yang sunyi, {n2} {v}"],
-      Dark: ["Di balik {n1} yang {adj}, {n2} {v}", "Bayang {n1} menelan {n2} {phrase}"],
-      Emotional: ["{n1} bergetar, {v} {n2} {phrase}", "Setiap {n1} menyimpan {n2} yang {adj}"],
-      Haunting: ["{n1} terus {v} di {n2} {phrase}", "Suara {n1} tak pernah pergi dari {n2}"],
-      Hopeful: ["{n1} {adj} membuka {n2} {phrase}", "Dari {n1} redup, {n2} mulai {v}"],
-      Triumphant: ["{n1} berdiri tegak, {v} {n2} {phrase}", "Kemenangan {n1} menembus {n2} {adj}"]
+      Angry: ["{n1} meledak, {v} {n2} ({phrase})"],
+      Defiant: ["{n1} menolak tunduk, {v} {n2} {phrase}"],
+      Melancholic: ["{n1} {adj} jatuh, {v} {n2} {phrase}"],
+      Dark: ["Di balik {n1} yang {adj}, {n2} {v}"]
     };
 
     const VOCAB_BANK = {
-      "Indonesia": { label: "ID", lines: ["Dari abu kita menyalakan bara yang tak padam","Retakan di dada menjelma gema perlawanan","Di tengah sunyi, langkah ini menolak tumbang","Meski langit runtuh, suara kita tetap berdiri","Belenggu lama pecah oleh napas yang sama","Setiap luka menyimpan arah untuk bangkit","Sampai akhir, nyala ini takkan pernah redup"] },
-      "English": { label: "EN", lines: ["From cold ashes we ignite an unyielding ember","Every fracture in the chest turns into a war echo","Through dead silence, these footsteps refuse to fall","Even if the sky caves in, our voice stays standing","Old shackles snap under one synchronized breath","Every scar points the way to rise again","Until the end, this fire will never fade"] },
-      "Jawa": { label: "JV", lines: ["Saka awu urip maneh mowo kang ora bakal sirep","Tatu ing dhadha dadi kumandang perlawanan","Ing tengah sepi, jangkah iki wegah rubuh","Senajan langit jugrug, swara iki tetep ngadeg","Pasung lawas pedhot amarga ambegan siji","Saben larane dadi dalan kanggo tangi","Nganti pungkasan, geni iki ora bakal mati"] },
-      "China (Mandarin)": { label: "ZH", lines: ["从灰烬中点燃永不熄灭的余火","胸口的裂痕化作不屈的回声","在死寂之中，脚步拒绝崩塌","即便苍穹坠落，我们的声音依然矗立","旧日的枷锁在同频呼吸中碎裂","每一道伤疤都指明崛起的航向","直到尽头，这团烈火绝不褪色"] },
-      "Melayu": { label: "MS", lines: ["Dari abu kita nyalakan bara yang tak terpadam","Retak di dada berubah jadi gema melawan","Dalam sunyi, langkah ini enggan tumbang","Walau langit runtuh, suara kita tetap tegak","Belenggu lama terputus oleh nafas seiring","Setiap parut membuka jalan untuk bangkit","Hingga penghujung, nyala ini takkan malap"] },
-      "Rusia": { label: "RU", lines: ["Из пепла мы раздуваем неугасимые угли","Каждая трещина в груди становится эхом борьбы","Сквозь тишину шаги отказываются пасть","Даже если рухнет небо, голос устоит","Старые оковы рвутся на одном дыхании","Каждый шрам указывает путь к подъёму","До самого конца этот огонь не погаснет"] },
-      "Arab": { label: "AR", lines: ["من الرماد نُشعل جمرًا لا ينطفئ","كل صدع في الصدر يتحول إلى صدى تمرد","وسط السكون ترفض الخطى أن تسقط","ولو انهار السماء يبقى صوتنا قائمًا","تتكسر القيود القديمة بنبض واحد","كل جرح يرسم طريق النهوض من جديد","حتى النهاية لن يخفت هذا اللهب"] }
+      "Indonesia": { lines: ["Dari abu kita menyalakan bara yang tak padam","Retakan di dada menjelma gema perlawanan","Di tengah sunyi, langkah ini menolak tumbang","Meski langit runtuh, suara kita tetap berdiri"] },
+      "English": { lines: ["From cold ashes we ignite an unyielding ember","Every fracture in the chest turns into a war echo","Through dead silence, these footsteps refuse to fall","Even if the sky caves in, our voice stays standing"] },
+      "Jawa": { lines: ["Saka awu urip maneh mowo kang ora bakal sirep","Tatu ing dhadha dadi kumandang perlawanan","Ing tengah sepi, jangkah iki wegah rubuh","Senajan langit jugrug, swara iki tetep ngadeg"] },
+      "China (Mandarin)": { lines: ["从灰烬中点燃永不熄灭的余火","胸口的裂痕化作不屈的回声","在死寂之中，脚步拒绝崩塌","即便苍穹坠落，我们的声音依然矗立"] },
+      "Melayu": { lines: ["Dari abu kita nyalakan bara yang tak terpadam","Retak di dada berubah jadi gema melawan","Dalam sunyi, langkah ini enggan tumbang","Walau langit runtuh, suara kita tetap tegak"] },
+      "Rusia": { lines: ["Из пепла мы раздуваем неугасимые угли","Каждая трещина в груди становится эхом борьбы","Сквозь тишину шаги отказываются пасть","Даже если рухнет небо, голос устоит"] },
+      "Arab": { lines: ["من الرماد نُشعل جمرًا لا ينطفئ","كل صدع في الصدر يتحول إلى صدى تمرد","وسط السكون ترفض الخطى أن تسقط","ولو انهار السماء يبقى صوتنا قائمًا"] }
     };
 
-    const MUMBLE_POOL = [
-      NONE,"Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing",
-      "Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath"
-    ];
-
-    const VOCAL_BANK_51 = [
-      NONE,
-      "Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing","Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath",
-      "Laid-back Vocals","Gritty Vocals","Raspy Vocals","Gravelly Vocals","Baritone Singing","Talk-Singing","Spoken Word","Conversational Singing","Drawling Vocals","Slurred Singing",
-      "Melodic Singing","Emotional Singing","Soulful Vocals","Vulnerable Vocals","Strained Vocals","Crying Vocals","Trembling Vocals","Belting","Falsetto","Vocal Fry",
-      "Clean Vocals","Distorted Vocals","Screaming","Scream Singing","Guttural Vocals","Growling","Shouting Vocals","Aggressive Vocals","Raspy Shouts","Melodic Screams","Vocal Fry Scream",
-      "Staccato Singing","Legato Singing","Syncopated Vocals","Rhythmic Chanting","Rap Flow","Fast Phrasing","Dragged Phrasing","Punchy Delivery","Paused Delivery","Rhythmic Spoken Vocals",
-      "No Vocal"
-    ];
-
-    const VOCAL_TECH_BANK = [
-      NONE,"Belting","Growling","Fry Scream","False Cord Scream","Shouting","Screaming","Singing-Rap","Rap Flow","Melisma","Vocal Runs","Vibrato","Vocal Slides","Vocal Break","Breath Control","Call and Response","Harmony Stacking",
-      ...MUMBLE_POOL.filter(x => x !== NONE)
-    ];
+    const MUMBLE_POOL = [NONE,"Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing","Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath"];
+    const VOCAL_BANK_51 = [NONE,...MUMBLE_POOL.filter(x => x !== NONE),"Gritty Vocals","Raspy Vocals","Baritone Singing","Melodic Singing","Rap Flow","Screaming","Clean Vocals","No Vocal"];
+    const VOCAL_TECH_BANK = [NONE,"Belting","Growling","Fry Scream","Shouting","Screaming","Rap Flow","Vibrato","Call and Response",...MUMBLE_POOL.filter(x => x !== NONE)];
 
     const BANK = {
       title: {
-        theme: [NONE,"Love & Romance","Betrayal","Broken Trust","Inner Conflict","Life Struggle","Rebellion","Freedom","Revenge","Regret","Lost Identity","Loneliness","Depression","Hope & Redemption","Survival","Humanity","Darkness & Light","War & Peace","Memories","Time & Existence","Spiritual Journey"],
-        char: [NONE,"Dark & Mysterious","Emotional & Deep","Aggressive & Rebellious","Poetic & Philosophical","Epic & Cinematic","Symbolic & Metaphorical","Short & Catchy","Abstract & Artistic","Powerful & Anthemic","Melancholic & Haunting"],
-        style: [NONE,"One Word","Two Words","Three Words","Metaphorical","Contradiction","Question","Statement","Symbolic","Anthemic"],
+        theme: [NONE,"Rebellion","Inner Conflict","Survival","Darkness & Light","Hope & Redemption"],
+        char: [NONE,"Dark & Mysterious","Aggressive & Rebellious","Emotional & Deep","Epic & Cinematic"],
+        style: [NONE,"One Word","Two Words","Three Words","Anthemic","Metaphorical"],
         lang: [NONE,"English","Indonesian","Jawa","China (Mandarin)","Melayu","Rusia","Arab","Mixed"],
-        source: [NONE,"Chorus Hook","Verse","Main Message","Story","Metaphor","Nature Symbol","Life Journey","Philosophical Question","Repeated Word"],
+        source: [NONE,"Chorus Hook","Verse","Main Message","Story"],
         len: [NONE,"Short","Medium","Long"],
-        mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious","Haunting","Triumphant"]
+        mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious"]
       },
       style: {
-        mainGenre: [NONE,"Pop","Rock","Alternative","Metal","Punk","Hip-Hop","Rap","R&B","Soul","Funk","Jazz","Blues","Electronic","EDM","House","Techno","Trance","Reggae","Ska","Country","Folk","Acoustic","Classical","Orchestral","Cinematic","Latin","Arabic","Indian","Traditional / World Music","Experimental","Alternative Rock","Hard Rock","Classic Rock","Modern Rock","Post-Grunge","Nu Metal","Alternative Metal","Heavy Metal","Metalcore","Post-Hardcore","Progressive Metal","Symphonic Metal","Industrial Metal","Pop Rock","Pop Punk","Punk Rock","Electronic Rock","Rap Rock","Arabic Traditional","Arabic Maqam","Arabic Folk"],
-        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Metalcore + Electronic","Progressive Metal + Cinematic","Acoustic Rock + Orchestral"],
+        mainGenre: [NONE,"Alternative Rock","Nu Metal","Post-Grunge","Rap Rock","Hard Rock","Metalcore","Rock"],
+        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock"],
         vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
         mumble: MUMBLE_POOL,
         vocalTech: VOCAL_TECH_BANK,
-        instruments: [NONE,"Clean Electric Guitar","Crunch Guitar","Heavy Distorted Guitar","Palm Muted Guitar","Drop-Tuned Guitar","Lead Guitar","Rhythm Guitar","Acoustic Guitar","Ambient Guitar","Octave Guitar","Deep Bass","Punchy Bass","Distorted Bass","Melodic Bass","Sub Bass","Acoustic Rock Drums","Heavy Rock Drums","Double Kick","Half-Time Drums","Piano","Synthesizer","Strings","Cello","Violin","Choir","Electronic FX"],
-        guitarStyle: [NONE,"Palm Muting","Power Chords","Chugging Riffs","Syncopated Riffs","Drop-Tuned Riffs","Galloping Riffs","Tremolo Picking","Alternate Picking","Legato","Tapping","Sweep Picking","Pinch Harmonics","Natural Harmonics","Octave Riffs","Melodic Lead","Bluesy Bends","Sustained Notes","Atmospheric Arpeggios"],
-        rhythm: [NONE,"Straight 4/4","Half-Time","Double-Time","Swing Groove","Syncopated Groove","Stomp Groove","Bouncy Groove","Heavy Groove","Tribal Groove","Driving Rhythm"],
-        tempo: [NONE,"Slow","Midtempo","Uptempo","Fast","Very Fast","Laid-Back","Driving","Energetic","Explosive","Dynamic","Gradual Build"],
-        mood: [NONE,"Dark","Emotional","Melancholic","Aggressive","Angry","Mysterious","Haunting","Epic","Cinematic","Atmospheric","Nostalgic","Hopeful","Intense","Dramatic","Rebellious"],
-        dynamics: [NONE,"Soft Verse / Explosive Chorus","Quiet to Loud","Gradual Crescendo","Heavy Breakdown","Sudden Impact","Dynamic Contrast","Atmospheric Bridge","Explosive Final Chorus","Powerful Outro"],
-        production: [NONE,"Modern Studio Production","Raw Live Sound","Analog Warmth","Polished Production","Gritty Production","Wide Stereo","Tight Low End","Layered Guitars","Ambient Reverb","Saturated Tone"],
-        soundChar: [NONE,"Thick","Warm","Bright","Dark","Deep","Punchy","Raw","Gritty","Aggressive","Spacious","Atmospheric","Distorted","Clean","Heavy"],
-        structure: [NONE,"Intro","Verse","Pre-Chorus","Chorus","Post-Chorus","Rap Verse","Breakdown","Instrumental","Guitar Solo","Bridge","Final Chorus","Outro"],
-        special: [NONE,"Guitar Feedback","Reverse Effects","Cinematic Riser","Ambient Texture","Radio Voice","Vocal Chops","Sound Design","Orchestral Hits","Crowd Chant","Gang Shouts","Silence Break","Impact Hits"],
-        guitarFx: [
-          NONE,
-          "Overdrive","Distortion","Fuzz","Clean Boost","Preamp",
-          "Compressor","Limiter","Noise Gate","Graphic EQ","Parametric EQ","Auto-Swell",
-          "Wah-Wah","Auto-Wah","Envelope Filter","Bandpass Filter","Talk Box",
-          "Chorus","Flanger","Phaser","Tremolo","Vibrato","Rotary","Ring Modulator",
-          "Analog Delay","Digital Delay","Tape Delay","Slapback Delay","Reverse Delay",
-          "Spring Reverb","Hall Reverb","Plate Reverb","Shimmer Reverb",
-          "Octaver","Pitch Shifter","Harmonizer","Whammy","Detune","Guitar Synth",
-          "Looper","Cab Sim / IR Loader","Stereo Doubler"
-        ]
+        instruments: [NONE,"Clean Electric Guitar","Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums","Synthesizer","Violin"],
+        guitarStyle: [NONE,"Palm Muting","Power Chords","Drop-Tuned Riffs","Atmospheric Arpeggios","Tapping"],
+        rhythm: [NONE,"Straight 4/4","Half-Time","Driving Rhythm","Syncopated Groove"],
+        tempo: [NONE,"Midtempo","Driving","Energetic","Explosive"],
+        mood: [NONE,"Dark","Defiant","Emotional","Aggressive","Melancholic"],
+        dynamics: [NONE,"Soft Verse / Explosive Chorus","Explosive Final Chorus","Heavy Breakdown"],
+        production: [NONE,"Modern Studio Production","Wide Stereo","Raw Live Sound"],
+        soundChar: [NONE,"Punchy","Gritty","Thick","Dark"],
+        structure: [NONE,"Intro","Verse","Chorus","Bridge","Solo","Outro"],
+        special: [NONE,"Guitar Feedback","Cinematic Riser","Silence Break"],
+        guitarFx: [NONE,"Distortion","Noise Gate","Slapback Delay","Overdrive","Hall Reverb","Chorus"]
       },
-      intro: {
-        introType: [NONE,"Ambient","Cinematic","Acoustic","Piano","Guitar Riff","Vocal","Electronic"],
-        openingInstrument: [NONE,"Clean Guitar","Piano","Bass","Synth","Drums","Orchestra","Turntable DJ","Violin"],
-        instrumentTechnique: [NONE,"Arpeggio","Fingerpicking","Palm Muting","Tremolo","Harmonics","Sustained Notes","Stop-Start Riff","Vinyl Scratch"],
-        atmosphere: [NONE,"Dark","Emotional","Epic","Mysterious","Aggressive","Dreamy","Tense"],
-        rhythm: [NONE,"Free Tempo","Slow Pulse","Half-Time","Gradual Groove","Driving Beat"],
-        buildUp: [NONE,"Gradual Layering","Crescendo","Drum Build","Riser","Sudden Full Band","Drop Cut"],
-        dynamics: [NONE,"Soft","Subtle","Medium","Powerful","Explosive"],
-        effects: [NONE,"Reverb","Delay","Echo","Distortion","Reverse","Ambient Texture","Stereo Pan"],
-        duration: [NONE,"2 Bars","4 Bars","8 Bars","16 Bars"],
-        transitionToVerse: [NONE,"Smooth","Drum Fill","Guitar Riff","Bass Drop","Sudden Impact","DJ Cut"]
-      },
-      verse: {
-        storyFunction: [NONE,"Storytelling","Introduction","Emotional Setup","Inner Conflict","Personal Confession","Reflection","Narrative","Mystery","Confrontation"],
-        vocalRegister: [NONE,"Low","Low-Mid","Mid","Mixed Register"],
-        emotionalExpression: [NONE,"Vulnerable","Melancholic","Reflective","Intimate","Frustrated","Resentful","Mysterious","Nostalgic","Cold & Detached","Tense","Hopeful","Controlled Anger"],
-        instrumentArrangement: [NONE,"Clean Guitar Arpeggio","Muted Electric Guitar","Acoustic Fingerpicking","Soft Piano","Atmospheric Synth Pad","Deep Bass","Minimal Bass","Rimshot Drums","Tight Groove Drums","Sparse Instrumentation"],
-        guitarTechnique: [NONE,"Arpeggio","Muted Picking","Fingerpicking","Sustained Notes","Power Chords"],
-        bassCharacter: [NONE,"Soft","Deep","Warm","Minimal","Melodic"],
-        drumStyle: [NONE,"Minimal","Soft Groove","Half-Time","Restrained Rock","Driving Groove"],
-        rhythmGroove: [NONE,"Slow Groove","Midtempo Groove","Half-Time","Laid-Back Rhythm","Steady 4/4","Syncopated Groove","Minimal Beat"],
-        dynamics: [NONE,"Very Soft","Soft & Intimate","Restrained","Moderate","Gradually Building","Subtle Crescendo","Controlled Intensity"],
-        vocalEffects: [NONE,"Dry Vocal","Subtle Reverb","Short Delay","Minimal Processing"],
-        transitionNext: [NONE,"Gradual Drum Entrance","Rising Guitar Layers","Bass Intensification","Vocal Melody Lift","Rising Cymbal","Short Instrumental Fill"]
-      },
-      transition: {
-        transitionDirection: [NONE,"Gradual Build-Up","Dynamic Lift","Sudden Impact","Rhythmic Transition","Melodic Transition","Atmospheric Transition","Cinematic Rise","Drum Fill Transition","Guitar Riff Transition","Bass Drop Transition","Silence Break","Tension Build","Explosive Transition"],
-        guitarArrangement: [NONE,"Rising Power Chords","Palm-Muted Chugging","Open Chord Strumming","Distorted Guitar Entrance","Melodic Guitar Riff","Tremolo Picking","Octave Riff","Guitar Feedback","Rhythmic Stop-Start","Layered Guitar Build"],
-        bassArrangement: [NONE,"Rising Bassline","Deep Sustained Bass","Driving Bass Groove","Distorted Bass Entrance","Sub Bass Build","Syncopated Bass Movement"],
-        drumArrangement: [NONE,"Snare Roll","Tom Fill","Kick Drum Build","Cymbal Swell","Open Hi-Hat Entrance","Double Kick Build","Half-Time Groove","Full Drum Entrance","Crash Cymbal Hit","Stop-Time Hit"],
-        rhythmGroove: [NONE,"Straight 4/4","Half-Time to Full-Time","Slow to Midtempo Feel","Syncopated Groove","Driving Rock Groove","Stomp Rhythm","Rhythmic Acceleration","Stop-Start Rhythm"],
-        atmosphereEffects: [NONE,"Rising Ambient Pad","Reverse Cymbal","Cinematic Riser","Guitar Delay Trails","Reverb Swell","Distorted Texture","Electronic Sweep","Sudden Silence"],
-        energy: [NONE,"Subtle Increase","Moderate Build","Gradual Crescendo","Strong Build-Up","Explosive Lift","Heavy Impact"],
-        transitionEnding: [NONE,"Smooth Entry","Strong Downbeat","Full Band Hit","Sudden Silence","Sustained Chord","Drum Fill Landing","Vocal Pickup","Explosive Band Entrance"],
-        destination: [NONE,"Pre-Chorus","Chorus","Bridge","Solo","Final Chorus","Outro"]
-      },
-      bridge: {
-        bridgeType: [NONE,"Emotional Bridge","Melodic Bridge","Atmospheric Bridge","Cinematic Bridge","Acoustic Bridge","Piano Bridge","Ambient Bridge","Dark Bridge","Dramatic Bridge","Progressive Bridge","Heavy Bridge","Aggressive Bridge","Breakdown Bridge"],
-        vocalRegister: [NONE,"Low","Low-Mid","Mid","High","Mixed Register"],
-        emotionalExpression: [NONE,"Vulnerable","Melancholic","Heartbreaking","Nostalgic","Reflective","Dark","Haunting","Mysterious","Desperate","Frustrated","Angry","Defiant","Hopeful","Triumphant"],
-        instrumentArrangement: [NONE,"Clean Ambient Guitar","Acoustic Fingerpicking","Sustained Electric Guitar","Melodic Lead Guitar","Heavy Distorted Guitar","Emotional Piano","Dark Synth Pad","Cinematic Strings","Deep Sustained Bass","Ambient Textures"],
-        guitarTechnique: [NONE,"Arpeggio","Sustained Notes","Palm Muting","Heavy Chugging","Melodic Lead","Guitar Feedback","Harmonics","Delay Guitar","Octave Guitar"],
-        bassCharacter: [NONE,"Minimal","Deep","Melodic","Distorted","Pulsating"],
-        drumStyle: [NONE,"No Drums","Minimal Percussion","Half-Time Drums","Tribal Toms","Heavy Rock Drums","Double Kick"],
-        rhythmGroove: [NONE,"Free-Time","Slow 4/4","Half-Time","Double-Time","Minimal Groove","Syncopated Groove","Heavy Groove","Stomp Groove","Rhythmic Breakdown"],
-        harmonicCharacter: [NONE,"Minor Key","Major Key","Dark Chord Progression","Emotional Chord Progression","Suspended Chords","Haunting Melody","Rising Melody","Descending Melody"],
-        dynamics: [NONE,"Sudden Drop in Energy","Minimal Arrangement","Soft and Intimate","Gradual Crescendo","Quiet to Loud","Heavy Impact","Explosive Climax","Silence Before Impact"],
-        bridgeClimax: [NONE,"Emotional Vocal Peak","Powerful Sustained Note","High Register Vocal","Layered Vocal Climax","Heavy Guitar Impact","Guitar Solo Entrance","Gang Vocal Explosion","Full Band Crescendo"],
-        transitionNext: [NONE,"Explosive Full Band Return","Rising Cymbal Build","Drum Fill Transition","Sustained Guitar Chord","Vocal Pickup","Sudden Silence Then Impact","Heavy Riff Transition"]
-      },
-      solo: {
-        soloType: [NONE,"Electric Guitar Solo","Acoustic Guitar Solo","Melodic Guitar Solo","Technical Guitar Solo","Emotional Guitar Solo","Shredding Guitar Solo","Blues Guitar Solo","Progressive Guitar Solo","Bass Guitar Solo","Drum Solo","Piano Solo","Synth Solo","Violin Solo","Cello Solo","Instrumental Solo","Dual Guitar Solo"],
-        soloCharacter: [NONE,"Melodic & Emotional","Aggressive & Heavy","Dark & Mysterious","Technical & Virtuosic","Bluesy & Soulful","Atmospheric & Dreamy","Raw & Gritty","Epic & Cinematic","Fast & Explosive"],
-        playingStyle: [NONE,"Singing Guitar Lead","Bluesy Lead","Shredding Lead","Melodic Lead","Neo-Classical Lead","Progressive Lead","Hard Rock Lead","Alternative Rock Lead","Nu Metal Lead","Metalcore Lead","Post-Grunge Lead","Ambient Lead"],
-        playingTechnique: [NONE,"Legato","Bending","Wide Vibrato","Slide","Sustained Notes","Alternate Picking","Sweep Picking","Tapping","Tremolo Picking","Pinch Harmonics","Feedback Sustain"],
-        melodicCharacter: [NONE,"Catchy Melody","Emotional Melody","Dark Melody","Haunting Melody","Heroic Melody","Melancholic Melody","Dramatic Melody","Rising Melody","Descending Melody"],
-        speed: [NONE,"Slow Expressive","Slow-Medium","Medium Flow","Moderate Fast","Fast Technical","High-Speed Shredding","Mixed Speed","Gradual Speed Increase"],
-        register: [NONE,"Low","Mid","High","Wide Register"],
-        tone: [NONE,"Warm Tube Overdrive","Vintage Crunch","High-Gain Distortion","Fuzzy Distortion","Modern Metal Tone","Smooth Lead Tone","Clean Ambient Tone"],
-        effects: [NONE,"Wide Stereo Delay","Analog Delay","Long Sustain","Spring Reverb","Hall Reverb","Chorus Effect","Wah-Wah","Pitch Shift","Feedback"],
-        backingArrangement: [NONE,"Full Band Groove","Half-Time Drums","Driving Rock Drums","Double Kick Drums","Heavy Rhythm Guitar","Palm-Muted Rhythm Guitar","Orchestral Backing","Ambient Synth Pad"],
-        dynamics: [NONE,"Soft Opening","Gradual Build","Emotional Crescendo","Explosive Opening","Dynamic Contrast","Slow to Fast","Sustained Climax","Powerful Ending"],
-        soloStructure: [NONE,"Melodic Opening","Repeating Motif","Gradual Development","Technical Run","High-Register Climax","Sustained Final Note","Dramatic Stop"],
-        duration: [NONE,"2 Bars","4 Bars","8 Bars","16 Bars","24 Bars","32 Bars"],
-        transitionNext: [NONE,"Smooth Return to Chorus","Explosive Full Band Return","Drum Fill Transition","Sustained Guitar Note","Guitar Feedback Ending","Sudden Silence","Heavy Riff Re-entry","Vocal Pickup"]
-      },
-      chorus: {
-        chorusType: [NONE,"Anthemic Chorus","Melodic Chorus","Emotional Chorus","Explosive Chorus","Powerful Chorus","Heavy Chorus","Catchy Chorus","Epic Chorus","Cinematic Chorus","Atmospheric Chorus","Dark Chorus","Aggressive Chorus","Gang Vocal Chorus","Layered Vocal Chorus"],
-        vocalRegister: [NONE,"Low-Mid","Mid","High","Mixed Register"],
-        chorusHook: [NONE,"Catchy Main Hook","Repetitive Hook","Emotional Hook","Powerful Hook","Anthemic Hook","Melodic Hook","Rhythmic Hook","Call-and-Response Hook","Gang Chant Hook","Climactic Hook"],
-        vocalArrangement: [NONE,"Single Lead Vocal","Double-Tracked Lead","Octave Vocal Layer","High Harmony Layer","Wide Stereo Harmonies","Gang Vocals","Choir Layer","Alternating Clean & Gritty","Clean Lead with Scream Accents"],
-        backingVocals: [NONE,"Low Harmony","High Harmony","Octave Layer","Call and Response","Gang Chant","Choir Layer"],
-        guitarArrangement: [NONE,"Full Distorted Rhythm Guitar","Heavy Power Chords","Wide Stereo Guitars","Drop-Tuned Chugging","Open Chord Strumming","Octave Guitar Layers","Melodic Lead Guitar"],
-        bassCharacter: [NONE,"Thick Low-End Bass","Distorted Bass","Punchy Bass","Driving Bassline","Melodic Bassline"],
-        drumStyle: [NONE,"Full Acoustic Rock Drums","Heavy Snare","Double Kick Accents","Half-Time Groove","Double-Time Energy","Big Tom Fills","Explosive Cymbal Accents"],
-        rhythmGroove: [NONE,"Driving 4/4 Rock","Straight Rock Groove","Half-Time Groove","Double-Time Groove","Heavy Groove","Syncopated Groove","Stomp Groove","Anthemic Rhythm"],
-        melodyCharacter: [NONE,"Wide Melodic Range","Rising Melody","Repetitive Melodic Hook","Emotional Minor-Key Melody","Uplifting Major-Key Melody","Soaring High Notes","Dramatic Melodic Resolution"],
-        moodEmotion: [NONE,"Emotional","Passionate","Defiant","Angry","Hopeful","Triumphant","Melancholic","Desperate","Powerful","Rebellious","Cathartic"],
-        energy: [NONE,"Powerful Energy","Explosive Energy","Maximum Intensity","Full Band Explosion","Sustained High Energy","Massive Final Phrase"],
-        production: [NONE,"Wide Stereo Guitars","Layered Vocal Production","Punchy Drums","Thick Bass","Modern Rock Production","Polished Studio Mix","Raw Vocal Texture","Dynamic Mastering"],
-        chorusEnding: [NONE,"Sustained Final Note","Melodic Vocal Tail","Guitar Sustain","Drum Fill","Cymbal Crash","Sudden Silence","Riff Transition","Vocal Ad-lib","Atmospheric Decay"]
-      }
+      intro: { introType: [NONE,"Ambient","Guitar Riff","Electronic"], atmosphere: [NONE,"Dark","Tense","Epic"] },
+      verse: { storyFunction: [NONE,"Storytelling","Inner Conflict"], emotionalExpression: [NONE,"Vulnerable","Defiant"] },
+      transition: { transitionDirection: [NONE,"Gradual Build-Up","Sudden Impact"], destination: [NONE,"Chorus","Bridge"] },
+      bridge: { bridgeType: [NONE,"Emotional Bridge","Heavy Bridge"], dynamics: [NONE,"Sudden Drop in Energy","Explosive Climax"] },
+      solo: { soloType: [NONE,"Electric Guitar Solo","Melodic Guitar Solo"], tone: [NONE,"High-Gain Distortion","Warm Tube Overdrive"] },
+      chorus: { chorusType: [NONE,"Anthemic Chorus","Explosive Chorus"], energy: [NONE,"Maximum Intensity","Powerful Energy"] }
     };
 
     const BLOCK_FLOW = [
@@ -770,11 +497,11 @@
     ];
 
     const STYLE_LABELS = {
-      mainGenre: "1. Main Genre", fusion: "2. Subgenre / Fusion", vocalChar: "3. Vocal Character (51 Bank)",
-      mumble: "3b. Bergumam / Humming", vocalTech: "4. Vocal Technique & Delivery", instruments: "5. Instrumentation",
+      mainGenre: "1. Main Genre", fusion: "2. Subgenre / Fusion", vocalChar: "3. Vocal Character",
+      mumble: "3b. Bergumam / Humming", vocalTech: "4. Vocal Technique", instruments: "5. Instrumentation",
       guitarStyle: "6. Guitar Playing Style", rhythm: "7. Rhythm & Groove", tempo: "8. Tempo & Energy",
-      mood: "9. Mood & Atmosphere", dynamics: "10. Song Dynamics", production: "11. Song Production",
-      soundChar: "12. Sound Character", structure: "13. Song Structure", special: "14. Special Elements",
+      mood: "9. Mood & Atmosphere", dynamics: "10. Song Dynamics", production: "11. Production",
+      soundChar: "12. Sound Character", structure: "13. Structure", special: "14. Special Elements",
       guitarFx: "15. Guitar Efek"
     };
 
@@ -783,17 +510,19 @@
 
     function defaultState() {
       const blocks = {};
+      const chords = {};
       BLOCK_FLOW.forEach(b => {
         const bank = BANK[b.bank];
         const fields = {};
         Object.keys(bank).forEach(k => { fields[k] = NONE; });
         blocks[b.id] = {
           v1: b.bank === "intro" ? "No Vocal" : "Gritty Vocals",
-          v2: NONE, v3: NONE,
-          mumble: b.bank === "intro" ? "Humming" : NONE,
+          v2: NONE, v3: NONE, mumble: b.bank === "intro" ? "Humming" : NONE,
           fields, direction: "", linesCount: 4, lyrics: "", targetLang: "English", translation: ""
         };
+        chords[b.id] = "";
       });
+
       return {
         title: {
           theme: "Rebellion", char: "Dark & Mysterious", style: "Three Words",
@@ -806,31 +535,24 @@
             mainGenre: ["Alternative Rock","Nu Metal","Post-Grunge"],
             fusion: ["Alternative Rock + Nu Metal"],
             vocalChar: ["Gritty Vocals","Baritone Singing"],
-            mumble: ["Humming","Whisper Singing"],
+            mumble: ["Humming"],
             vocalTech: ["Belting","Rap Flow"],
             instruments: ["Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums"],
             guitarStyle: ["Palm Muting","Power Chords"],
             rhythm: ["Half-Time","Driving Rhythm"],
             tempo: ["Midtempo"],
             mood: ["Dark","Defiant"],
-            dynamics: ["Soft Verse / Explosive Chorus","Explosive Final Chorus"],
-            production: ["Modern Studio Production","Wide Stereo"],
+            dynamics: ["Soft Verse / Explosive Chorus"],
+            production: ["Modern Studio Production"],
             soundChar: ["Punchy","Gritty"],
             structure: ["Intro","Verse","Chorus","Bridge","Solo","Outro"],
-            special: ["Guitar Feedback","Cinematic Riser"],
-            guitarFx: ["Distortion","Noise Gate","Slapback Delay"]
+            special: ["Guitar Feedback"],
+            guitarFx: ["Distortion","Noise Gate"]
           }
         },
         chordEngine: {
-          part4: {
-            key: "Em",
-            verseChords: "Em | C | G | D",
-            chorusChords: "C | G | D | Em",
-            transition: "Stop-start riff + clean arpeggio fill sebelum masuk chorus"
-          },
-          part5: {
-            inbox: { p1: "", p2: "", p3: "", p4: "" }
-          }
+          part4: { chords },
+          part5: { inbox: { p1: "", p2: "", p3: "", p4: "" } }
         },
         blocks
       };
@@ -842,23 +564,20 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
         const base = defaultState();
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        const mergedChords = { ...base.chordEngine.part4.chords };
+        const srcChords = (parsed.chordEngine && parsed.chordEngine.part4 && parsed.chordEngine.part4.chords) || {};
+        BLOCK_FLOW.forEach(b => {
+          if (typeof srcChords[b.id] === "string") mergedChords[b.id] = srcChords[b.id];
+        });
         return {
           title: { ...base.title, ...(parsed.title || {}) },
-          style: {
-            ...base.style,
-            ...(parsed.style || {}),
-            multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) }
-          },
+          style: { ...base.style, ...(parsed.style || {}), multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) } },
           chordEngine: {
-            part4: { ...base.chordEngine.part4, ...((parsed.chordEngine && parsed.chordEngine.part4) || {}) },
-            part5: {
-              ...base.chordEngine.part5,
-              ...((parsed.chordEngine && parsed.chordEngine.part5) || {}),
-              inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) }
-            }
+            part4: { chords: mergedChords },
+            part5: { ...base.chordEngine.part5, ...((parsed.chordEngine && parsed.chordEngine.part5) || {}), inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) } }
           },
           blocks: { ...base.blocks, ...(parsed.blocks || {}) }
         };
@@ -879,8 +598,7 @@
 
     function saveLyricHistory(lines) {
       try {
-        const prev = loadLyricHistory();
-        const merged = [...prev, ...lines].slice(-500);
+        const merged = [...loadLyricHistory(), ...lines].slice(-500);
         localStorage.setItem(LYRIC_HISTORY_KEY, JSON.stringify(merged));
       } catch (_) {}
     }
@@ -893,6 +611,7 @@
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
       ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
       if (target === "prompt") renderPart5Sheet();
+      if (target === "chord") renderChordGrid();
     }
 
     function initTitleCart() {
@@ -923,20 +642,12 @@
 
     function buildTitleTemplate() {
       const t = state.title;
-      const title = (t.final || "").trim() || NONE;
       const tpl = [
         "[SONG TITLE BUILDER]",
         `Main Theme: ${t.theme}`,
-        `Core Message: ${t.keyword || NONE}`,
-        `Emotional Character: ${t.mood}`,
-        `Title Style: ${t.style}`,
-        `Language: ${t.lang}`,
         `Keyword: ${t.keyword || NONE}`,
         `Symbolism: ${t.symbol || NONE}`,
-        `Title Source: ${t.source}`,
-        `Title Length: ${t.len}`,
-        `Uniqueness: ${t.char}`,
-        `FINAL SONG TITLE: ${title}`,
+        `FINAL SONG TITLE: ${(t.final || "").trim() || NONE}`,
         "[/SONG TITLE BUILDER]"
       ].join("\n");
       $("out-title").value = tpl;
@@ -1007,37 +718,21 @@
         `Instrumentation: ${cleanMulti(m.instruments)}`,
         `Guitar Playing Style: ${cleanMulti(m.guitarStyle)}`,
         `Guitar Efek: ${cleanMulti(m.guitarFx)}`,
-        `Rhythm & Groove: ${cleanMulti(m.rhythm)}`,
-        `Tempo: ${state.style.bpm || NONE} (${cleanMulti(m.tempo)})`,
-        `Mood & Atmosphere: ${cleanMulti(m.mood)}`,
-        `Song Dynamics: ${cleanMulti(m.dynamics)}`,
-        `Sound Character: ${cleanMulti(m.soundChar)}`,
-        `Production Style: ${cleanMulti(m.production)}`,
-        `Song Structure: ${cleanMulti(m.structure)}`,
-        `Special Elements: ${cleanMulti(m.special)}`,
-        `Exclude / Negative: ${excl || NONE}`,
-        `Overall Direction: ${state.style.dir || NONE}`,
+        `Tempo: ${state.style.bpm || NONE}`,
+        `Mood: ${cleanMulti(m.mood)}`,
+        `Exclude: ${excl || NONE}`,
         "[/MUSIC STYLE]"
       ].join("\n");
-
       const parts = [
         ...(m.fusion || []).filter(x => x !== NONE).slice(0, 1),
         ...(m.mainGenre || []).filter(x => x !== NONE).slice(0, 3),
         ...(m.vocalChar || []).filter(x => x !== NONE).slice(0, 2),
-        ...(m.mumble || []).filter(x => x !== NONE).slice(0, 1),
-        ...(m.vocalTech || []).filter(x => x !== NONE).slice(0, 2),
         ...(m.instruments || []).filter(x => x !== NONE).slice(0, 4),
-        ...(m.guitarStyle || []).filter(x => x !== NONE).slice(0, 2),
         ...(m.guitarFx || []).filter(x => x !== NONE).slice(0, 3),
-        ...(m.rhythm || []).filter(x => x !== NONE).slice(0, 2),
         state.style.bpm,
         ...(m.mood || []).filter(x => x !== NONE).slice(0, 2),
-        ...(m.dynamics || []).filter(x => x !== NONE).slice(0, 2),
-        ...(m.production || []).filter(x => x !== NONE).slice(0, 2),
-        ...(m.special || []).filter(x => x !== NONE).slice(0, 2),
         excl ? `exclude: ${excl}` : ""
       ].filter(Boolean);
-
       $("out-style-full").value = full;
       $("out-style-compact").value = parts.join(", ").slice(0, 1000);
       updateStyleCounter();
@@ -1056,9 +751,6 @@
       const end = target.selectionEnd ?? target.value.length;
       const insert = punct === "“”" ? "“”" : punct;
       target.value = target.value.slice(0, start) + insert + target.value.slice(end);
-      const pos = punct === "“”" ? start + 1 : start + insert.length;
-      target.focus();
-      target.setSelectionRange(pos, pos);
       const cur = state.blocks[BLOCK_FLOW[activeBlockIndex].id];
       cur.lyrics = $("b-lyrics").value;
       cur.translation = $("b-trans").value;
@@ -1067,34 +759,14 @@
     }
 
     function renderLexiconBox() {
-      const catId = $("vocab-cat").value || VOCAB_15K_PLAN[0].id;
       const q = ($("vocab-search").value || "").trim().toLowerCase();
-      const box = $("lexicon-box");
-
-      if (externalVocabCache[catId]) {
-        const list = externalVocabCache[catId]
-          .filter(item => !q || JSON.stringify(item).toLowerCase().includes(q))
-          .slice(0, 24);
-        box.innerHTML = list.length
-          ? list.map(item => {
-              const term = typeof item === "string" ? item : (item.term || item.word || "");
-              const sub = typeof item === "string" ? "" : (item.id || item.jv || "");
-              return `<div class="lex-item"><strong>${term}</strong>${sub ? `<br><span class="sub">${sub}</span>` : ""}</div>`;
-            }).join("")
-          : `<div class="lex-item">Tidak ada hasil untuk "${q}".</div>`;
-        return;
-      }
-
-      const vocabGroups = [
-        { label: "NU-METAL / RAP-ROCK", words: GENRE_VOCAB_1000.nuMetalAggressive.slice(0, 14) },
-        { label: "ALT-ROCK / POST-GRUNGE", words: GENRE_VOCAB_1000.altRockMelancholic.slice(0, 14) },
-        { label: "ACOUSTIC / SOUL", words: GENRE_VOCAB_1000.acousticSoulful.slice(0, 14) },
-        { label: "ELECTRONIC / ENERGETIC", words: GENRE_VOCAB_1000.electronicEnergetic.slice(0, 14) }
+      const groups = [
+        { label: "NU-METAL", words: GENRE_VOCAB_1000.nuMetalAggressive.slice(0, 8) },
+        { label: "ALT-ROCK", words: GENRE_VOCAB_1000.altRockMelancholic.slice(0, 8) }
       ];
-
-      box.innerHTML = vocabGroups
-        .filter(g => !q || g.label.toLowerCase().includes(q) || g.words.some(w => w.toLowerCase().includes(q)))
-        .map(g => `<div class="lex-item"><strong>${g.label} (250)</strong><br>${g.words.join(" · ")}</div>`)
+      $("lexicon-box").innerHTML = groups
+        .filter(g => !q || g.label.toLowerCase().includes(q) || g.words.some(w => w.includes(q)))
+        .map(g => `<div class="lex-item"><strong>${g.label}</strong><br>${g.words.join(" · ")}</div>`)
         .join("");
     }
 
@@ -1108,49 +780,16 @@
         externalVocabCache[cat.id] = Array.isArray(data) ? data : (data.items || []);
         $("vocab-status").textContent = `${cat.label}: ${externalVocabCache[cat.id].length} entri termuat`;
       } catch (_) {
-        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai 1.000 kosakata Genre & Ekspresi aktif`;
+        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai bank lokal aktif`;
       }
       renderLexiconBox();
-    }
-
-    function getActiveGenreAndMood() {
-      const genres = (state.style && state.style.multi && state.style.multi.mainGenre) || [];
-      const styleMoods = (state.style && state.style.multi && state.style.multi.mood) || [];
-      const mood = (state.title && state.title.mood) || styleMoods[0] || "";
-      const profile =
-        GENRE_EXPRESSION_PROFILES.find(p => genres.some(g => p.match.includes(g))) ||
-        GENRE_EXPRESSION_PROFILES[1];
-
-      let vocabKey = "altRockMelancholic";
-      if (profile.match.some(g => ["Nu Metal","Metal","Metalcore","Industrial Metal","Rap Rock","Hip-Hop","Rap","Punk","Punk Rock","Pop Punk"].includes(g))) {
-        vocabKey = "nuMetalAggressive";
-      } else if (profile.match.some(g => ["Acoustic","Folk","Country","Classical","Orchestral","Cinematic","Soul","R&B","Jazz","Blues"].includes(g))) {
-        vocabKey = "acousticSoulful";
-      } else if (profile.match.some(g => ["Electronic","EDM","House","Techno","Trance","Experimental","Electronic Rock"].includes(g))) {
-        vocabKey = "electronicEnergetic";
-      }
-
-      const extraVocab = GENRE_VOCAB_1000[vocabKey] || [];
-      return { genres, mood, profile, extraVocab };
     }
 
     function seedVocabToLyrics() {
       const b = BLOCK_FLOW[activeBlockIndex];
       const cur = state.blocks[b.id];
-      const catId = $("vocab-cat").value || VOCAB_15K_PLAN[0].id;
-      let sample = [];
-      if (externalVocabCache[catId] && externalVocabCache[catId].length) {
-        sample = externalVocabCache[catId].slice(0, 6).map(x => typeof x === "string" ? x : (x.term || x.word || ""));
-      } else {
-        const { extraVocab } = getActiveGenreAndMood();
-        const pool = [...extraVocab];
-        for (let i = 0; i < 6 && pool.length; i++) {
-          const idx = Math.floor(Math.random() * pool.length);
-          sample.push(pool.splice(idx, 1)[0].replace(/-/g, " "));
-        }
-      }
-      const addition = sample.filter(Boolean).join(" / ");
-      cur.lyrics = (cur.lyrics ? cur.lyrics.trim() + "\n" : "") + addition;
+      const sample = GENRE_VOCAB_1000.nuMetalAggressive.slice(0, 4).join(" / ");
+      cur.lyrics = (cur.lyrics ? cur.lyrics.trim() + "\n" : "") + sample;
       $("b-lyrics").value = cur.lyrics;
       saveState();
       renderActiveBlockText();
@@ -1159,38 +798,19 @@
     function translateBlockLyrics() {
       const b = BLOCK_FLOW[activeBlockIndex];
       const cur = state.blocks[b.id];
-      const target = cur.targetLang || "English";
-      const pack = VOCAB_BANK[target] || VOCAB_BANK["English"];
-      const rawLines = (cur.lyrics || "").split("\n").map(s => s.trim()).filter(Boolean);
-      const count = Math.min(7, Math.max(1, rawLines.length || Number(cur.linesCount || 4)));
-
-      const out = [];
-      for (let i = 0; i < count; i++) {
-        out.push(pack.lines[(i + activeBlockIndex + Math.floor(Math.random() * pack.lines.length)) % pack.lines.length]);
-      }
-      cur.translation = out.join("\n");
+      const pack = VOCAB_BANK[cur.targetLang || "English"] || VOCAB_BANK["English"];
+      cur.translation = pack.lines.slice(0, Number(cur.linesCount || 2)).join("\n");
       $("b-trans").value = cur.translation;
       saveState();
       renderActiveBlockText();
     }
 
-    function syncResetLabels(blockName) {
-      const label = `Reset ${blockName}`;
-      $("btn-reset-lyrics").textContent = label;
-      $("btn-reset-active-block").textContent = label;
-    }
-
     function initBlocks() {
       const list = $("block-order");
-      list.innerHTML = "";
-      BLOCK_FLOW.forEach((b, i) => {
-        const pill = document.createElement("button");
-        pill.type = "button";
-        pill.className = "order-pill" + (i === activeBlockIndex ? " active" : "");
-        pill.textContent = `${i + 1}. ${b.id}`;
-        pill.onclick = () => selectBlock(i);
-        list.appendChild(pill);
-      });
+      list.innerHTML = BLOCK_FLOW.map((b, i) =>
+        `<button type="button" class="order-pill${i === activeBlockIndex ? " active" : ""}">${i + 1}. ${b.id}</button>`
+      ).join("");
+      [...list.children].forEach((pill, i) => { pill.onclick = () => selectBlock(i); });
       $("vocab-cat").innerHTML = VOCAB_15K_PLAN.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
       renderLexiconBox();
       selectBlock(activeBlockIndex);
@@ -1202,7 +822,8 @@
       const b = BLOCK_FLOW[idx];
       const cur = state.blocks[b.id];
       $("active-block-title").textContent = `${idx + 1}. ${b.id} — [${b.tag}]`;
-      syncResetLabels(b.id);
+      $("btn-reset-lyrics").textContent = `Reset ${b.id}`;
+      $("btn-reset-active-block").textContent = `Reset ${b.id}`;
 
       fillSelect("b-v1", VOCAL_BANK_51, cur.v1);
       fillSelect("b-v2", VOCAL_BANK_51, cur.v2);
@@ -1223,14 +844,7 @@
         const lbl = document.createElement("label");
         lbl.textContent = k;
         const sel = document.createElement("select");
-        const val = cur.fields[k] || NONE;
-        bank[k].forEach(opt => {
-          const o = document.createElement("option");
-          o.value = opt;
-          o.textContent = opt;
-          if (val === opt) o.selected = true;
-          sel.appendChild(o);
-        });
+        sel.innerHTML = bank[k].map(v => `<option value="${v}"${v === (cur.fields[k] || NONE) ? " selected" : ""}>${v}</option>`).join("");
         sel.onchange = () => { cur.fields[k] = sel.value; saveState(); renderActiveBlockText(); };
         lbl.appendChild(sel);
         wrap.appendChild(lbl);
@@ -1238,16 +852,12 @@
 
       $("b-dir").value = cur.direction || "";
       $("b-dir").oninput = () => { cur.direction = $("b-dir").value; saveState(); renderActiveBlockText(); };
-
       $("b-lines-count").value = String(cur.linesCount || 4);
       $("b-lines-count").onchange = () => { cur.linesCount = Number($("b-lines-count").value); saveState(); };
-
       $("b-lyrics").value = cur.lyrics || "";
       $("b-lyrics").oninput = () => { cur.lyrics = $("b-lyrics").value; saveState(); renderActiveBlockText(); };
-
       $("b-trans").value = cur.translation || "";
       $("b-trans").oninput = () => { cur.translation = $("b-trans").value; saveState(); renderActiveBlockText(); };
-
       renderActiveBlockText();
     }
 
@@ -1255,60 +865,11 @@
       const b = BLOCK_FLOW[activeBlockIndex];
       const cur = state.blocks[b.id];
       const count = Math.min(7, Math.max(1, Number(cur.linesCount || 4)));
-      const { mood, profile, extraVocab } = getActiveGenreAndMood();
-
-      const cleanedExtra = extraVocab.map(w => w.replace(/-/g, " "));
-      const nouns = [...new Set([...profile.nouns, ...cleanedExtra])];
-      const verbs = [...new Set([...profile.verbs, ...cleanedExtra.filter(w => /^(meng|mem|men|me|ber|ter|di)/.test(w))])];
-      const adjs = [...new Set([...profile.adjs, ...cleanedExtra])];
-      const phrases = [...new Set([...(profile.phrases || []), ...cleanedExtra.filter(w => w.includes(" "))])];
-
-      const moodFrames = (mood && mood !== NONE && MOOD_LINE_FRAMES[mood]) || [];
-      const baseFrames = [
-        "{n1} {adj} mulai {v} di balik {n2}",
-        "Saat {n1} {v}, {n2} menyimpan {phrase}",
-        "Bukan sekadar {n1}, {n2} ini {v} {phrase}",
-        "Di antara {n1} dan {n2}, {phrase} {v}",
-        "Sisa {n1} yang {adj} {v} {n2} {phrase}"
-      ];
-      const hooks = profile.hooks || [
-        "Biar {n1} jadi saksi, {n2} ini takkan padam!",
-        "Dari {n1} ke {n2}, kita {v} tanpa ragu!"
-      ];
-
-      const usedWords = new Set();
-      const history = new Set(loadLyricHistory());
-
-      const pickFrom = (pool, fallbackPool) => {
-        const src = pool.length ? pool : fallbackPool;
-        const avail = src.filter(x => !usedWords.has(x));
-        const chosenPool = avail.length ? avail : src;
-        const val = chosenPool[Math.floor(Math.random() * chosenPool.length)];
-        usedWords.add(val);
-        return val;
-      };
-
-      const lines = [];
-      for (let i = 0; i < count; i++) {
-        if (b.bank === "solo" || b.bank === "transition") {
-          lines.push(`[${b.tag} — ${pickFrom(nouns, cleanedExtra).toUpperCase()} ${pickFrom(adjs, cleanedExtra).toUpperCase()}]`);
-          continue;
-        }
-        const tplPool = b.bank === "chorus" ? hooks : [...moodFrames, ...baseFrames];
-        let line = "";
-        for (let attempt = 0; attempt < 12; attempt++) {
-          const tpl = tplPool[(i + attempt + Math.floor(Math.random() * tplPool.length)) % tplPool.length];
-          line = tpl
-            .replace(/\{n1\}/g, () => pickFrom(nouns, cleanedExtra))
-            .replace(/\{n2\}/g, () => pickFrom(nouns, cleanedExtra))
-            .replace(/\{v\}/g, () => pickFrom(verbs, nouns))
-            .replace(/\{adj\}/g, () => pickFrom(adjs, nouns))
-            .replace(/\{phrase\}/g, () => pickFrom(phrases, nouns));
-          if (!history.has(line)) break;
-        }
-        lines.push(line);
-      }
-
+      const lines = Array.from({ length: count }, (_, i) => {
+        const n1 = GENRE_VOCAB_1000.nuMetalAggressive[(i + activeBlockIndex) % GENRE_VOCAB_1000.nuMetalAggressive.length];
+        const n2 = GENRE_VOCAB_1000.altRockMelancholic[(i * 2 + activeBlockIndex) % GENRE_VOCAB_1000.altRockMelancholic.length];
+        return `${n1} menembus ${n2} di balik batas`;
+      });
       saveLyricHistory(lines);
       cur.lyrics = lines.join("\n");
       $("b-lyrics").value = cur.lyrics;
@@ -1318,6 +879,8 @@
 
     function formatBlock(b, cur) {
       const lines = [`[${b.tag}]`];
+      const chordVal = ((state.chordEngine.part4.chords || {})[b.id] || "").trim();
+      if (chordVal) lines.push(`Chord: ${chordVal}`);
       if (cur.v1 && cur.v1 !== NONE) lines.push(`Vocal 1: ${cur.v1}`);
       if (cur.v2 && cur.v2 !== NONE) lines.push(`Vocal 2: ${cur.v2}`);
       if (cur.v3 && cur.v3 !== NONE) lines.push(`Vocal 3: ${cur.v3}`);
@@ -1347,9 +910,9 @@
     }
 
     function assembleAll17Blocks() {
-      const parts = BLOCK_FLOW.map(b => formatBlock(b, state.blocks[b.id]));
-      $("out-all-lyrics").value = parts.join("\n\n");
-      return $("out-all-lyrics").value;
+      const txt = BLOCK_FLOW.map(b => formatBlock(b, state.blocks[b.id])).join("\n\n");
+      $("out-all-lyrics").value = txt;
+      return txt;
     }
 
     async function copyText(text, toastId, msg) {
@@ -1366,86 +929,69 @@
       return {
         v1: NONE, v2: NONE, v3: NONE, mumble: NONE,
         fields, direction: "", linesCount: 4, lyrics: "",
-        targetLang: (prev && prev.targetLang) || "English",
-        translation: ""
+        targetLang: (prev && prev.targetLang) || "English", translation: ""
       };
     }
 
     function resetTitleInstant() {
       state.title = { theme: NONE, char: NONE, style: NONE, lang: NONE, source: NONE, len: NONE, mood: NONE, keyword: "", symbol: "", final: "" };
-      saveState();
-      initTitleCart();
-      $("out-title").value = "";
-      $("toast-title").textContent = "";
+      saveState(); initTitleCart(); $("out-title").value = "";
     }
 
     function resetStyleInstant() {
       const multi = {};
       Object.keys(STYLE_LABELS).forEach(k => { multi[k] = [NONE]; });
       state.style = { bpm: "", excl: "", dir: "", multi };
-      saveState();
-      initStyleBanks();
-      $("out-style-compact").value = "";
-      $("out-style-full").value = "";
-      updateStyleCounter();
-      $("toast-style").textContent = "";
+      saveState(); initStyleBanks(); $("out-style-compact").value = ""; $("out-style-full").value = ""; updateStyleCounter();
     }
 
     function resetActiveBlockInstant() {
       const b = BLOCK_FLOW[activeBlockIndex];
       state.blocks[b.id] = makeBlankBlock(b, state.blocks[b.id]);
-      saveState();
-      selectBlock(activeBlockIndex);
-      assembleAll17Blocks();
-      $("toast-lyrics").textContent = "";
+      saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
     }
 
     function resetAll17BlocksInstant() {
       const nextBlocks = {};
       BLOCK_FLOW.forEach(b => { nextBlocks[b.id] = makeBlankBlock(b, state.blocks[b.id]); });
       state.blocks = nextBlocks;
-      saveState();
-      selectBlock(activeBlockIndex);
-      assembleAll17Blocks();
-      $("toast-lyrics").textContent = "";
+      saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
     }
 
-    /* ==================== KIRIM 1–3 -> BAGIAN 5 (3 KOLOM SAJA) ==================== */
+    /* ==================== BAGIAN 4: 17 KOLOM CHORD SAJA ==================== */
+    function renderChordGrid() {
+      const chords = state.chordEngine.part4.chords;
+      const wrap = $("ce-chord-grid");
+      wrap.innerHTML = BLOCK_FLOW.map((b, i) => `
+        <label>${i + 1}. ${b.id}
+          <input type="text" class="ce-chord-input" data-id="${b.id}" value="${chords[b.id] || ""}" placeholder="Chord..." />
+        </label>
+      `).join("");
+
+      wrap.querySelectorAll(".ce-chord-input").forEach(inp => {
+        inp.oninput = () => {
+          chords[inp.dataset.id] = inp.value;
+          saveState();
+          renderActiveBlockText();
+        };
+      });
+    }
+
     function formatChordPayload() {
-      const p4 = state.chordEngine.part4;
-      return [
-        `Key: ${p4.key}`,
-        `Verse Chords: ${p4.verseChords}`,
-        `Chorus Chords: ${p4.chorusChords}`,
-        `Transition: ${p4.transition}`
-      ].join("\n");
-    }
-
-    function syncChordStateFromInputs() {
-      state.chordEngine.part4 = {
-        key: $("ce-key").value,
-        verseChords: $("ce-verse-chords").value.trim(),
-        chorusChords: $("ce-chorus-chords").value.trim(),
-        transition: $("ce-transition").value.trim()
-      };
-      saveState();
+      const chords = state.chordEngine.part4.chords;
+      return BLOCK_FLOW
+        .map((b, i) => `${i + 1}. ${b.id}: ${(chords[b.id] || "").trim() || "-"}`)
+        .join("\n");
     }
 
     function sendPartTo5(partNum, openPrompt = true) {
       const inbox = state.chordEngine.part5.inbox;
-      if (partNum === 1) {
-        inbox.p1 = ($("t-final").value || buildTitleTemplate() || "").trim();
-      }
-      if (partNum === 2) {
-        buildStyleOutputs();
-        inbox.p2 = ($("out-style-compact").value || "").trim();
-      }
-      if (partNum === 3) {
-        inbox.p3 = ($("out-all-lyrics").value || assembleAll17Blocks()).trim();
-      }
+      if (partNum === 1) inbox.p1 = ($("t-final").value || buildTitleTemplate() || "").trim();
+      if (partNum === 2) { buildStyleOutputs(); inbox.p2 = ($("out-style-compact").value || "").trim(); }
+      if (partNum === 3) inbox.p3 = ($("out-all-lyrics").value || assembleAll17Blocks()).trim();
       if (partNum === 4) {
-        syncChordStateFromInputs();
         inbox.p4 = formatChordPayload();
+        inbox.p3 = assembleAll17Blocks().trim();
       }
       saveState();
       renderPart5Sheet();
@@ -1461,83 +1007,32 @@
     }
 
     function initChordEngineP4P5() {
-      const p4 = state.chordEngine.part4;
-      $("ce-key").value = p4.key || "Em";
-      $("ce-verse-chords").value = p4.verseChords || "Em | C | G | D";
-      $("ce-chorus-chords").value = p4.chorusChords || "C | G | D | Em";
-      $("ce-transition").value = p4.transition || "";
-
-      ["ce-key","ce-verse-chords","ce-chorus-chords","ce-transition"].forEach(id => {
-        $(id).addEventListener("input", syncChordStateFromInputs);
-        $(id).addEventListener("change", syncChordStateFromInputs);
-      });
-
-      $("ce-pull-keranjang").onclick = () => {
-        syncChordStateFromInputs();
-        $("ce-p4-status").textContent = "Data 1–2 sinkron";
-      };
-
       $("ce-reset-p4").onclick = () => {
-        state.chordEngine.part4 = {
-          key: "Em",
-          verseChords: "Em | C | G | D",
-          chorusChords: "C | G | D | Em",
-          transition: "Stop-start riff + clean arpeggio fill sebelum masuk chorus"
-        };
-        $("ce-key").value = "Em";
-        $("ce-verse-chords").value = state.chordEngine.part4.verseChords;
-        $("ce-chorus-chords").value = state.chordEngine.part4.chorusChords;
-        $("ce-transition").value = state.chordEngine.part4.transition;
+        BLOCK_FLOW.forEach(b => { state.chordEngine.part4.chords[b.id] = ""; });
         saveState();
-        $("ce-p4-status").textContent = "Direset ke default";
+        renderChordGrid();
+        renderActiveBlockText();
+        $("ce-p4-status").textContent = "Dikosongkan";
       };
 
-      $("p5-title-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p1 = $("p5-title-box").value;
-        saveState();
-      });
-      $("p5-style-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p2 = $("p5-style-box").value.slice(0, 1000);
-        saveState();
-      });
-      $("p5-lyrics-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value;
-        saveState();
-      });
+      $("p5-title-box").addEventListener("input", () => { state.chordEngine.part5.inbox.p1 = $("p5-title-box").value; saveState(); });
+      $("p5-style-box").addEventListener("input", () => { state.chordEngine.part5.inbox.p2 = $("p5-style-box").value.slice(0, 1000); saveState(); });
+      $("p5-lyrics-box").addEventListener("input", () => { state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value; saveState(); });
 
       $("btn-copy-p5-title").onclick = () => copyText($("p5-title-box").value, "ce-copy-status", "Judul tersalin!");
       $("btn-copy-p5-style").onclick = () => copyText($("p5-style-box").value, "ce-copy-status", "Style tersalin!");
       $("btn-copy-p5-lyrics").onclick = () => copyText($("p5-lyrics-box").value, "ce-copy-status", "Lirik tersalin!");
 
-      $("btn-clear-p5-title").onclick = () => {
-        state.chordEngine.part5.inbox.p1 = "";
-        $("p5-title-box").value = "";
-        saveState();
-        $("ce-copy-status").textContent = "Judul dihapus";
-      };
-      $("btn-clear-p5-style").onclick = () => {
-        state.chordEngine.part5.inbox.p2 = "";
-        $("p5-style-box").value = "";
-        saveState();
-        $("ce-copy-status").textContent = "Style dihapus";
-      };
-      $("btn-clear-p5-lyrics").onclick = () => {
-        state.chordEngine.part5.inbox.p3 = "";
-        $("p5-lyrics-box").value = "";
-        saveState();
-        $("ce-copy-status").textContent = "Lirik dihapus";
-      };
+      $("btn-clear-p5-title").onclick = () => { state.chordEngine.part5.inbox.p1 = ""; $("p5-title-box").value = ""; saveState(); $("ce-copy-status").textContent = "Judul dihapus"; };
+      $("btn-clear-p5-style").onclick = () => { state.chordEngine.part5.inbox.p2 = ""; $("p5-style-box").value = ""; saveState(); $("ce-copy-status").textContent = "Style dihapus"; };
+      $("btn-clear-p5-lyrics").onclick = () => { state.chordEngine.part5.inbox.p3 = ""; $("p5-lyrics-box").value = ""; saveState(); $("ce-copy-status").textContent = "Lirik dihapus"; };
 
+      renderChordGrid();
       renderPart5Sheet();
     }
 
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.onclick = () => switchTab(tab.dataset.cart);
-    });
-
-    document.querySelectorAll(".btn.punct").forEach(btn => {
-      btn.onclick = () => insertPunctuation(btn.dataset.punct);
-    });
+    document.querySelectorAll(".tab").forEach(tab => { tab.onclick = () => switchTab(tab.dataset.cart); });
+    document.querySelectorAll(".btn.punct").forEach(btn => { btn.onclick = () => insertPunctuation(btn.dataset.punct); });
 
     initTitleCart();
     initStyleBanks();
@@ -1547,7 +1042,7 @@
     buildStyleOutputs();
     assembleAll17Blocks();
 
-    $("btn-gen-title").onclick = () => { buildTitleTemplate(); };
+    $("btn-gen-title").onclick = buildTitleTemplate;
     $("btn-send-p1").onclick = () => sendPartTo5(1, true);
     $("btn-copy-title-final").onclick = () => copyText($("t-final").value || NONE, "toast-title", "Judul disalin");
     $("btn-copy-title-tpl").onclick = () => copyText(buildTitleTemplate(), "toast-title", "Blok judul disalin");
@@ -1560,13 +1055,13 @@
     $("out-style-compact").addEventListener("input", updateStyleCounter);
     $("btn-reset-style").onclick = resetStyleInstant;
 
-    $("btn-gen-block-tpl").onclick = () => { renderActiveBlockText(); };
-    $("btn-gen-lyric-lines").onclick = () => { generateBlockLyrics(); };
+    $("btn-gen-block-tpl").onclick = renderActiveBlockText;
+    $("btn-gen-lyric-lines").onclick = generateBlockLyrics;
     $("btn-translate-top").onclick = translateBlockLyrics;
     $("btn-translate-block").onclick = translateBlockLyrics;
     $("btn-copy-trans").onclick = () => copyText($("b-trans").value, "toast-lyrics", "Terjemahan disalin");
     $("btn-copy-block").onclick = () => copyText(renderActiveBlockText(), "toast-lyrics", "Blok aktif disalin");
-    $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); };
+    $("btn-assemble-all").onclick = assembleAll17Blocks;
     $("btn-send-p3").onclick = () => sendPartTo5(3, true);
     $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
     $("btn-reset-active-block").onclick = resetActiveBlockInstant;
@@ -1574,7 +1069,6 @@
     $("btn-reset-all-blocks").onclick = resetAll17BlocksInstant;
 
     $("btn-send-p4").onclick = () => sendPartTo5(4, true);
-
     $("btn-load-vocab").onclick = loadExternalVocabCategory;
     $("btn-seed-vocab").onclick = seedVocabToLyrics;
     $("vocab-search").oninput = renderLexiconBox;
