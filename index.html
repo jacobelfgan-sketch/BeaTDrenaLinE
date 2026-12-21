@@ -121,7 +121,7 @@
     .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
     .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
 
-    /* Popup Genre Multi-Tag (Bagian 2 & Bagian 4) */
+    /* Popup Genre Multi-Tag (Bagian 4) */
     .btd-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .btd-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px; }
     .btd-tag button { border: 0; background: transparent; color: var(--text); cursor: pointer; padding: 0; font-weight: 700; }
@@ -329,25 +329,19 @@
         </div>
       </div>
 
+      <!-- 1. Main Genre memakai chip/pill inline seperti 3. Vocal Character -->
       <div class="subbox" id="part2-genre-box">
         <div class="row">
           <div>
-            <div class="subbox-title">Main Genre (54 Genre — Sinkron dengan Bagian 4)</div>
+            <div class="subbox-title">1. Main Genre (54 Genre — Sinkron dengan Bagian 4)</div>
             <div class="sub" id="p2-genre-count">0 / 54 terpilih (min. 1)</div>
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="search" id="p2-genre-search" placeholder="Filter chip..." autocomplete="off" style="width:150px;padding:5px 8px;font-size:12px;" />
             <button type="button" class="btn sm" id="p2-genre-reset">Reset</button>
-            <button type="button" class="btn sm primary" id="p2-genre-toggle" aria-expanded="false">Pilih Genre ▾</button>
           </div>
         </div>
-        <div id="p2-selected-tags" class="btd-tag-row"></div>
-        <div id="p2-genre-popover" class="btd-popover" hidden>
-          <input type="search" id="p2-genre-search" placeholder="Cari dari 54 genre..." autocomplete="off" />
-          <div id="p2-genre-list" class="btd-popover-list" role="listbox" aria-multiselectable="true"></div>
-          <div class="btd-popover-foot">
-            <button type="button" class="btn sm ok" id="p2-genre-done">Selesai</button>
-          </div>
-        </div>
+        <div id="p2-genre-chips" class="chips"></div>
       </div>
 
       <div id="style-banks" class="grid2"></div>
@@ -854,7 +848,6 @@
     let quickRootIndex = 4; // E
     let quickTypeIndex = 1; // Minor (Em)
     let quickTargetId = BLOCK_FLOW[0].id;
-    let p2PopoverOpen = false;
     let p4PopoverOpen = false;
     let p2Search = "";
     let p4Search = "";
@@ -994,9 +987,8 @@
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
       ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
-      p2PopoverOpen = false;
       p4PopoverOpen = false;
-      renderGenrePicker("p2");
+      renderGenreChips();
       renderGenrePicker("p4");
       if (target === "prompt") renderPart5Sheet();
       if (target === "chord") {
@@ -1054,96 +1046,129 @@
     function setGenreListByPrefix(prefix, nextArr) {
       const clean = sanitizeGenreList(nextArr);
       if (prefix === "p2") {
-        syncSharedGenres(clean, false);
+        syncSharedGenres(clean, true);
       } else {
         state.chordEngine.part4.genres = clean;
         saveState();
       }
-      renderGenrePicker("p2");
+      renderGenreChips();
       renderGenrePicker("p4");
       renderRecommendationPreview();
     }
 
-    function renderGenrePicker(prefix) {
-      const isOpen = prefix === "p2" ? p2PopoverOpen : p4PopoverOpen;
-      const query = (prefix === "p2" ? p2Search : p4Search).trim().toLowerCase();
-      const selected = getGenreListByPrefix(prefix);
+    /* Render chip/pill inline Bagian 2 — sama seperti 3. Vocal Character */
+    function renderGenreChips() {
+      const q = (p2Search || "").trim().toLowerCase();
+      const selected = sanitizeGenreList(state.style.multi.mainGenre);
+      if ($("p2-genre-count")) {
+        $("p2-genre-count").textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
+      }
+      const wrap = $("p2-genre-chips");
+      if (!wrap) return;
 
-      $(`${prefix}-genre-count`).textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
-      $(`${prefix}-selected-tags`).innerHTML = selected.map(g => {
+      const list = MAIN_GENRES_54.filter(g => !q || g.toLowerCase().includes(q));
+      wrap.innerHTML = list.map(g => {
+        const on = selected.includes(g);
+        return `<button type="button" class="chip${on ? " on" : ""}" data-genre="${escapeAttr(g)}">${escapeAttr(g)}</button>`;
+      }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
+
+      wrap.querySelectorAll("[data-genre]").forEach(btn => {
+        btn.onclick = () => {
+          const g = btn.dataset.genre;
+          const cur = [...sanitizeGenreList(state.style.multi.mainGenre)];
+          const idx = cur.indexOf(g);
+          if (idx >= 0) {
+            if (cur.length === 1) return; // minimal 1 genre
+            cur.splice(idx, 1);
+          } else {
+            cur.push(g);
+          }
+          setGenreListByPrefix("p2", cur);
+        };
+      });
+    }
+
+    function renderGenrePicker(prefix) {
+      if (prefix !== "p4") return;
+      const isOpen = p4PopoverOpen;
+      const query = p4Search.trim().toLowerCase();
+      const selected = getGenreListByPrefix("p4");
+
+      $("p4-genre-count").textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
+      $("p4-selected-tags").innerHTML = selected.map(g => {
         const canRemove = selected.length > 1;
         return `<span class="btd-tag">${escapeAttr(g)}${canRemove ? `<button type="button" data-rm="${escapeAttr(g)}" aria-label="Hapus ${escapeAttr(g)}">×</button>` : ""}</span>`;
       }).join("");
 
       const filtered = MAIN_GENRES_54.filter(g => g.toLowerCase().includes(query));
-      $(`${prefix}-genre-list`).innerHTML = filtered.map(g => {
+      $("p4-genre-list").innerHTML = filtered.map(g => {
         const active = selected.includes(g);
         return `<button type="button" class="btd-genre-opt${active ? " is-active" : ""}" data-g="${escapeAttr(g)}"><span>${escapeAttr(g)}</span><span>${active ? "✓" : ""}</span></button>`;
       }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
 
-      $(`${prefix}-genre-popover`).hidden = !isOpen;
-      $(`${prefix}-genre-toggle`).setAttribute("aria-expanded", String(isOpen));
+      $("p4-genre-popover").hidden = !isOpen;
+      $("p4-genre-toggle").setAttribute("aria-expanded", String(isOpen));
     }
 
     function initGenrePickers() {
       syncSharedGenres(state.style.multi.mainGenre, false);
-      renderGenrePicker("p2");
+      renderGenreChips();
       renderGenrePicker("p4");
 
-      ["p2", "p4"].forEach(prefix => {
-        $(`${prefix}-genre-toggle`).onclick = (e) => {
-          e.stopPropagation();
-          if (prefix === "p2") { p2PopoverOpen = !p2PopoverOpen; p4PopoverOpen = false; }
-          else { p4PopoverOpen = !p4PopoverOpen; p2PopoverOpen = false; }
-          renderGenrePicker("p2");
-          renderGenrePicker("p4");
-          if ((prefix === "p2" && p2PopoverOpen) || (prefix === "p4" && p4PopoverOpen)) {
-            $(`${prefix}-genre-search`).focus();
-          }
+      if ($("p2-genre-search")) {
+        $("p2-genre-search").oninput = (e) => {
+          p2Search = e.target.value || "";
+          renderGenreChips();
         };
+      }
 
-        $(`${prefix}-genre-done`).onclick = () => {
-          p2PopoverOpen = false;
-          p4PopoverOpen = false;
-          renderGenrePicker("p2");
-          renderGenrePicker("p4");
+      if ($("p2-genre-reset")) {
+        $("p2-genre-reset").onclick = () => {
+          p2Search = "";
+          if ($("p2-genre-search")) $("p2-genre-search").value = "";
+          setGenreListByPrefix("p2", ["Nu Metal"]);
         };
+      }
 
-        $(`${prefix}-genre-search`).oninput = (e) => {
-          if (prefix === "p2") p2Search = e.target.value || "";
-          else p4Search = e.target.value || "";
-          renderGenrePicker(prefix);
-        };
+      $("p4-genre-toggle").onclick = (e) => {
+        e.stopPropagation();
+        p4PopoverOpen = !p4PopoverOpen;
+        renderGenrePicker("p4");
+        if (p4PopoverOpen) $("p4-genre-search").focus();
+      };
 
-        $(`${prefix}-genre-list`).onclick = (e) => {
-          const btn = e.target.closest("[data-g]");
-          if (!btn) return;
-          const g = btn.dataset.g;
-          const cur = [...getGenreListByPrefix(prefix)];
-          const idx = cur.indexOf(g);
-          if (idx >= 0) {
-            if (cur.length === 1) return;
-            cur.splice(idx, 1);
-          } else {
-            cur.push(g);
-          }
-          setGenreListByPrefix(prefix, cur);
-        };
+      $("p4-genre-done").onclick = () => {
+        p4PopoverOpen = false;
+        renderGenrePicker("p4");
+      };
 
-        $(`${prefix}-selected-tags`).onclick = (e) => {
-          const btn = e.target.closest("[data-rm]");
-          if (!btn) return;
-          const g = btn.dataset.rm;
-          const cur = getGenreListByPrefix(prefix).filter(x => x !== g);
-          if (!cur.length) return;
-          setGenreListByPrefix(prefix, cur);
-        };
-      });
+      $("p4-genre-search").oninput = (e) => {
+        p4Search = e.target.value || "";
+        renderGenrePicker("p4");
+      };
 
-      $("p2-genre-reset").onclick = () => {
-        p2Search = "";
-        $("p2-genre-search").value = "";
-        setGenreListByPrefix("p2", ["Nu Metal"]);
+      $("p4-genre-list").onclick = (e) => {
+        const btn = e.target.closest("[data-g]");
+        if (!btn) return;
+        const g = btn.dataset.g;
+        const cur = [...getGenreListByPrefix("p4")];
+        const idx = cur.indexOf(g);
+        if (idx >= 0) {
+          if (cur.length === 1) return;
+          cur.splice(idx, 1);
+        } else {
+          cur.push(g);
+        }
+        setGenreListByPrefix("p4", cur);
+      };
+
+      $("p4-selected-tags").onclick = (e) => {
+        const btn = e.target.closest("[data-rm]");
+        if (!btn) return;
+        const g = btn.dataset.rm;
+        const cur = getGenreListByPrefix("p4").filter(x => x !== g);
+        if (!cur.length) return;
+        setGenreListByPrefix("p4", cur);
       };
 
       $("p4-genre-sync").onclick = () => {
@@ -1154,11 +1179,9 @@
       };
 
       document.addEventListener("click", (e) => {
-        if (!p2PopoverOpen && !p4PopoverOpen) return;
-        if (!e.target.closest("#part2-genre-box") && !e.target.closest("#part4-genre-box")) {
-          p2PopoverOpen = false;
+        if (!p4PopoverOpen) return;
+        if (!e.target.closest("#part4-genre-box")) {
           p4PopoverOpen = false;
-          renderGenrePicker("p2");
           renderGenrePicker("p4");
         }
       });
@@ -1491,8 +1514,8 @@
       const multi = { mainGenre: ["Nu Metal"] };
       Object.keys(STYLE_LABELS).forEach(k => { multi[k] = [NONE]; });
       state.style = { bpm: "", excl: "", dir: "", multi };
-      syncSharedGenres(["Nu Metal"], false);
-      initStyleBanks(); renderGenrePicker("p2");
+      syncSharedGenres(["Nu Metal"], true);
+      initStyleBanks(); renderGenreChips(); renderGenrePicker("p4");
       $("out-style-compact").value = ""; $("out-style-full").value = ""; updateStyleCounter();
     }
 
