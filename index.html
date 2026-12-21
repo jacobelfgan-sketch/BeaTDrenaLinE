@@ -141,6 +141,7 @@
       border: 1px solid var(--line);
       box-shadow: 0 12px 32px rgba(0,0,0,.5);
     }
+    .btd-popover[hidden] { display: none !important; }
     .btd-popover-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .btd-genre-opt {
       display: flex;
@@ -852,6 +853,14 @@
     let p2Search = "";
     let p4Search = "";
 
+    function setP4PopoverOpen(open) {
+      p4PopoverOpen = Boolean(open);
+      const pop = $("p4-genre-popover");
+      const btn = $("p4-genre-toggle");
+      if (pop) pop.hidden = !p4PopoverOpen;
+      if (btn) btn.setAttribute("aria-expanded", String(p4PopoverOpen));
+    }
+
     function isNoneChordStr(val) {
       const s = (val || "").trim().toLowerCase();
       return !s || s === "none" || s === "-" || s === "tak dipakai";
@@ -987,7 +996,7 @@
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
       ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
-      p4PopoverOpen = false;
+      setP4PopoverOpen(false);
       renderGenreChips();
       renderGenrePicker("p4");
       if (target === "prompt") renderPart5Sheet();
@@ -1090,7 +1099,6 @@
 
     function renderGenrePicker(prefix) {
       if (prefix !== "p4") return;
-      const isOpen = p4PopoverOpen;
       const query = p4Search.trim().toLowerCase();
       const selected = getGenreListByPrefix("p4");
 
@@ -1106,8 +1114,7 @@
         return `<button type="button" class="btd-genre-opt${active ? " is-active" : ""}" data-g="${escapeAttr(g)}"><span>${escapeAttr(g)}</span><span>${active ? "✓" : ""}</span></button>`;
       }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
 
-      $("p4-genre-popover").hidden = !isOpen;
-      $("p4-genre-toggle").setAttribute("aria-expanded", String(isOpen));
+      setP4PopoverOpen(p4PopoverOpen);
     }
 
     function initGenrePickers() {
@@ -1131,15 +1138,16 @@
       }
 
       $("p4-genre-toggle").onclick = (e) => {
+        e.preventDefault();
         e.stopPropagation();
-        p4PopoverOpen = !p4PopoverOpen;
-        renderGenrePicker("p4");
+        setP4PopoverOpen(!p4PopoverOpen);
         if (p4PopoverOpen) $("p4-genre-search").focus();
       };
 
-      $("p4-genre-done").onclick = () => {
-        p4PopoverOpen = false;
-        renderGenrePicker("p4");
+      $("p4-genre-done").onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setP4PopoverOpen(false);
       };
 
       $("p4-genre-search").oninput = (e) => {
@@ -1178,11 +1186,10 @@
         $("ce-p4-status").textContent = "Genre Bagian 4 disamakan dengan Bagian 2";
       };
 
-      document.addEventListener("click", (e) => {
+      document.addEventListener("pointerdown", (e) => {
         if (!p4PopoverOpen) return;
         if (!e.target.closest("#part4-genre-box")) {
-          p4PopoverOpen = false;
-          renderGenrePicker("p4");
+          setP4PopoverOpen(false);
         }
       });
     }
