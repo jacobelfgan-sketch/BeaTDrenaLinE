@@ -177,7 +177,7 @@
     <!-- BAGIAN 2: STYLE -->
     <section id="cart-style" class="card hidden">
       <div class="row">
-        <strong>Bagian 2 — Master Style Builder (14 Kategori + Bank Vokal &amp; Bergumam + None)</strong>
+        <strong>Bagian 2 — Master Style Builder (15 Kategori + Bank Vokal, Bergumam &amp; Guitar Efek + None)</strong>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="counter" id="style-count">0 / 1000 karakter</span>
           <button class="btn ghost" id="btn-reset-style">Reset Style</button>
@@ -680,7 +680,18 @@
         production: [NONE,"Modern Studio Production","Raw Live Sound","Analog Warmth","Polished Production","Gritty Production","Wide Stereo","Tight Low End","Layered Guitars","Ambient Reverb","Saturated Tone"],
         soundChar: [NONE,"Thick","Warm","Bright","Dark","Deep","Punchy","Raw","Gritty","Aggressive","Spacious","Atmospheric","Distorted","Clean","Heavy"],
         structure: [NONE,"Intro","Verse","Pre-Chorus","Chorus","Post-Chorus","Rap Verse","Breakdown","Instrumental","Guitar Solo","Bridge","Final Chorus","Outro"],
-        special: [NONE,"Guitar Feedback","Reverse Effects","Cinematic Riser","Ambient Texture","Radio Voice","Vocal Chops","Sound Design","Orchestral Hits","Crowd Chant","Gang Shouts","Silence Break","Impact Hits"]
+        special: [NONE,"Guitar Feedback","Reverse Effects","Cinematic Riser","Ambient Texture","Radio Voice","Vocal Chops","Sound Design","Orchestral Hits","Crowd Chant","Gang Shouts","Silence Break","Impact Hits"],
+        guitarFx: [
+          NONE,
+          "Overdrive","Distortion","Fuzz","Clean Boost","Preamp",
+          "Compressor","Limiter","Noise Gate","Graphic EQ","Parametric EQ","Auto-Swell",
+          "Wah-Wah","Auto-Wah","Envelope Filter","Bandpass Filter","Talk Box",
+          "Chorus","Flanger","Phaser","Tremolo","Vibrato","Rotary","Ring Modulator",
+          "Analog Delay","Digital Delay","Tape Delay","Slapback Delay","Reverse Delay",
+          "Spring Reverb","Hall Reverb","Plate Reverb","Shimmer Reverb",
+          "Octaver","Pitch Shifter","Harmonizer","Whammy","Detune","Guitar Synth",
+          "Looper","Cab Sim / IR Loader","Stereo Doubler"
+        ]
       },
       intro: {
         introType: [NONE,"Ambient","Cinematic","Acoustic","Piano","Guitar Riff","Vocal","Electronic"],
@@ -791,7 +802,8 @@
       mumble: "3b. Bergumam / Humming", vocalTech: "4. Vocal Technique & Delivery", instruments: "5. Instrumentation",
       guitarStyle: "6. Guitar Playing Style", rhythm: "7. Rhythm & Groove", tempo: "8. Tempo & Energy",
       mood: "9. Mood & Atmosphere", dynamics: "10. Song Dynamics", production: "11. Song Production",
-      soundChar: "12. Sound Character", structure: "13. Song Structure", special: "14. Special Elements"
+      soundChar: "12. Sound Character", structure: "13. Song Structure", special: "14. Special Elements",
+      guitarFx: "15. Guitar Efek"
     };
 
     const CE_PRESETS = {
@@ -839,7 +851,8 @@
             production: ["Modern Studio Production","Wide Stereo"],
             soundChar: ["Punchy","Gritty"],
             structure: ["Intro","Verse","Chorus","Bridge","Solo","Outro"],
-            special: ["Guitar Feedback","Cinematic Riser"]
+            special: ["Guitar Feedback","Cinematic Riser"],
+            guitarFx: ["Distortion","Noise Gate","Slapback Delay"]
           }
         },
         chordEngine: {
@@ -1032,6 +1045,7 @@
         `Vocal Technique: ${cleanMulti(m.vocalTech)}`,
         `Instrumentation: ${cleanMulti(m.instruments)}`,
         `Guitar Playing Style: ${cleanMulti(m.guitarStyle)}`,
+        `Guitar Efek: ${cleanMulti(m.guitarFx)}`,
         `Rhythm & Groove: ${cleanMulti(m.rhythm)}`,
         `Tempo: ${state.style.bpm || NONE} (${cleanMulti(m.tempo)})`,
         `Mood & Atmosphere: ${cleanMulti(m.mood)}`,
@@ -1053,6 +1067,7 @@
         ...(m.vocalTech || []).filter(x => x !== NONE).slice(0, 2),
         ...(m.instruments || []).filter(x => x !== NONE).slice(0, 4),
         ...(m.guitarStyle || []).filter(x => x !== NONE).slice(0, 2),
+        ...(m.guitarFx || []).filter(x => x !== NONE).slice(0, 3),
         ...(m.rhythm || []).filter(x => x !== NONE).slice(0, 2),
         state.style.bpm,
         ...(m.mood || []).filter(x => x !== NONE).slice(0, 2),
