@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v2.4</title>
+  <title>BeaTDrenaLinE Studio v2.5</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -95,7 +95,19 @@
     button.red { background: var(--red); border-color: var(--red); font-weight: 700; }
     button.active-ver { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
     button.form-pill.active { background: var(--cyan); border-color: var(--cyan); color: #051018; font-weight: 700; }
-    .songs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .songs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+    }
+    .song-tab {
+      width: 100%;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
     .song-tab.active { background: var(--red); border-color: var(--red); font-weight: 700; }
     .block {
       background: var(--card2);
@@ -146,8 +158,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v2.4</h1>
-        <div class="sub">Album ALIVE • Auto Track 01–NN • 5 Form (IVCO–IVCVCBCO) • AI Prompt/Paste + v1–v3</div>
+        <h1>BeaTDrenaLinE Studio v2.5</h1>
+        <div class="sub">Album ALIVE • Fixed Title Tabs • 5 Form (IVCO–IVCVCBCO) • AI Prompt/Paste + v1–v3</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -235,8 +247,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V2_4";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V2_5";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const VOCALS = [
       "Default",
@@ -456,10 +468,12 @@
       const wrap = $("song-tabs");
       wrap.innerHTML = "";
       state.songs.forEach((s, idx) => {
+        const fullTitle = (s.title || trackLabel(idx)).trim();
         const code = formFromBlocks(s.blocks) || "CUSTOM";
         const btn = document.createElement("button");
         btn.className = `song-tab ${s.id === currentSong().id ? "active" : ""}`;
-        btn.textContent = `${trackLabel(idx)} • ${code} (${s.blocks.length})`;
+        btn.title = `${trackLabel(idx)} • ${fullTitle} • ${code} (${s.blocks.length})`;
+        btn.textContent = fullTitle;
         btn.onclick = () => { state.activeId = s.id; save(); syncUI(); };
         wrap.appendChild(btn);
       });
@@ -598,7 +612,14 @@
       renderSongTabs();
     });
 
-    ["title", "bpm", "key", "style"].forEach(id => {
+    $("title").addEventListener("input", () => {
+      const s = currentSong();
+      s.title = $("title").value;
+      save();
+      renderSongTabs();
+    });
+
+    ["bpm", "key", "style"].forEach(id => {
       $(id).addEventListener("input", () => {
         const s = currentSong();
         s[id] = $(id).value;
@@ -660,7 +681,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beatdrenaline-studio-v2.4.json";
+      a.download = "beatdrenaline-studio-v2.5.json";
       a.click();
       URL.revokeObjectURL(url);
     };
