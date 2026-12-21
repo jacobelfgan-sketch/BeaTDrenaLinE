@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v2.5</title>
+  <title>BeaTDrenaLinE Studio v2.7</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -70,6 +70,20 @@
       color: var(--muted);
       flex: 1 1 130px;
     }
+    .label-row { display: flex; align-items: center; gap: 5px; }
+    .help-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex: 0 0 auto;
+    }
     input, select, textarea {
       width: 100%;
       background: var(--bg);
@@ -130,6 +144,22 @@
     .warn { font-size: 11px; color: var(--warn); }
     .toast { font-size: 12px; color: var(--ok); min-height: 16px; }
     .sticky { position: sticky; top: 12px; }
+    .popover {
+      position: fixed;
+      z-index: 80;
+      width: min(310px, calc(100vw - 24px));
+      background: var(--card2);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .popover.open { display: flex; flex-direction: column; gap: 8px; }
+    .pop-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pop-chip { font-size: 11px; padding: 4px 8px; border-radius: 999px; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -158,8 +188,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v2.5</h1>
-        <div class="sub">Album ALIVE • Fixed Title Tabs • 5 Form (IVCO–IVCVCBCO) • AI Prompt/Paste + v1–v3</div>
+        <h1>BeaTDrenaLinE Studio v2.7</h1>
+        <div class="sub">Album ALIVE • 4 Vocal + 1x Set • 5 Mood AI • Popover `?` • 5 Form • AI Prompt/Paste + v1–v3</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -247,18 +277,33 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V2_5";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V2_7";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const VOCALS = [
       "Default",
-      "Emotional Baritone (Stapp-style)",
-      "Tight Rap",
-      "Anthemic Hook",
-      "Gritty Scream",
-      "Whisper / Clean"
+      "Scott Stapp (Creed)",
+      "Mike Shinoda (Linkin Park)",
+      "Fred Durst (Limp Bizkit)",
+      "Anne-Marie"
     ];
-    const MOODS = ["Raw", "Emotional", "Aggressive"];
+    const MOODS = ["Raw", "Emotional", "Aggressive", "Dark", "Defiant"];
+    const TAG_PRESETS = {
+      Intro: ["2x, clean arpeggio -> riff", "dark feedback, slow drum enter", "dj scratch, drop-tuned riff"],
+      Verse: ["dry snare, stop-start riffs", "wide vibrato, slow build", "palm-muted guitar, bass heavy"],
+      Chorus: ["full drums, open chords", "explosive wall of sound", "wide stereo, punchy kick"],
+      Bridge: ["tension drop, half-time drums", "clean guitar, eerie synth", "whispered build-up"],
+      Solo: ["guitar lead, melodic bend, tight drums", "fast shred, wah pedal", "emotional soaring lead"],
+      Outro: ["fade on riff", "abrupt stop, ringing feedback", "slow breakdown, final hit"]
+    };
+    const ONE_CLICK_PRESETS = {
+      Intro:  { vocal: "Default", mood: "Dark", tag: TAG_PRESETS.Intro[0] },
+      Verse:  { vocal: "Mike Shinoda (Linkin Park)", mood: "Raw", tag: TAG_PRESETS.Verse[0] },
+      Chorus: { vocal: "Scott Stapp (Creed)", mood: "Aggressive", tag: TAG_PRESETS.Chorus[0] },
+      Bridge: { vocal: "Anne-Marie", mood: "Emotional", tag: TAG_PRESETS.Bridge[0] },
+      Solo:   { vocal: "Default", mood: "Raw", tag: TAG_PRESETS.Solo[0] },
+      Outro:  { vocal: "Fred Durst (Limp Bizkit)", mood: "Defiant", tag: TAG_PRESETS.Outro[0] }
+    };
     const CODE_TO_TYPE = { I: "Intro", V: "Verse", C: "Chorus", B: "Bridge", S: "Solo", O: "Outro" };
     const TYPE_TO_CODE = { Intro: "I", Verse: "V", Chorus: "C", Bridge: "B", Solo: "S", Outro: "O" };
     const FORMS = [
@@ -277,8 +322,8 @@
         : (baseLyrics ? [baseLyrics] : []);
       return {
         type,
-        vocal: opts.vocal || "Default",
-        mood: opts.mood || "Raw",
+        vocal: VOCALS.includes(opts.vocal) ? opts.vocal : "Default",
+        mood: MOODS.includes(opts.mood) ? opts.mood : "Raw",
         tag: opts.tag || (type === "Solo" ? "guitar lead, melodic bend, tight drums" : ""),
         chords: opts.chords || "Am | F | C | G",
         lyrics: baseLyrics,
@@ -322,20 +367,20 @@
             blocks: [
               makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Cm | Ab | Eb | Bb" }),
               makeBlock("Verse", {
-                vocal: "Emotional Baritone (Stapp-style)",
+                vocal: "Scott Stapp (Creed)",
                 mood: "Emotional",
                 tag: "wide vibrato, slow build",
                 chords: "Cm | Ab | Eb | Bb",
                 lyrics: "Heavy on the wire, counting every scar,\nStill holding onto who we are."
               }),
               makeBlock("Chorus", {
-                vocal: "Anthemic Hook",
+                vocal: "Scott Stapp (Creed)",
                 mood: "Aggressive",
                 tag: "full drums, open chords",
                 chords: "Ab | Eb | Cm | Bb",
                 lyrics: "Break the quiet, let the speakers bleed!\nThis is the fire, everything we need."
               }),
-              makeBlock("Bridge", { vocal: "Whisper / Clean", mood: "Emotional", tag: "tension drop", chords: "Ab | Eb | Bb | Gm", lyrics: "Don't fold in the dark." }),
+              makeBlock("Bridge", { vocal: "Anne-Marie", mood: "Dark", tag: "tension drop", chords: "Ab | Eb | Bb | Gm", lyrics: "Don't fold in the dark." }),
               makeBlock("Outro", { tag: "fade on riff", chords: "Cm | Ab" })
             ]
           },
@@ -369,6 +414,107 @@
 
     let state = defaultState();
     let pasteTargetIndex = null;
+
+    const pop = document.createElement("div");
+    pop.className = "popover";
+    document.body.appendChild(pop);
+    let activePopBtn = null;
+
+    function closePopover() {
+      pop.classList.remove("open");
+      activePopBtn = null;
+    }
+
+    function openPopover(btn, blockIndex) {
+      if (activePopBtn === btn && pop.classList.contains("open")) {
+        closePopover();
+        return;
+      }
+      activePopBtn = btn;
+      const kind = btn.dataset.help;
+      const b = currentSong().blocks[blockIndex];
+      pop.innerHTML = "";
+
+      const text = document.createElement("div");
+      const chips = document.createElement("div");
+      chips.className = "pop-chips";
+
+      if (kind === "vocal") {
+        text.innerHTML = "<strong>Vocal Mode:</strong> gaya vokal utama blok (diabaikan untuk Solo). Klik cepat:";
+        pop.appendChild(text);
+        VOCALS.forEach(v => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `pop-chip ${b.vocal === v ? "active-ver" : ""}`;
+          chip.textContent = v;
+          chip.onclick = (ev) => {
+            ev.stopPropagation();
+            b.vocal = v;
+            save();
+            renderBlocks();
+            closePopover();
+          };
+          chips.appendChild(chip);
+        });
+        pop.appendChild(chips);
+      } else if (kind === "mood-ai") {
+        text.innerHTML = "<strong>Mood AI (untuk Copy/Paste AI):</strong> Raw (lugas), Emotional (rentan), Aggressive (meledak), Dark (kelam), Defiant (melawan). Klik cepat:";
+        pop.appendChild(text);
+        MOODS.forEach(m => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `pop-chip ${b.mood === m ? "active-ver" : ""}`;
+          chip.textContent = m;
+          chip.onclick = (ev) => {
+            ev.stopPropagation();
+            b.mood = m;
+            save();
+            renderBlocks();
+            closePopover();
+          };
+          chips.appendChild(chip);
+        });
+        pop.appendChild(chips);
+      } else if (kind === "tag-mood") {
+        text.innerHTML = "<strong>Tag / Mood (Suno blok):</strong> 2–4 frasa pendek instrumen/dinamika. Klik cepat:";
+        pop.appendChild(text);
+        (TAG_PRESETS[b.type] || TAG_PRESETS.Verse).forEach(p => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `pop-chip ${b.tag === p ? "active-ver" : ""}`;
+          chip.textContent = p;
+          chip.onclick = (ev) => {
+            ev.stopPropagation();
+            b.tag = p;
+            save();
+            renderBlocks();
+            closePopover();
+          };
+          chips.appendChild(chip);
+        });
+        pop.appendChild(chips);
+      }
+
+      const r = btn.getBoundingClientRect();
+      const popW = Math.min(310, window.innerWidth - 24);
+      const left = Math.min(window.innerWidth - popW - 12, Math.max(12, r.left));
+      const top = Math.min(window.innerHeight - 190, r.bottom + 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${Math.max(12, top)}px`;
+      pop.classList.add("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".popover")) return;
+      const btn = e.target.closest("[data-help]");
+      if (btn) {
+        e.stopPropagation();
+        openPopover(btn, Number(btn.dataset.idx));
+      } else {
+        closePopover();
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopover(); });
 
     function shiftChord(ch, step) {
       if (!step) return ch;
@@ -480,6 +626,7 @@
     }
 
     function renderBlocks() {
+      closePopover();
       const s = currentSong();
       const wrap = $("blocks");
       wrap.innerHTML = "";
@@ -501,6 +648,7 @@
           <div class="block-head">
             <strong>${i + 1}. ${b.type} (${TYPE_TO_CODE[b.type] || "V"})</strong>
             <div class="row">
+              <button data-act="preset-1x" class="primary">1x Set</button>
               <button data-act="up">↑</button>
               <button data-act="down">↓</button>
               <button data-act="shift-down">-1 Key</button>
@@ -509,9 +657,18 @@
             </div>
           </div>
           <div class="row">
-            <label>Vocal Mode <select class="b-vocal">${vocalOpts}</select></label>
-            <label>Mood AI <select class="b-mood">${moodOpts}</select></label>
-            <label>Tag / Mood <input class="b-tag" value="${(b.tag || "").replace(/"/g, "&quot;")}" /></label>
+            <label>
+              <span class="label-row">Vocal Mode <button type="button" class="help-btn" data-help="vocal" data-idx="${i}">?</button></span>
+              <select class="b-vocal">${vocalOpts}</select>
+            </label>
+            <label>
+              <span class="label-row">Mood AI <button type="button" class="help-btn" data-help="mood-ai" data-idx="${i}">?</button></span>
+              <select class="b-mood">${moodOpts}</select>
+            </label>
+            <label>
+              <span class="label-row">Tag / Mood <button type="button" class="help-btn" data-help="tag-mood" data-idx="${i}">?</button></span>
+              <input class="b-tag" value="${(b.tag || "").replace(/"/g, "&quot;")}" />
+            </label>
             <label>Chord <input class="b-chords" value="${(b.chords || "").replace(/"/g, "&quot;")}" /></label>
           </div>
           <textarea class="b-lyrics" placeholder="${b.type === "Solo" ? "(instrumental / guitar lead)" : `Lirik ${b.type}...`}">${b.lyrics || ""}</textarea>
@@ -535,6 +692,15 @@
           save();
         };
 
+        el.querySelector('[data-act="preset-1x"]').onclick = () => {
+          const p = ONE_CLICK_PRESETS[b.type] || ONE_CLICK_PRESETS.Verse;
+          b.vocal = p.vocal;
+          b.mood = p.mood;
+          b.tag = p.tag;
+          save();
+          renderBlocks();
+          toastMsg(`1x Set ${b.type} diterapkan`);
+        };
         el.querySelector('[data-act="up"]').onclick = () => {
           if (i > 0) { [s.blocks[i - 1], s.blocks[i]] = [s.blocks[i], s.blocks[i - 1]]; save(); syncUI(); }
         };
@@ -600,10 +766,14 @@
       $("out-lyrics").value = lyricsOut;
     }
 
-    async function copy(text, msg) {
-      try { await navigator.clipboard.writeText(text); } catch (_) {}
+    function toastMsg(msg) {
       $("toast").textContent = msg;
       setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 1600);
+    }
+
+    async function copy(text, msg) {
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      toastMsg(msg);
     }
 
     $("track-prefix").addEventListener("input", () => {
@@ -681,7 +851,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beatdrenaline-studio-v2.5.json";
+      a.download = "beatdrenaline-studio-v2.7.json";
       a.click();
       URL.revokeObjectURL(url);
     };
