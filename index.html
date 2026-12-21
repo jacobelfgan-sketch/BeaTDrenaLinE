@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v2.2</title>
+  <title>BeaTDrenaLinE Studio v2.3</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -94,6 +94,7 @@
     button.ok { background: var(--ok); border-color: var(--ok); color: #06140b; font-weight: 700; }
     button.red { background: var(--red); border-color: var(--red); font-weight: 700; }
     button.active-ver { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
+    button.form-pill.active { background: var(--cyan); border-color: var(--cyan); color: #051018; font-weight: 700; }
     .songs { display: flex; flex-wrap: wrap; gap: 6px; }
     .song-tab.active { background: var(--red); border-color: var(--red); font-weight: 700; }
     .block {
@@ -145,8 +146,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v2.2</h1>
-        <div class="sub">Album ALIVE • Multi-lagu (A–D) • Vocal per blok • AI Prompt/Paste + v1–v3</div>
+        <h1>BeaTDrenaLinE Studio v2.3</h1>
+        <div class="sub">Album ALIVE • 5 Form (IVCO–IVCVCBCO) • Vocal per blok • AI Prompt/Paste + v1–v3</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -166,14 +167,17 @@
     <div class="grid">
       <div style="display:flex;flex-direction:column;gap:12px;">
         <section class="card">
-          <strong>DNA Lagu &amp; Style</strong>
+          <div class="row" style="justify-content:space-between;">
+            <strong>DNA Lagu &amp; Style</strong>
+            <div class="row" id="form-pills"></div>
+          </div>
           <div class="row">
             <label>Judul <input id="title" /></label>
             <label>BPM <input id="bpm" /></label>
             <label>Key <input id="key" /></label>
           </div>
           <label>Style Prompt
-            <textarea id="style" placeholder="Nu Metal, Alternative Rock, Rap-Rock, drop-tuned riffs..."></textarea>
+            <textarea id="style" placeholder="Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs..."></textarea>
           </label>
           <div class="row">
             <span class="warn" id="bleed-warn"></span>
@@ -183,14 +187,14 @@
 
         <section class="card">
           <div class="row" style="justify-content:space-between;">
-            <strong>Timeline Blok (<span id="block-count">0</span> alur)</strong>
+            <strong>Form / Struktur (<span id="form-code">IVCBO</span> • <span id="block-count">0</span> blok)</strong>
             <div class="row">
-              <button data-add="Intro">+ Intro</button>
-              <button data-add="Verse">+ Verse</button>
-              <button data-add="Chorus">+ Chorus</button>
-              <button data-add="Bridge">+ Bridge</button>
-              <button data-add="Solo">+ Solo</button>
-              <button data-add="Outro">+ Outro</button>
+              <button data-add="Intro">+ I</button>
+              <button data-add="Verse">+ V</button>
+              <button data-add="Chorus">+ C</button>
+              <button data-add="Bridge">+ B</button>
+              <button data-add="Solo">+ S</button>
+              <button data-add="Outro">+ O</button>
             </div>
           </div>
           <div id="blocks" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -230,8 +234,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V2_2";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V2_3";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const VOCALS = [
       "Default",
@@ -242,6 +246,15 @@
       "Whisper / Clean"
     ];
     const MOODS = ["Raw", "Emotional", "Aggressive"];
+    const CODE_TO_TYPE = { I: "Intro", V: "Verse", C: "Chorus", B: "Bridge", S: "Solo", O: "Outro" };
+    const TYPE_TO_CODE = { Intro: "I", Verse: "V", Chorus: "C", Bridge: "B", Solo: "S", Outro: "O" };
+    const FORMS = [
+      { code: "IVCO", desc: "4 blok • Cepat & hook" },
+      { code: "IVCBO", desc: "5 blok • Kontras & bridge" },
+      { code: "IVCVCO", desc: "6 blok • Dual vocal V1/V2" },
+      { code: "IVCBSCO", desc: "7 blok • Solo klimaks" },
+      { code: "IVCVCBCO", desc: "8 blok • Full arc ALIVE" }
+    ];
     const $ = (id) => document.getElementById(id);
 
     function makeBlock(type, opts = {}) {
@@ -251,13 +264,27 @@
         : (baseLyrics ? [baseLyrics] : []);
       return {
         type,
-        vocal: opts.vocal || "Default",
+        vocal: opts.vocal || (type === "Solo" ? "Default" : "Default"),
         mood: opts.mood || "Raw",
-        tag: opts.tag || "",
+        tag: opts.tag || (type === "Solo" ? "guitar lead, melodic bend, tight drums" : ""),
         chords: opts.chords || "Am | F | C | G",
         lyrics: baseLyrics,
         history
       };
+    }
+
+    function blocksFromForm(code) {
+      return code.split("").map(ch => {
+        const type = CODE_TO_TYPE[ch] || "Verse";
+        if (type === "Verse" && ch === "V") {
+          return makeBlock("Verse", { chords: "Am | F | C | G" });
+        }
+        return makeBlock(type);
+      });
+    }
+
+    function formFromBlocks(blocks) {
+      return (blocks || []).map(b => TYPE_TO_CODE[b.type] || "V").join("");
     }
 
     function defaultState() {
@@ -269,77 +296,57 @@
         songs: [
           {
             id: "song-a",
-            name: "Lagu A (5)",
+            label: "Lagu A",
             title: "Ashes to Anthem",
-            bpm: "100 BPM",
-            key: "Am",
+            bpm: "110 BPM",
+            key: "Cm",
             style: baseStyle,
             blocks: [
-              makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Am | F | C | G" }),
+              makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Cm | Ab | Eb | Bb" }),
               makeBlock("Verse", {
                 vocal: "Emotional Baritone (Stapp-style)",
                 mood: "Emotional",
                 tag: "wide vibrato, slow build",
-                chords: "Am | F | C | G",
+                chords: "Cm | Ab | Eb | Bb",
                 lyrics: "Heavy on the wire, counting every scar,\nStill holding onto who we are."
               }),
               makeBlock("Chorus", {
                 vocal: "Anthemic Hook",
                 mood: "Aggressive",
                 tag: "full drums, open chords",
-                chords: "C | G | Am | F",
+                chords: "Ab | Eb | Cm | Bb",
                 lyrics: "Break the quiet, let the speakers bleed!\nThis is the fire, everything we need."
               }),
-              makeBlock("Bridge", { vocal: "Whisper / Clean", mood: "Emotional", tag: "tension drop", chords: "F | C | G | Em", lyrics: "Don't fold in the dark." }),
-              makeBlock("Outro", { tag: "fade on riff", chords: "Am | F" })
+              makeBlock("Bridge", { vocal: "Whisper / Clean", mood: "Emotional", tag: "tension drop", chords: "Ab | Eb | Bb | Gm", lyrics: "Don't fold in the dark." }),
+              makeBlock("Outro", { tag: "fade on riff", chords: "Cm | Ab" })
             ]
           },
           {
             id: "song-b",
-            name: "Lagu B (4)",
+            label: "Lagu B",
             title: "Static Pulse",
             bpm: "104 BPM",
             key: "Em",
             style: baseStyle,
-            blocks: [
-              makeBlock("Intro", { chords: "Em | C | G | D" }),
-              makeBlock("Verse", { vocal: "Tight Rap", mood: "Aggressive", chords: "Em | C | G | D", lyrics: "Locked in the pocket, cutting the noise." }),
-              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "C | G | D | Em", lyrics: "We own the frequency." }),
-              makeBlock("Outro", { chords: "Em | C" })
-            ]
+            blocks: blocksFromForm("IVCO")
           },
           {
             id: "song-c",
-            name: "Lagu C (6)",
+            label: "Lagu C",
             title: "Wounds in the Silence",
-            bpm: "98 BPM",
+            bpm: "100 BPM",
             key: "Am",
             style: baseStyle,
-            blocks: [
-              makeBlock("Intro", { chords: "Am | F | C | G" }),
-              makeBlock("Verse", { vocal: "Emotional Baritone (Stapp-style)", mood: "Emotional", chords: "Am | F | C | G", lyrics: "Cold ash on my knuckles." }),
-              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "C | G | Am | F", lyrics: "Rise from the wreckage." }),
-              makeBlock("Verse", { vocal: "Tight Rap", mood: "Aggressive", chords: "Am | F | C | G", lyrics: "No truce in the rain, keep moving." }),
-              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "C | G | Am | F", lyrics: "Rise from the wreckage." }),
-              makeBlock("Outro", { chords: "Am | F" })
-            ]
+            blocks: blocksFromForm("IVCVCO")
           },
           {
             id: "song-d",
-            name: "Lagu D (7)",
+            label: "Lagu D",
             title: "ALIVE Final",
             bpm: "102 BPM",
             key: "Dm",
             style: baseStyle,
-            blocks: [
-              makeBlock("Intro", { chords: "Dm | Bb | F | C" }),
-              makeBlock("Verse", { vocal: "Emotional Baritone (Stapp-style)", mood: "Emotional", chords: "Dm | Bb | F | C", lyrics: "First light through the cracks." }),
-              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "F | C | Dm | Bb", lyrics: "Still alive tonight!" }),
-              makeBlock("Bridge", { vocal: "Whisper / Clean", mood: "Emotional", chords: "Bb | F | C | Am", lyrics: "Breathe before the drop." }),
-              makeBlock("Solo", { tag: "guitar lead", chords: "Dm | Bb | C" }),
-              makeBlock("Chorus", { vocal: "Gritty Scream", mood: "Aggressive", chords: "F | C | Dm | Bb", lyrics: "Still alive tonight!" }),
-              makeBlock("Outro", { chords: "Dm | Bb" })
-            ]
+            blocks: blocksFromForm("IVCBSCO")
           }
         ]
       };
@@ -382,7 +389,8 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.songs) && parsed.songs.length) {
             state = { ...defaultState(), ...parsed };
-            state.songs.forEach(s => {
+            state.songs.forEach((s, idx) => {
+              s.label = s.label || `Lagu ${String.fromCharCode(65 + idx)}`;
               s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b));
             });
           }
@@ -400,18 +408,51 @@
       $("mode-a").className = state.mode === "A" ? "red" : "";
       $("mode-b").className = state.mode === "B" ? "red" : "";
       $("btn-toggle-ai").textContent = state.hideAI ? "Tampilkan AI" : "Sembunyikan AI";
+      renderFormPills();
       renderSongTabs();
       renderBlocks();
       renderOut();
+    }
+
+    function renderFormPills() {
+      const s = currentSong();
+      const curForm = formFromBlocks(s.blocks);
+      const wrap = $("form-pills");
+      wrap.innerHTML = "";
+      FORMS.forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = `form-pill ${curForm === f.code ? "active" : ""}`;
+        btn.title = f.desc;
+        btn.textContent = f.code;
+        btn.onclick = () => {
+          const hasLyrics = s.blocks.some(b => (b.lyrics || "").trim());
+          if (hasLyrics && !confirm(`Ganti struktur ke form ${f.code} (${f.desc})? Blok yang tidak cocok bisa terhapus.`)) return;
+          const oldByType = {};
+          s.blocks.forEach(b => {
+            oldByType[b.type] = oldByType[b.type] || [];
+            oldByType[b.type].push(b);
+          });
+          s.blocks = f.code.split("").map(ch => {
+            const type = CODE_TO_TYPE[ch] || "Verse";
+            const reused = oldByType[type]?.shift();
+            return reused ? makeBlock(type, reused) : makeBlock(type, { chords: `${s.key || "Am"} | F | C | G` });
+          });
+          save();
+          syncUI();
+        };
+        wrap.appendChild(btn);
+      });
     }
 
     function renderSongTabs() {
       const wrap = $("song-tabs");
       wrap.innerHTML = "";
       state.songs.forEach((s, idx) => {
+        const code = formFromBlocks(s.blocks) || "CUSTOM";
+        const lbl = s.label || `Lagu ${idx + 1}`;
         const btn = document.createElement("button");
         btn.className = `song-tab ${s.id === currentSong().id ? "active" : ""}`;
-        btn.textContent = s.name || `Lagu ${idx + 1} (${s.blocks.length})`;
+        btn.textContent = `${lbl} • ${code} (${s.blocks.length})`;
         btn.onclick = () => { state.activeId = s.id; save(); syncUI(); };
         wrap.appendChild(btn);
       });
@@ -421,6 +462,7 @@
       const s = currentSong();
       const wrap = $("blocks");
       wrap.innerHTML = "";
+      $("form-code").textContent = formFromBlocks(s.blocks) || "-";
       $("block-count").textContent = s.blocks.length;
 
       s.blocks.forEach((b, i) => {
@@ -436,7 +478,7 @@
 
         el.innerHTML = `
           <div class="block-head">
-            <strong>${i + 1}. ${b.type}</strong>
+            <strong>${i + 1}. ${b.type} (${TYPE_TO_CODE[b.type] || "V"})</strong>
             <div class="row">
               <button data-act="up">↑</button>
               <button data-act="down">↓</button>
@@ -451,7 +493,7 @@
             <label>Tag / Mood <input class="b-tag" value="${(b.tag || "").replace(/"/g, "&quot;")}" /></label>
             <label>Chord <input class="b-chords" value="${(b.chords || "").replace(/"/g, "&quot;")}" /></label>
           </div>
-          <textarea class="b-lyrics" placeholder="Lirik ${b.type}...">${b.lyrics || ""}</textarea>
+          <textarea class="b-lyrics" placeholder="${b.type === "Solo" ? "(instrumental / guitar lead)" : `Lirik ${b.type}...`}">${b.lyrics || ""}</textarea>
           <div class="ai-bar ${state.hideAI ? "hidden" : ""}">
             <button data-act="copy-ai" class="primary">Copy Prompt AI</button>
             <button data-act="paste-ai">Paste Hasil AI</button>
@@ -473,18 +515,18 @@
         };
 
         el.querySelector('[data-act="up"]').onclick = () => {
-          if (i > 0) { [s.blocks[i - 1], s.blocks[i]] = [s.blocks[i], s.blocks[i - 1]]; save(); renderBlocks(); }
+          if (i > 0) { [s.blocks[i - 1], s.blocks[i]] = [s.blocks[i], s.blocks[i - 1]]; save(); syncUI(); }
         };
         el.querySelector('[data-act="down"]').onclick = () => {
-          if (i < s.blocks.length - 1) { [s.blocks[i + 1], s.blocks[i]] = [s.blocks[i], s.blocks[i + 1]]; save(); renderBlocks(); }
+          if (i < s.blocks.length - 1) { [s.blocks[i + 1], s.blocks[i]] = [s.blocks[i], s.blocks[i + 1]]; save(); syncUI(); }
         };
         el.querySelector('[data-act="shift-down"]').onclick = () => { b.chords = shiftChord(b.chords, -1); save(); renderBlocks(); };
         el.querySelector('[data-act="shift-up"]').onclick = () => { b.chords = shiftChord(b.chords, 1); save(); renderBlocks(); };
-        el.querySelector('[data-act="del"]').onclick = () => { s.blocks.splice(i, 1); save(); renderBlocks(); };
+        el.querySelector('[data-act="del"]').onclick = () => { s.blocks.splice(i, 1); save(); syncUI(); };
 
         el.querySelector('[data-act="copy-ai"]').onclick = () => {
           const prompt = [
-            `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${s.bpm}, Key ${s.key}).`,
+            `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${s.bpm}, Key ${s.key}, Form ${formFromBlocks(s.blocks)}).`,
             `Style: ${s.style}`,
             `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${b.chords}`,
             b.lyrics.trim() ? `Draft saat ini:\n${b.lyrics.trim()}` : "Belum ada draft."
@@ -494,7 +536,7 @@
 
         el.querySelector('[data-act="paste-ai"]').onclick = () => {
           pasteTargetIndex = i;
-          $("paste-meta").textContent = `${s.name} • Blok ${i + 1}. ${b.type} (${b.mood})`;
+          $("paste-meta").textContent = `${s.label} • Blok ${i + 1}. ${b.type} (${b.mood})`;
           $("paste-input").value = "";
           $("paste-modal").classList.add("open");
           $("paste-input").focus();
@@ -529,9 +571,9 @@
       const lyricsOut = s.blocks.map((b, i) => {
         const isLastChorus = state.mode === "B" && b.type === "Chorus" && i === lastChorusIdx;
         const ch = isLastChorus ? shiftChord(b.chords, 2) : b.chords;
-        const vocalTag = b.vocal && b.vocal !== "Default" ? b.vocal : "";
+        const vocalTag = b.type !== "Solo" && b.vocal && b.vocal !== "Default" ? b.vocal : "";
         const meta = [vocalTag, b.tag, ch && `chords: ${ch}`, isLastChorus && "key lift +2"].filter(Boolean).join(" | ");
-        const body = (b.lyrics || "").trim() || "(instrumental)";
+        const body = (b.lyrics || "").trim() || (b.type === "Solo" ? "(guitar solo / instrumental)" : "(instrumental)");
         return `[${b.type}${meta ? ` | ${meta}` : ""}]\n${body}`;
       }).join("\n\n");
       $("out-lyrics").value = lyricsOut;
@@ -556,7 +598,7 @@
         const s = currentSong();
         s.blocks.push(makeBlock(btn.dataset.add));
         save();
-        renderBlocks();
+        syncUI();
       };
     });
 
@@ -569,12 +611,12 @@
       const id = `song-${Date.now()}`;
       state.songs.push({
         id,
-        name: `Lagu ${n} (4)`,
+        label: `Lagu ${n}`,
         title: `Track ${n}`,
         bpm: "100 BPM",
         key: "Am",
         style: currentSong().style,
-        blocks: [makeBlock("Intro"), makeBlock("Verse"), makeBlock("Chorus"), makeBlock("Outro")]
+        blocks: blocksFromForm("IVCO")
       });
       state.activeId = id;
       save();
@@ -586,7 +628,7 @@
       const id = `song-${Date.now()}`;
       const copySong = JSON.parse(JSON.stringify(cur));
       copySong.id = id;
-      copySong.name = `${cur.title || cur.name} (Copy)`;
+      copySong.label = `${cur.title || cur.label} (Copy)`;
       state.songs.push(copySong);
       state.activeId = id;
       save();
@@ -606,7 +648,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beatdrenaline-studio-v2.2.json";
+      a.download = "beatdrenaline-studio-v2.3.json";
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -646,7 +688,7 @@
 
     $("copy-style").onclick = () => copy($("out-style").value, "Style tersalin");
     $("copy-lyrics").onclick = () => copy($("out-lyrics").value, "Lirik tersalin");
-    $("copy-all").onclick = () => copy(`TITLE: ${currentSong().title}\nSTYLE: ${$("out-style").value}\n\n${$("out-lyrics").value}`, "Semua tersalin");
+    $("copy-all").onclick = () => copy(`TITLE: ${currentSong().title}\nFORM: ${formFromBlocks(currentSong().blocks)}\nSTYLE: ${$("out-style").value}\n\n${$("out-lyrics").value}`, "Semua tersalin");
 
     load();
   </script>
