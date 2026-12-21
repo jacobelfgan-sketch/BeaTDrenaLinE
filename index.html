@@ -784,6 +784,14 @@
     const $ = (id) => document.getElementById(id);
     const externalVocabCache = {};
 
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function defaultState() {
       const blocks = {};
       const items = {};
@@ -895,6 +903,7 @@
         const base = defaultState();
         if (!raw) return base;
         const parsed = JSON.parse(raw);
+
         const mergedItems = { ...base.chordEngine.part4.items };
         const p4Src = (parsed.chordEngine && parsed.chordEngine.part4) || {};
         const srcItems = p4Src.items || {};
@@ -907,10 +916,23 @@
             };
           }
         });
+
+        const mergedBlocks = {};
+        BLOCK_FLOW.forEach(b => {
+          const baseBlock = base.blocks[b.id];
+          const srcBlock = (parsed.blocks && parsed.blocks[b.id]) || {};
+          mergedBlocks[b.id] = {
+            ...baseBlock,
+            ...srcBlock,
+            fields: { ...baseBlock.fields, ...(srcBlock.fields || {}) }
+          };
+        });
+
         const mergedMulti = { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) };
         mergedMulti.mainGenre = sanitizeGenreList(mergedMulti.mainGenre);
         let modVal = String(p4Src.recMod ?? "2");
         if (modVal === "0.5") modVal = "1";
+
         return {
           title: { ...base.title, ...(parsed.title || {}) },
           style: { ...base.style, ...(parsed.style || {}), multi: mergedMulti },
@@ -926,12 +948,17 @@
             part5: {
               ...base.chordEngine.part5,
               ...((parsed.chordEngine && parsed.chordEngine.part5) || {}),
-              inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) }
+              inbox: {
+                ...base.chordEngine.part5.inbox,
+                ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {})
+              }
             }
           },
-          blocks: { ...base.blocks, ...(parsed.blocks || {}) }
+          blocks: mergedBlocks
         };
-      } catch (_) { return defaultState(); }
+      } catch (_) {
+        return defaultState();
+      }
     }
 
     function saveState() {
@@ -954,7 +981,7 @@
     }
 
     function fillSelect(id, arr, selected) {
-      $(id).innerHTML = arr.map(v => `<option value="${v}"${v === selected ? " selected" : ""}>${v}</option>`).join("");
+      $(id).innerHTML = arr.map(v => `<option value="${escapeAttr(v)}"${v === selected ? " selected" : ""}>${escapeAttr(v)}</option>`).join("");
     }
 
     function switchTab(target) {
@@ -1009,9 +1036,9 @@
     }
 
     function getGenreListByPrefix(prefix) {
-      return prefix === "p2"
-        ? sanitizeGenreList(state.style.multi.mainGenre)
-        : sanitizeGenreList(ensureChordFlowData() && state.chordEngine.part4.genres);
+      if (prefix === "p2") return sanitizeGenreList(state.style.multi.mainGenre);
+      ensureChordFlowData();
+      return sanitizeGenreList(state.chordEngine.part4.genres);
     }
 
     function setGenreListByPrefix(prefix, nextArr) {
@@ -1035,13 +1062,13 @@
       $(`${prefix}-genre-count`).textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
       $(`${prefix}-selected-tags`).innerHTML = selected.map(g => {
         const canRemove = selected.length > 1;
-        return `<span class="btd-tag">${g}${canRemove ? `<button type="button" data-rm="${g}" aria-label="Hapus ${g}">×</button>` : ""}</span>`;
+        return `<span class="btd-tag">${escapeAttr(g)}${canRemove ? `<button type="button" data-rm="${escapeAttr(g)}" aria-label="Hapus ${escapeAttr(g)}">×</button>` : ""}</span>`;
       }).join("");
 
       const filtered = MAIN_GENRES_54.filter(g => g.toLowerCase().includes(query));
       $(`${prefix}-genre-list`).innerHTML = filtered.map(g => {
         const active = selected.includes(g);
-        return `<button type="button" class="btd-genre-opt${active ? " is-active" : ""}" data-g="${g}"><span>${g}</span><span>${active ? "✓" : ""}</span></button>`;
+        return `<button type="button" class="btd-genre-opt${active ? " is-active" : ""}" data-g="${escapeAttr(g)}"><span>${escapeAttr(g)}</span><span>${active ? "✓" : ""}</span></button>`;
       }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
 
       $(`${prefix}-genre-popover`).hidden = !isOpen;
@@ -1235,6 +1262,10 @@
       const end = target.selectionEnd ?? target.value.length;
       const insert = punct === "“”" ? "“”" : punct;
       target.value = target.value.slice(0, start) + insert + target.value.slice(end);
+      target.focus();
+      const newPos = punct === "“”" ? start + 1 : start + insert.length;
+      try { target.setSelectionRange(newPos, newPos); } catch (_) {}
+
       const cur = state.blocks[BLOCK_FLOW[activeBlockIndex].id];
       cur.lyrics = $("b-lyrics").value;
       cur.translation = $("b-trans").value;
@@ -1283,7 +1314,7 @@
       const b = BLOCK_FLOW[activeBlockIndex];
       const cur = state.blocks[b.id];
       const pack = VOCAB_BANK[cur.targetLang || "English"] || VOCAB_BANK["English"];
-      cur.translation = pack.lines.slice(0, Number(cur.linesCount || 2)).join("\n");
+      cur.translation = pack.lines.slice(0, Math.min(pack.lines.length, Number(cur.linesCount || 2))).join("\n");
       $("b-trans").value = cur.translation;
       saveState();
       renderActiveBlockText();
@@ -1328,7 +1359,7 @@
         const lbl = document.createElement("label");
         lbl.textContent = k;
         const sel = document.createElement("select");
-        sel.innerHTML = bank[k].map(v => `<option value="${v}"${v === (cur.fields[k] || NONE) ? " selected" : ""}>${v}</option>`).join("");
+        sel.innerHTML = bank[k].map(v => `<option value="${escapeAttr(v)}"${v === (cur.fields[k] || NONE) ? " selected" : ""}>${escapeAttr(v)}</option>`).join("");
         sel.onchange = () => { cur.fields[k] = sel.value; saveState(); renderActiveBlockText(); };
         lbl.appendChild(sel);
         wrap.appendChild(lbl);
@@ -1492,12 +1523,14 @@
     function buildProgressionVariations(rootStr, barsCount, genres = []) {
       const { semi, isMinor } = parseRootAndMinor(rootStr);
       const n = (off) => NOTE_NAMES_SHARP[(semi + off + 12) % 12];
-      const t = isMinor ? `${n(0)}m` : n(0);
-      const iv = isMinor ? `${n(5)}m` : `${n(2)}m`;
-      const v = isMinor ? `${n(7)}7` : n(9);
+
+      // Diatonic Minor & Major intervals (diperbaiki)
+      const i = isMinor ? `${n(0)}m` : n(0);
+      const iii = isMinor ? n(3) : `${n(4)}m`;
+      const iv = isMinor ? `${n(5)}m` : n(5);
+      const v = isMinor ? `${n(7)}7` : n(7);
       const vi = isMinor ? n(8) : `${n(9)}m`;
       const vii = isMinor ? n(10) : n(11);
-      const iii = isMinor ? n(3) : `${n(4)}m`;
       const hit = `${n(7)}5`;
 
       const genreText = (genres || []).join(" ").toLowerCase();
@@ -1505,16 +1538,16 @@
       const isHeavy = genreText.includes("metal") || genreText.includes("nu metal") || genreText.includes("grunge");
 
       const patterns = [
-        { name: "Var 1 • Anthem Core", base: isArabic ? [t, vii, vi, v] : [t, vi, iii, vii] },
-        { name: "Var 2 • Drive Pulse", base: isHeavy ? [t, hit, vi, v] : [t, iv, iii, vi] },
-        { name: "Var 3 • Lift Tension", base: [vi, iii, vii, t] },
-        { name: "Var 4 • Dark Descent", base: [t, vii, vi, iv] },
-        { name: "Var 5 • Hook Contrast", base: [vii, t, vi, v] },
-        { name: "Var 6 • Pedal Groove", base: [hit, t, hit, iv] }
+        { name: "Var 1 • Anthem Core", base: isArabic ? [i, vii, vi, v] : [i, vi, iii, vii] },
+        { name: "Var 2 • Drive Pulse", base: isHeavy ? [i, hit, vi, v] : [i, iv, iii, vi] },
+        { name: "Var 3 • Lift Tension", base: [vi, iii, vii, i] },
+        { name: "Var 4 • Dark Descent", base: [i, vii, vi, iv] },
+        { name: "Var 5 • Hook Contrast", base: [vii, i, vi, v] },
+        { name: "Var 6 • Pedal Groove", base: [hit, i, hit, iv] }
       ];
 
       return patterns.map(p => {
-        const seq = Array.from({ length: barsCount }, (_, i) => p.base[i % p.base.length]);
+        const seq = Array.from({ length: barsCount }, (_, idx) => p.base[idx % p.base.length]);
         return { name: p.name, chords: seq.join(" | ") };
       });
     }
@@ -1835,28 +1868,28 @@
           : "";
 
         return `
-          <div class="chord-card${b.id === quickTargetId ? " focused" : ""}${isNone ? " is-none" : ""}" data-id="${b.id}">
+          <div class="chord-card${b.id === quickTargetId ? " focused" : ""}${isNone ? " is-none" : ""}" data-id="${escapeAttr(b.id)}">
             <div class="chord-card-head">
               <span>${i + 1}. ${b.id}</span>
               <div style="display:flex;gap:5px;align-items:center;">
                 <span class="sub" id="ce-meta-${i}">${it.bars === NONE ? NONE : it.bars + " chord"} • ${it.rounds === NONE ? NONE : it.rounds + "x"}</span>
-                <button type="button" class="btn sm ce-reset-card" data-id="${b.id}">Reset</button>
-                <button type="button" class="btn sm ce-set-none" data-id="${b.id}">${NONE}</button>
+                <button type="button" class="btn sm ce-reset-card" data-id="${escapeAttr(b.id)}">Reset</button>
+                <button type="button" class="btn sm ce-set-none" data-id="${escapeAttr(b.id)}">${NONE}</button>
                 ${copyBtn}
               </div>
             </div>
             <div class="chord-row-wrap">
               <label>Chord
-                <input type="text" list="dl-chord-bank" class="ce-chord-input" data-id="${b.id}" data-idx="${i}" value="${it.chords}" placeholder="cth: Am | F | C | G atau None" />
+                <input type="text" list="dl-chord-bank" class="ce-chord-input" data-id="${escapeAttr(b.id)}" data-idx="${i}" value="${escapeAttr(it.chords)}" placeholder="cth: Am | F | C | G atau None" />
               </label>
               <label>Jml (2-10)
-                <select class="ce-bars-select" data-id="${b.id}" data-idx="${i}">${barOpts}</select>
+                <select class="ce-bars-select" data-id="${escapeAttr(b.id)}" data-idx="${i}">${barOpts}</select>
               </label>
               <label>Putaran
-                <select class="ce-rounds-select" data-id="${b.id}" data-idx="${i}">${roundOpts}</select>
+                <select class="ce-rounds-select" data-id="${escapeAttr(b.id)}" data-idx="${i}">${roundOpts}</select>
               </label>
             </div>
-            <div class="chord-preview" id="ce-prev-${i}">${formatChordLoopText(it)}</div>
+            <div class="chord-preview" id="ce-prev-${i}">${escapeAttr(formatChordLoopText(it))}</div>
           </div>
         `;
       }).join("");
