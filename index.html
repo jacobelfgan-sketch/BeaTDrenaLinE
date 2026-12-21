@@ -57,6 +57,7 @@
     .btn.ok { background: var(--ok); color: #06140b; border-color: var(--ok); font-weight: 600; }
     .btn.ghost { background: transparent; color: var(--muted); }
     .btn.punct { padding: 6px 11px; font-weight: 700; background: var(--panel); }
+    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -117,6 +118,39 @@
     .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
     .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
     .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
+    .chord-card {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .chord-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .chord-row-wrap {
+      display: grid;
+      grid-template-columns: 1fr 78px 78px;
+      gap: 7px;
+      align-items: end;
+    }
+    .chord-preview {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 8px;
+      word-break: break-word;
+    }
     .hidden { display: none !important; }
     .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
     #toast-title, #toast-lyrics { display: none !important; }
@@ -318,12 +352,13 @@
       <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
     </section>
 
-    <!-- BAGIAN 4: 17 KOLOM CHORD PER ALUR (KHUSUS CHORD) -->
+    <!-- BAGIAN 4: 17 ALUR CHORD + JUMLAH (2-10) + PUTARAN -->
     <section id="cart-chord" class="card hidden">
       <div class="row">
         <strong>Bagian 4 — Chord per Alur (17 Blok)</strong>
-        <span class="counter" id="ce-p4-status">17 Kolom Chord</span>
+        <span class="counter" id="ce-p4-status">2–10 Chord • Putaran</span>
       </div>
+      <datalist id="dl-chord-bank"></datalist>
       <div id="ce-chord-grid" class="grid2"></div>
       <div class="row" style="justify-content:flex-start;">
         <button type="button" class="btn ok" id="btn-send-p4">Kirim Hasil Bagian 4 → Bagian 5</button>
@@ -374,9 +409,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V6";
+    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V7";
     const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
     const NONE = "None";
+
+    const KEY_ROOTS_12 = [
+      "C", "C# / Db", "D", "D# / Eb", "E", "F",
+      "F# / Gb", "G", "G# / Ab", "A", "A# / Bb", "B"
+    ];
+
+    const CHORD_TYPES_34 = [
+      "Major", "Minor", "5", "sus2", "sus4", "add9", "madd9", "6", "m6",
+      "7", "maj7", "m7", "m(maj7)", "dim", "dim7", "m7b5", "aug",
+      "9", "maj9", "m9", "add11", "m11", "13", "7sus4", "7#9", "7b9",
+      "7#5", "7b5", "6/9", "/3", "/5", "pedal", "oct", "quartal"
+    ];
 
     const VOCAB_15K_PLAN = [
       { id: "nouns", label: "Kata Benda (2.200)", target: 2200, file: "./data/nouns.json" },
@@ -398,32 +445,6 @@
       altRockMelancholic: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"],
       acousticSoulful: ["fajar","cakrawala","embun","pelita","dermaga","angin","jembatan","harapan","langkah","kisah","senandung","pantai","lembah","cahaya","rumah","surya"],
       electronicEnergetic: ["frekuensi","denyut","nadi","sinyal","pusaran","kilat","orbit","gelombang","prisma","detak","spektrum","voltase","grid","cahaya"]
-    };
-
-    const GENRE_EXPRESSION_PROFILES = [
-      {
-        match: ["Nu Metal","Metal","Metalcore","Industrial Metal","Rap Rock","Hip-Hop","Rap","Punk","Punk Rock","Pop Punk"],
-        nouns: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat"],
-        verbs: ["menggebrak","menghantam","mematahkan","mendobrak","menjebol","menggulingkan","menerjang","menggilas"],
-        adjs: ["garang","liar","keras","membara","tak-gentar","baja","bengis","tebal"],
-        phrases: ["di luar kendali","tanpa rem","sampai ke akar","di depan pintu","penuh tekanan"],
-        hooks: ["Hantam {n1} sampai pecah, {n2} ini gak bakal tunduk!", "Biar {n1} bergetar, {v} {n2} tanpa ampun!"]
-      },
-      {
-        match: ["Alternative Rock","Post-Grunge","Rock","Alternative","Grunge","Hard Rock","Classic Rock","Modern Rock"],
-        nouns: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema"],
-        verbs: ["menahan","mengikis","mengurai","menghantui","meredam","mengenang","memikul","menutup"],
-        adjs: ["rapuh","kelam","sunyi","getir","lirih","terkunci","sendu","usang"],
-        phrases: ["di balik tirai","saat semua diam","sisa malam","tanpa sempat pamit","di ujung jalan"],
-        hooks: ["Di balik {n1} yang {adj}, {n2} tetap {v}!", "Kita bukan {n1} yang hilang—{n2} ini masih bernyawa!"]
-      }
-    ];
-
-    const MOOD_LINE_FRAMES = {
-      Angry: ["{n1} meledak, {v} {n2} ({phrase})"],
-      Defiant: ["{n1} menolak tunduk, {v} {n2} {phrase}"],
-      Melancholic: ["{n1} {adj} jatuh, {v} {n2} {phrase}"],
-      Dark: ["Di balik {n1} yang {adj}, {n2} {v}"]
     };
 
     const VOCAB_BANK = {
@@ -510,7 +531,7 @@
 
     function defaultState() {
       const blocks = {};
-      const chords = {};
+      const items = {};
       BLOCK_FLOW.forEach(b => {
         const bank = BANK[b.bank];
         const fields = {};
@@ -520,7 +541,11 @@
           v2: NONE, v3: NONE, mumble: b.bank === "intro" ? "Humming" : NONE,
           fields, direction: "", linesCount: 4, lyrics: "", targetLang: "English", translation: ""
         };
-        chords[b.id] = "";
+        items[b.id] = {
+          chords: "",
+          bars: b.id === "Intro" ? 4 : 4,
+          rounds: b.id === "Intro" ? 2 : 1
+        };
       });
 
       return {
@@ -551,7 +576,7 @@
           }
         },
         chordEngine: {
-          part4: { chords },
+          part4: { items },
           part5: { inbox: { p1: "", p2: "", p3: "", p4: "" } }
         },
         blocks
@@ -561,22 +586,43 @@
     let state = loadState();
     let activeBlockIndex = 0;
 
+    function ensureChordFlowData() {
+      state.chordEngine = state.chordEngine || {};
+      state.chordEngine.part4 = state.chordEngine.part4 || {};
+      state.chordEngine.part4.items = state.chordEngine.part4.items || {};
+      BLOCK_FLOW.forEach(b => {
+        const cur = state.chordEngine.part4.items[b.id] || {};
+        state.chordEngine.part4.items[b.id] = {
+          chords: typeof cur.chords === "string" ? cur.chords : "",
+          bars: Math.min(10, Math.max(2, Number(cur.bars || 4))),
+          rounds: Math.min(8, Math.max(1, Number(cur.rounds || (b.id === "Intro" ? 2 : 1))))
+        };
+      });
+      return state.chordEngine.part4.items;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const base = defaultState();
         if (!raw) return base;
         const parsed = JSON.parse(raw);
-        const mergedChords = { ...base.chordEngine.part4.chords };
-        const srcChords = (parsed.chordEngine && parsed.chordEngine.part4 && parsed.chordEngine.part4.chords) || {};
+        const mergedItems = { ...base.chordEngine.part4.items };
+        const srcItems = (parsed.chordEngine && parsed.chordEngine.part4 && parsed.chordEngine.part4.items) || {};
         BLOCK_FLOW.forEach(b => {
-          if (typeof srcChords[b.id] === "string") mergedChords[b.id] = srcChords[b.id];
+          if (srcItems[b.id]) {
+            mergedItems[b.id] = {
+              chords: typeof srcItems[b.id].chords === "string" ? srcItems[b.id].chords : "",
+              bars: Math.min(10, Math.max(2, Number(srcItems[b.id].bars || 4))),
+              rounds: Math.min(8, Math.max(1, Number(srcItems[b.id].rounds || 1)))
+            };
+          }
         });
         return {
           title: { ...base.title, ...(parsed.title || {}) },
           style: { ...base.style, ...(parsed.style || {}), multi: { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) } },
           chordEngine: {
-            part4: { chords: mergedChords },
+            part4: { items: mergedItems },
             part5: { ...base.chordEngine.part5, ...((parsed.chordEngine && parsed.chordEngine.part5) || {}), inbox: { ...base.chordEngine.part5.inbox, ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {}) } }
           },
           blocks: { ...base.blocks, ...(parsed.blocks || {}) }
@@ -877,10 +923,24 @@
       renderActiveBlockText();
     }
 
+    function formatChordLoopText(item) {
+      const raw = (item.chords || "")
+        .split(/[|,\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const bars = Math.min(10, Math.max(2, Number(item.bars || 4)));
+      const rounds = Math.min(8, Math.max(1, Number(item.rounds || 1)));
+      if (!raw.length) return "-";
+      const seq = raw.slice(0, bars).join(" | ");
+      return rounds > 1 ? Array.from({ length: rounds }, () => `[${seq}]`).join(" → ") : seq;
+    }
+
     function formatBlock(b, cur) {
       const lines = [`[${b.tag}]`];
-      const chordVal = ((state.chordEngine.part4.chords || {})[b.id] || "").trim();
-      if (chordVal) lines.push(`Chord: ${chordVal}`);
+      const items = ensureChordFlowData();
+      const it = items[b.id];
+      const loopText = formatChordLoopText(it);
+      if (loopText !== "-") lines.push(`Chord (${it.bars} chord, ${it.rounds}x): ${loopText}`);
       if (cur.v1 && cur.v1 !== NONE) lines.push(`Vocal 1: ${cur.v1}`);
       if (cur.v2 && cur.v2 !== NONE) lines.push(`Vocal 2: ${cur.v2}`);
       if (cur.v3 && cur.v3 !== NONE) lines.push(`Vocal 3: ${cur.v3}`);
@@ -958,29 +1018,107 @@
       saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
     }
 
-    /* ==================== BAGIAN 4: 17 KOLOM CHORD SAJA ==================== */
+    /* ==================== BAGIAN 4: 17 ALUR CHORD + 2-10 + PUTARAN ==================== */
+    function initChordDatalist() {
+      const dl = $("dl-chord-bank");
+      if (!dl) return;
+      const sample = [];
+      KEY_ROOTS_12.forEach(r => {
+        const root = r.split("/")[0].trim();
+        sample.push(root, `${root}m`, `${root}5`, `${root}add9`, `${root}sus2`, `${root}m7`);
+      });
+      dl.innerHTML = [...new Set(sample)].map(v => `<option value="${v}"></option>`).join("");
+    }
+
     function renderChordGrid() {
-      const chords = state.chordEngine.part4.chords;
+      initChordDatalist();
+      const items = ensureChordFlowData();
       const wrap = $("ce-chord-grid");
-      wrap.innerHTML = BLOCK_FLOW.map((b, i) => `
-        <label>${i + 1}. ${b.id}
-          <input type="text" class="ce-chord-input" data-id="${b.id}" value="${chords[b.id] || ""}" placeholder="Chord..." />
-        </label>
-      `).join("");
+      if (!wrap) return;
+
+      wrap.innerHTML = BLOCK_FLOW.map((b, i) => {
+        const it = items[b.id];
+        const barOpts = Array.from({ length: 9 }, (_, n) => n + 2)
+          .map(n => `<option value="${n}"${it.bars === n ? " selected" : ""}>${n}</option>`).join("");
+        const roundOpts = Array.from({ length: 8 }, (_, r) => r + 1)
+          .map(r => `<option value="${r}"${it.rounds === r ? " selected" : ""}>${r}x</option>`).join("");
+        const copyBtn = i > 0
+          ? `<button type="button" class="btn sm ce-copy-prev" data-idx="${i}">Salin Prev</button>`
+          : "";
+
+        return `
+          <div class="chord-card">
+            <div class="chord-card-head">
+              <span>${i + 1}. ${b.id}</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="sub" id="ce-meta-${i}">${it.bars} chord • ${it.rounds}x</span>
+                ${copyBtn}
+              </div>
+            </div>
+            <div class="chord-row-wrap">
+              <label>Chord
+                <input type="text" list="dl-chord-bank" class="ce-chord-input" data-id="${b.id}" data-idx="${i}" value="${it.chords}" placeholder="cth: Em | C | G | D" />
+              </label>
+              <label>Jml (2-10)
+                <select class="ce-bars-select" data-id="${b.id}" data-idx="${i}">${barOpts}</select>
+              </label>
+              <label>Putaran
+                <select class="ce-rounds-select" data-id="${b.id}" data-idx="${i}">${roundOpts}</select>
+              </label>
+            </div>
+            <div class="chord-preview" id="ce-prev-${i}">${formatChordLoopText(it)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const syncCard = (id, idx) => {
+        const it = items[id];
+        const metaEl = $(`ce-meta-${idx}`);
+        const prevEl = $(`ce-prev-${idx}`);
+        if (metaEl) metaEl.textContent = `${it.bars} chord • ${it.rounds}x`;
+        if (prevEl) prevEl.textContent = formatChordLoopText(it);
+        saveState();
+        renderActiveBlockText();
+      };
 
       wrap.querySelectorAll(".ce-chord-input").forEach(inp => {
         inp.oninput = () => {
-          chords[inp.dataset.id] = inp.value;
+          items[inp.dataset.id].chords = inp.value;
+          syncCard(inp.dataset.id, inp.dataset.idx);
+        };
+      });
+
+      wrap.querySelectorAll(".ce-bars-select").forEach(sel => {
+        sel.onchange = () => {
+          items[sel.dataset.id].bars = Number(sel.value);
+          syncCard(sel.dataset.id, sel.dataset.idx);
+        };
+      });
+
+      wrap.querySelectorAll(".ce-rounds-select").forEach(sel => {
+        sel.onchange = () => {
+          items[sel.dataset.id].rounds = Number(sel.value);
+          syncCard(sel.dataset.id, sel.dataset.idx);
+        };
+      });
+
+      wrap.querySelectorAll(".ce-copy-prev").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          const prevBlock = BLOCK_FLOW[idx - 1];
+          const curBlock = BLOCK_FLOW[idx];
+          items[curBlock.id] = { ...items[prevBlock.id] };
           saveState();
+          renderChordGrid();
           renderActiveBlockText();
         };
       });
     }
 
     function formatChordPayload() {
-      const chords = state.chordEngine.part4.chords;
+      const items = ensureChordFlowData();
       return BLOCK_FLOW
-        .map((b, i) => `${i + 1}. ${b.id}: ${(chords[b.id] || "").trim() || "-"}`)
+        .map((b, i) => `${i + 1}. ${b.id} (${items[b.id].bars} chord, ${items[b.id].rounds}x): ${formatChordLoopText(items[b.id])}`)
         .join("\n");
     }
 
@@ -1008,7 +1146,10 @@
 
     function initChordEngineP4P5() {
       $("ce-reset-p4").onclick = () => {
-        BLOCK_FLOW.forEach(b => { state.chordEngine.part4.chords[b.id] = ""; });
+        const items = ensureChordFlowData();
+        BLOCK_FLOW.forEach(b => {
+          items[b.id] = { chords: "", bars: 4, rounds: b.id === "Intro" ? 2 : 1 };
+        });
         saveState();
         renderChordGrid();
         renderActiveBlockText();
