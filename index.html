@@ -357,71 +357,44 @@
       </div>
     </section>
 
-    <!-- BAGIAN 5: KERTAS JADI SIAP GENERATE SUNO -->
+    <!-- BAGIAN 5: PROMPT (3 KOLOM SAJA) -->
     <section id="cart-prompt" class="card hidden">
       <div class="row">
-        <strong>Bagian 5 — Kertas Jadi (Siap Generate ke Suno)</strong>
+        <strong>Bagian 5 — Prompt</strong>
         <span class="toast" id="ce-copy-status">Siap disalin</span>
-      </div>
-      <div class="sub">Kumpulkan kiriman dari Bagian 1, 2, 3, dan 4 — lalu copy langsung ke kolom Suno.</div>
-
-      <div class="row" style="justify-content:flex-start;gap:6px;">
-        <span class="badge-ok" id="st-p1">1. Judul: belum</span>
-        <span class="badge-ok" id="st-p2">2. Style: belum</span>
-        <span class="badge-ok" id="st-p3">3. Lirik 17 Blok: belum</span>
-        <span class="badge-ok" id="st-p4">4. Chord: belum</span>
-        <button type="button" class="btn primary" id="btn-pull-all-14" style="margin-left:auto;">Tarik Semua (1–4)</button>
-      </div>
-
-      <div class="chips" id="ce-preset-list">
-        <button type="button" class="chip on" data-preset="alive-numetal">ALIVE — Nu-Metal Hook</button>
-        <button type="button" class="chip" data-preset="rap-rock-drive">Rap-Rock Stop-Start</button>
-        <button type="button" class="chip" data-preset="alt-anthem">Alt-Rock Arena Chorus</button>
-      </div>
-
-      <div class="grid2">
-        <label>Tempo (BPM)
-          <input id="ce-bpm" type="number" value="100" min="50" max="220" />
-        </label>
-        <label>Mood / Energi
-          <input id="ce-mood" type="text" value="Dark, urgent, cathartic" />
-        </label>
-        <label>Vokal
-          <input id="ce-vocal" type="text" value="Rap verse + melodic baritone chorus, breath pauses" />
-        </label>
-        <label>Dinamika
-          <input id="ce-dynamics" type="text" value="Clean intro -> heavy drop -> open chorus" />
-        </label>
       </div>
 
       <div class="subbox">
         <div class="row">
-          <span class="subbox-title">Suno Style Box (Paste ke kolom Style Suno)</span>
-          <span class="counter" id="suno-style-count">0 / 1000</span>
+          <span class="subbox-title">Kolom Judul (dari Bagian 1. Judul)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn ok" id="btn-copy-p5-title">Copy</button>
+            <button type="button" class="btn ghost" id="btn-clear-p5-title">Hapus</button>
+          </div>
         </div>
-        <textarea id="suno-style-box" spellcheck="false" style="min-height:92px;"></textarea>
-        <div class="row" style="justify-content:flex-start;">
-          <button type="button" class="btn ok" id="btn-copy-suno-style">Copy Suno Style</button>
-        </div>
+        <textarea id="p5-title-box" spellcheck="false" style="min-height:84px;" placeholder="Belum ada kiriman dari Bagian 1. Judul"></textarea>
       </div>
 
       <div class="subbox">
-        <div class="subbox-title">Suno Lyrics &amp; Structure Box (Paste ke kolom Lyrics Suno)</div>
-        <textarea id="suno-lyrics-box" spellcheck="false" style="min-height:220px;"></textarea>
-        <div class="row" style="justify-content:flex-start;">
-          <button type="button" class="btn ok" id="btn-copy-suno-lyrics">Copy Suno Lyrics</button>
+        <div class="row">
+          <span class="subbox-title">Kolom Style (dari Bagian 2. Style)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn ok" id="btn-copy-p5-style">Copy</button>
+            <button type="button" class="btn ghost" id="btn-clear-p5-style">Hapus</button>
+          </div>
         </div>
+        <textarea id="p5-style-box" spellcheck="false" style="min-height:110px;" placeholder="Belum ada kiriman dari Bagian 2. Style"></textarea>
       </div>
 
-      <label>Master Sheet Lengkap (Title + Chord + Style + 17 Blok)
-        <textarea id="ce-prompt-out" spellcheck="false" style="min-height:170px;"></textarea>
-      </label>
-
-      <div class="row" style="justify-content:flex-start;">
-        <button type="button" class="btn primary" id="ce-copy-btn">Copy Master Sheet</button>
-        <button type="button" class="btn" id="ce-rebuild-btn">Rebuild Kertas Jadi</button>
-        <button type="button" class="btn" id="ce-save-custom">Simpan Preset Lokal</button>
-        <button type="button" class="btn ghost" id="btn-clear-p5-inbox">Kosongkan Kiriman</button>
+      <div class="subbox">
+        <div class="row">
+          <span class="subbox-title">Kolom Lirik (dari Bagian 3. Lirik 17 Blok)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn ok" id="btn-copy-p5-lyrics">Copy</button>
+            <button type="button" class="btn ghost" id="btn-clear-p5-lyrics">Hapus</button>
+          </div>
+        </div>
+        <textarea id="p5-lyrics-box" spellcheck="false" style="min-height:240px;" placeholder="Belum ada kiriman dari Bagian 3. Lirik 17 Blok"></textarea>
       </div>
     </section>
   </div>
@@ -429,7 +402,6 @@
   <script>
     const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V5";
     const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
-    const CE_PRESET_KEY = "ce_part5_custom_preset_v1";
     const NONE = "None";
 
     const VOCAB_15K_PLAN = [
@@ -806,12 +778,6 @@
       guitarFx: "15. Guitar Efek"
     };
 
-    const CE_PRESETS = {
-      "alive-numetal": { bpm: 100, mood: "Dark, urgent, cathartic", vocal: "Rap verse + melodic baritone chorus, breath pauses", dynamics: "Clean intro -> heavy drop -> open chorus" },
-      "rap-rock-drive": { bpm: 96, mood: "Gritty, punchy, defiant", vocal: "Tight rhythmic rap + gang/screamed accent", dynamics: "Stop-start riff -> DJ scratch accent -> full band slam" },
-      "alt-anthem": { bpm: 108, mood: "Widescreen, emotional, soaring", vocal: "Clear emotional lead + layered harmony hook", dynamics: "Verse build -> lift -> wide anthemic chorus" }
-    };
-
     const $ = (id) => document.getElementById(id);
     const externalVocabCache = {};
 
@@ -863,11 +829,6 @@
             transition: "Stop-start riff + clean arpeggio fill sebelum masuk chorus"
           },
           part5: {
-            activePreset: "alive-numetal",
-            bpm: "100",
-            mood: "Dark, urgent, cathartic",
-            vocal: "Rap verse + melodic baritone chorus, breath pauses",
-            dynamics: "Clean intro -> heavy drop -> open chorus",
             inbox: { p1: "", p2: "", p3: "", p4: "" }
           }
         },
@@ -1449,7 +1410,7 @@
       $("toast-lyrics").textContent = "";
     }
 
-    /* ==================== KIRIM 1–4 -> BAGIAN 5 (KERTAS JADI SUNO) ==================== */
+    /* ==================== KIRIM 1–3 -> BAGIAN 5 (3 KOLOM SAJA) ==================== */
     function formatChordPayload() {
       const p4 = state.chordEngine.part4;
       return [
@@ -1460,9 +1421,21 @@
       ].join("\n");
     }
 
+    function syncChordStateFromInputs() {
+      state.chordEngine.part4 = {
+        key: $("ce-key").value,
+        verseChords: $("ce-verse-chords").value.trim(),
+        chorusChords: $("ce-chorus-chords").value.trim(),
+        transition: $("ce-transition").value.trim()
+      };
+      saveState();
+    }
+
     function sendPartTo5(partNum, openPrompt = true) {
       const inbox = state.chordEngine.part5.inbox;
-      if (partNum === 1) inbox.p1 = buildTitleTemplate();
+      if (partNum === 1) {
+        inbox.p1 = ($("t-final").value || buildTitleTemplate() || "").trim();
+      }
       if (partNum === 2) {
         buildStyleOutputs();
         inbox.p2 = ($("out-style-compact").value || "").trim();
@@ -1480,185 +1453,28 @@
       if (openPrompt) switchTab("prompt");
     }
 
-    function updateInboxBadges() {
-      const inbox = state.chordEngine.part5.inbox;
-      const map = [
-        ["st-p1", "1. Judul", inbox.p1],
-        ["st-p2", "2. Style", inbox.p2],
-        ["st-p3", "3. Lirik 17 Blok", inbox.p3],
-        ["st-p4", "4. Chord", inbox.p4]
-      ];
-      map.forEach(([id, label, val]) => {
-        const el = $(id);
-        const ok = Boolean((val || "").trim());
-        el.textContent = `${label}: ${ok ? "masuk" : "belum"}`;
-        el.classList.toggle("ready", ok);
-      });
-    }
-
-    function buildSunoLyricsFromInbox(p3Text) {
-      if (p3Text && p3Text.trim()) return p3Text.trim();
-      return BLOCK_FLOW.map(b => {
-        const cur = state.blocks[b.id];
-        const lyr = (cur.lyrics || "").trim();
-        return lyr ? `[${b.tag}]\n${lyr}` : `[${b.tag}]`;
-      }).join("\n\n");
-    }
-
     function renderPart5Sheet() {
-      updateInboxBadges();
       const inbox = state.chordEngine.part5.inbox;
-      const p4 = state.chordEngine.part4;
-      const p5 = state.chordEngine.part5;
-      const title = (state.title.final || "").trim() || NONE;
-
-      const styleCompact = (inbox.p2 || $("out-style-compact").value || "").trim().slice(0, 1000);
-      $("suno-style-box").value = styleCompact;
-      $("suno-style-count").textContent = `${styleCompact.length} / 1000`;
-      $("suno-style-count").classList.toggle("over", styleCompact.length > 1000);
-
-      const lyricsSheet = buildSunoLyricsFromInbox(inbox.p3);
-      $("suno-lyrics-box").value = lyricsSheet;
-
-      const chordBlock = (inbox.p4 || formatChordPayload()).trim();
-      const titleBlock = (inbox.p1 || buildTitleTemplate()).trim();
-
-      $("ce-prompt-out").value = [
-        `TITLE: ${title}`,
-        `BPM: ${p5.bpm} | KEY: ${p4.key} | MOOD: ${p5.mood}`,
-        `VOCAL: ${p5.vocal}`,
-        `DYNAMICS: ${p5.dynamics}`,
-        "",
-        "--- [1. TITLE BUILDER] ---",
-        titleBlock,
-        "",
-        "--- [4. CHORD & TRANSITION] ---",
-        chordBlock,
-        "",
-        "--- [2. SUNO STYLE] ---",
-        styleCompact,
-        "",
-        "--- [3. SUNO LYRICS / 17 BLOK] ---",
-        lyricsSheet
-      ].join("\n");
-    }
-
-    function ensureCustomPresetChip() {
-      try {
-        if (!localStorage.getItem(CE_PRESET_KEY)) return;
-        if (document.querySelector('#ce-preset-list [data-preset="custom-saved"]')) return;
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip";
-        chip.dataset.preset = "custom-saved";
-        chip.textContent = "Preset Tersimpan";
-        $("ce-preset-list").appendChild(chip);
-      } catch (_) {}
-    }
-
-    function syncChordStateFromInputs() {
-      state.chordEngine.part4 = {
-        key: $("ce-key").value,
-        verseChords: $("ce-verse-chords").value.trim(),
-        chorusChords: $("ce-chorus-chords").value.trim(),
-        transition: $("ce-transition").value.trim()
-      };
-      state.chordEngine.part5 = {
-        ...state.chordEngine.part5,
-        bpm: $("ce-bpm").value.trim(),
-        mood: $("ce-mood").value.trim(),
-        vocal: $("ce-vocal").value.trim(),
-        dynamics: $("ce-dynamics").value.trim()
-      };
-      saveState();
-    }
-
-    function applyChordPreset(name, data) {
-      if (!data) return;
-      $("ce-bpm").value = data.bpm;
-      $("ce-mood").value = data.mood;
-      $("ce-vocal").value = data.vocal;
-      $("ce-dynamics").value = data.dynamics;
-      state.chordEngine.part5.activePreset = name;
-      document.querySelectorAll("#ce-preset-list .chip").forEach(chip => {
-        chip.classList.toggle("on", chip.dataset.preset === name);
-      });
-      syncChordStateFromInputs();
-      renderPart5Sheet();
+      $("p5-title-box").value = inbox.p1 || "";
+      $("p5-style-box").value = (inbox.p2 || "").slice(0, 1000);
+      $("p5-lyrics-box").value = inbox.p3 || "";
     }
 
     function initChordEngineP4P5() {
       const p4 = state.chordEngine.part4;
-      const p5 = state.chordEngine.part5;
-
       $("ce-key").value = p4.key || "Em";
       $("ce-verse-chords").value = p4.verseChords || "Em | C | G | D";
       $("ce-chorus-chords").value = p4.chorusChords || "C | G | D | Em";
       $("ce-transition").value = p4.transition || "";
 
-      $("ce-bpm").value = p5.bpm || "100";
-      $("ce-mood").value = p5.mood || "";
-      $("ce-vocal").value = p5.vocal || "";
-      $("ce-dynamics").value = p5.dynamics || "";
-
-      ensureCustomPresetChip();
-      document.querySelectorAll("#ce-preset-list .chip").forEach(chip => {
-        chip.classList.toggle("on", chip.dataset.preset === (p5.activePreset || "alive-numetal"));
+      ["ce-key","ce-verse-chords","ce-chorus-chords","ce-transition"].forEach(id => {
+        $(id).addEventListener("input", syncChordStateFromInputs);
+        $(id).addEventListener("change", syncChordStateFromInputs);
       });
-
-      ["ce-key","ce-verse-chords","ce-chorus-chords","ce-transition","ce-bpm","ce-mood","ce-vocal","ce-dynamics"].forEach(id => {
-        $(id).addEventListener("input", () => { syncChordStateFromInputs(); renderPart5Sheet(); });
-        $(id).addEventListener("change", () => { syncChordStateFromInputs(); renderPart5Sheet(); });
-      });
-
-      $("suno-style-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p2 = $("suno-style-box").value;
-        $("suno-style-count").textContent = `${$("suno-style-box").value.length} / 1000`;
-        saveState();
-      });
-
-      $("suno-lyrics-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p3 = $("suno-lyrics-box").value;
-        saveState();
-      });
-
-      $("ce-preset-list").addEventListener("click", (e) => {
-        const chip = e.target.closest(".chip");
-        if (!chip) return;
-        const name = chip.dataset.preset;
-        if (name === "custom-saved") {
-          try {
-            const raw = localStorage.getItem(CE_PRESET_KEY);
-            if (raw) applyChordPreset(name, JSON.parse(raw));
-          } catch (_) {}
-          return;
-        }
-        applyChordPreset(name, CE_PRESETS[name]);
-      });
-
-      $("ce-save-custom").onclick = () => {
-        const payload = {
-          bpm: $("ce-bpm").value.trim(),
-          mood: $("ce-mood").value.trim(),
-          vocal: $("ce-vocal").value.trim(),
-          dynamics: $("ce-dynamics").value.trim()
-        };
-        try { localStorage.setItem(CE_PRESET_KEY, JSON.stringify(payload)); } catch (_) {}
-        ensureCustomPresetChip();
-        applyChordPreset("custom-saved", payload);
-        $("ce-copy-status").textContent = "Preset tersimpan di browser";
-        setTimeout(() => { $("ce-copy-status").textContent = "Siap disalin"; }, 1600);
-      };
 
       $("ce-pull-keranjang").onclick = () => {
-        const matchBpm = String(state.style.bpm || "").match(/\d+/);
-        if (matchBpm) $("ce-bpm").value = matchBpm[0];
-        const styleMoods = (state.style.multi.mood || []).filter(x => x !== NONE);
-        const moodVal = state.title.mood && state.title.mood !== NONE ? state.title.mood : styleMoods.join(", ");
-        if (moodVal) $("ce-mood").value = moodVal;
         syncChordStateFromInputs();
-        renderPart5Sheet();
-        $("ce-p4-status").textContent = "Diambil dari 1–2";
+        $("ce-p4-status").textContent = "Data 1–2 sinkron";
       };
 
       $("ce-reset-p4").onclick = () => {
@@ -1674,36 +1490,42 @@
         $("ce-transition").value = state.chordEngine.part4.transition;
         saveState();
         $("ce-p4-status").textContent = "Direset ke default";
-        renderPart5Sheet();
       };
 
-      $("btn-pull-all-14").onclick = () => {
-        sendPartTo5(1, false);
-        sendPartTo5(2, false);
-        sendPartTo5(3, false);
-        sendPartTo5(4, false);
-        $("ce-copy-status").textContent = "Semua (1–4) ditarik ke Kertas Jadi";
-      };
-
-      $("btn-clear-p5-inbox").onclick = () => {
-        state.chordEngine.part5.inbox = { p1: "", p2: "", p3: "", p4: "" };
+      $("p5-title-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p1 = $("p5-title-box").value;
         saveState();
-        renderPart5Sheet();
-        $("ce-copy-status").textContent = "Kiriman dikosongkan";
-      };
+      });
+      $("p5-style-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p2 = $("p5-style-box").value.slice(0, 1000);
+        saveState();
+      });
+      $("p5-lyrics-box").addEventListener("input", () => {
+        state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value;
+        saveState();
+      });
 
-      $("ce-rebuild-btn").onclick = () => {
-        syncChordStateFromInputs();
-        renderPart5Sheet();
-        $("ce-copy-status").textContent = "Kertas jadi diperbarui";
-      };
+      $("btn-copy-p5-title").onclick = () => copyText($("p5-title-box").value, "ce-copy-status", "Judul tersalin!");
+      $("btn-copy-p5-style").onclick = () => copyText($("p5-style-box").value, "ce-copy-status", "Style tersalin!");
+      $("btn-copy-p5-lyrics").onclick = () => copyText($("p5-lyrics-box").value, "ce-copy-status", "Lirik tersalin!");
 
-      $("btn-copy-suno-style").onclick = () => copyText($("suno-style-box").value, "ce-copy-status", "Suno Style tersalin!");
-      $("btn-copy-suno-lyrics").onclick = () => copyText($("suno-lyrics-box").value, "ce-copy-status", "Suno Lyrics tersalin!");
-      $("ce-copy-btn").onclick = () => {
-        syncChordStateFromInputs();
-        renderPart5Sheet();
-        copyText($("ce-prompt-out").value, "ce-copy-status", "Master Sheet tersalin!");
+      $("btn-clear-p5-title").onclick = () => {
+        state.chordEngine.part5.inbox.p1 = "";
+        $("p5-title-box").value = "";
+        saveState();
+        $("ce-copy-status").textContent = "Judul dihapus";
+      };
+      $("btn-clear-p5-style").onclick = () => {
+        state.chordEngine.part5.inbox.p2 = "";
+        $("p5-style-box").value = "";
+        saveState();
+        $("ce-copy-status").textContent = "Style dihapus";
+      };
+      $("btn-clear-p5-lyrics").onclick = () => {
+        state.chordEngine.part5.inbox.p3 = "";
+        $("p5-lyrics-box").value = "";
+        saveState();
+        $("ce-copy-status").textContent = "Lirik dihapus";
       };
 
       renderPart5Sheet();
