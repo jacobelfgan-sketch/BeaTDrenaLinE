@@ -118,6 +118,43 @@
     .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
     .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
     .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
+    .chord-picker-box {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chord-picker-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .chord-chip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 112px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .chord-chip {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .chord-chip.active {
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
     .chord-card {
       border: 1px solid var(--line);
       border-radius: 11px;
@@ -126,6 +163,10 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+    }
+    .chord-card.focused {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
     .chord-card-head {
       display: flex;
@@ -352,12 +393,39 @@
       <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
     </section>
 
-    <!-- BAGIAN 4: 17 ALUR CHORD + JUMLAH (2-10) + PUTARAN -->
+    <!-- BAGIAN 4: 17 ALUR CHORD + JUMLAH (2-10) + PUTARAN + SISIP CEPAT -->
     <section id="cart-chord" class="card hidden">
       <div class="row">
         <strong>Bagian 4 — Chord per Alur (17 Blok)</strong>
         <span class="counter" id="ce-p4-status">2–10 Chord • Putaran</span>
       </div>
+
+      <div class="chord-picker-box">
+        <div class="chord-picker-controls">
+          <label>Target Blok
+            <select id="ce-quick-block"></select>
+          </label>
+          <label>Mode Sisip
+            <select id="ce-quick-mode">
+              <option value="append" selected>Tambah ( | )</option>
+              <option value="replace">Timpa Isi</option>
+            </select>
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn ok" id="ce-insert-combo">Sisipkan</button>
+            <button type="button" class="btn ghost" id="ce-clear-target-chord">Hapus Blok</button>
+          </div>
+        </div>
+
+        <div class="sub" id="ce-combo-preview">Kombinasi aktif: <strong>Em</strong></div>
+
+        <div class="subbox-title">12 Key Root</div>
+        <div id="ce-root-chips" class="chord-chip-strip"></div>
+
+        <div class="subbox-title">34 Jenis Chord</div>
+        <div id="ce-type-chips" class="chord-chip-strip"></div>
+      </div>
+
       <datalist id="dl-chord-bank"></datalist>
       <div id="ce-chord-grid" class="grid2"></div>
       <div class="row" style="justify-content:flex-start;">
@@ -585,6 +653,9 @@
 
     let state = loadState();
     let activeBlockIndex = 0;
+    let quickRootIndex = 4; // E
+    let quickTypeIndex = 1; // Minor (Em)
+    let quickTargetId = BLOCK_FLOW[0].id;
 
     function ensureChordFlowData() {
       state.chordEngine = state.chordEngine || {};
@@ -1018,7 +1089,7 @@
       saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
     }
 
-    /* ==================== BAGIAN 4: 17 ALUR CHORD + 2-10 + PUTARAN ==================== */
+    /* ==================== BAGIAN 4: 17 ALUR CHORD + 2-10 + PUTARAN + SISIP CEPAT ==================== */
     function initChordDatalist() {
       const dl = $("dl-chord-bank");
       if (!dl) return;
@@ -1028,6 +1099,114 @@
         sample.push(root, `${root}m`, `${root}5`, `${root}add9`, `${root}sus2`, `${root}m7`);
       });
       dl.innerHTML = [...new Set(sample)].map(v => `<option value="${v}"></option>`).join("");
+    }
+
+    function buildChordSymbol(rootLabel, typeLabel) {
+      const root = (rootLabel || "E").split("/")[0].trim();
+      const map = {
+        "Major": "", "Minor": "m", "5": "5", "sus2": "sus2", "sus4": "sus4",
+        "add9": "add9", "madd9": "m(add9)", "6": "6", "m6": "m6", "7": "7",
+        "maj7": "maj7", "m7": "m7", "m(maj7)": "m(maj7)", "dim": "dim",
+        "dim7": "dim7", "m7b5": "m7b5", "aug": "aug", "9": "9", "maj9": "maj9",
+        "m9": "m9", "add11": "add11", "m11": "m11", "13": "13", "7sus4": "7sus4",
+        "7#9": "7#9", "7b9": "7b9", "7#5": "7#5", "7b5": "7b5", "6/9": "6/9",
+        "/3": "/3", "/5": "/5", "pedal": " pedal", "oct": " oct", "quartal": " quartal"
+      };
+      const suffix = Object.prototype.hasOwnProperty.call(map, typeLabel) ? map[typeLabel] : ` ${typeLabel}`;
+      return `${root}${suffix}`.trim();
+    }
+
+    function highlightFocusedChordCard() {
+      document.querySelectorAll(".chord-card").forEach(card => {
+        card.classList.toggle("focused", card.dataset.id === quickTargetId);
+      });
+    }
+
+    function syncQuickChordBlockSelect() {
+      const sel = $("ce-quick-block");
+      if (!sel) return;
+      if (!BLOCK_FLOW.some(b => b.id === quickTargetId)) quickTargetId = BLOCK_FLOW[0].id;
+      sel.innerHTML = BLOCK_FLOW.map((b, i) =>
+        `<option value="${b.id}"${b.id === quickTargetId ? " selected" : ""}>${i + 1}. ${b.id}</option>`
+      ).join("");
+      sel.onchange = () => {
+        quickTargetId = sel.value;
+        highlightFocusedChordCard();
+      };
+      highlightFocusedChordCard();
+    }
+
+    function updateQuickComboPreview() {
+      const sym = buildChordSymbol(KEY_ROOTS_12[quickRootIndex], CHORD_TYPES_34[quickTypeIndex]);
+      const el = $("ce-combo-preview");
+      if (el) el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${KEY_ROOTS_12[quickRootIndex]} • ${CHORD_TYPES_34[quickTypeIndex]})`;
+      return sym;
+    }
+
+    function applyChordToTarget(symbol) {
+      const items = ensureChordFlowData();
+      const target = items[quickTargetId] || { chords: "", bars: 4, rounds: 1 };
+      const mode = $("ce-quick-mode") ? $("ce-quick-mode").value : "append";
+      const existing = (target.chords || "").trim();
+
+      if (mode === "replace" || !existing) {
+        target.chords = symbol;
+      } else {
+        const parts = existing.split(/[|,\n]+/).map(s => s.trim()).filter(Boolean);
+        parts.push(symbol);
+        target.chords = parts.join(" | ");
+      }
+      items[quickTargetId] = target;
+      saveState();
+      renderChordGrid();
+      renderActiveBlockText();
+      $("ce-p4-status").textContent = `Tersisip ke ${quickTargetId}: ${symbol}`;
+    }
+
+    function initQuickChordPicker() {
+      const rootWrap = $("ce-root-chips");
+      const typeWrap = $("ce-type-chips");
+      if (!rootWrap || !typeWrap) return;
+
+      const renderChips = () => {
+        rootWrap.innerHTML = KEY_ROOTS_12.map((r, i) =>
+          `<button type="button" class="chord-chip${i === quickRootIndex ? " active" : ""}" data-r="${i}">${r}</button>`
+        ).join("");
+
+        typeWrap.innerHTML = CHORD_TYPES_34.map((t, i) =>
+          `<button type="button" class="chord-chip${i === quickTypeIndex ? " active" : ""}" data-t="${i}">${i + 1}. ${t}</button>`
+        ).join("");
+
+        rootWrap.querySelectorAll(".chord-chip").forEach(btn => {
+          btn.onclick = () => {
+            quickRootIndex = Number(btn.dataset.r);
+            renderChips();
+            applyChordToTarget(updateQuickComboPreview());
+          };
+        });
+
+        typeWrap.querySelectorAll(".chord-chip").forEach(btn => {
+          btn.onclick = () => {
+            quickTypeIndex = Number(btn.dataset.t);
+            renderChips();
+            applyChordToTarget(updateQuickComboPreview());
+          };
+        });
+      };
+
+      syncQuickChordBlockSelect();
+      renderChips();
+      updateQuickComboPreview();
+
+      $("ce-insert-combo").onclick = () => applyChordToTarget(updateQuickComboPreview());
+      $("ce-clear-target-chord").onclick = () => {
+        const items = ensureChordFlowData();
+        if (items[quickTargetId]) items[quickTargetId].chords = "";
+        saveState();
+        renderChordGrid();
+        renderActiveBlockText();
+        $("ce-p4-status").textContent = `Chord ${quickTargetId} dihapus`;
+      };
     }
 
     function renderChordGrid() {
@@ -1047,7 +1226,7 @@
           : "";
 
         return `
-          <div class="chord-card">
+          <div class="chord-card${b.id === quickTargetId ? " focused" : ""}" data-id="${b.id}">
             <div class="chord-card-head">
               <span>${i + 1}. ${b.id}</span>
               <div style="display:flex;gap:6px;align-items:center;">
@@ -1082,7 +1261,12 @@
       };
 
       wrap.querySelectorAll(".ce-chord-input").forEach(inp => {
+        inp.onfocus = () => {
+          quickTargetId = inp.dataset.id;
+          syncQuickChordBlockSelect();
+        };
         inp.oninput = () => {
+          quickTargetId = inp.dataset.id;
           items[inp.dataset.id].chords = inp.value;
           syncCard(inp.dataset.id, inp.dataset.idx);
         };
@@ -1113,6 +1297,8 @@
           renderActiveBlockText();
         };
       });
+
+      syncQuickChordBlockSelect();
     }
 
     function formatChordPayload() {
@@ -1169,6 +1355,7 @@
       $("btn-clear-p5-lyrics").onclick = () => { state.chordEngine.part5.inbox.p3 = ""; $("p5-lyrics-box").value = ""; saveState(); $("ce-copy-status").textContent = "Lirik dihapus"; };
 
       renderChordGrid();
+      initQuickChordPicker();
       renderPart5Sheet();
     }
 
