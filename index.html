@@ -3,2211 +3,652 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE — Master Song Builder</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f1117" />
+  <title>BeaTDrenaLinE Studio v2.2</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --panel: #171a24;
-      --panel-2: #1e2331;
-      --line: #2d3448;
-      --text: #eef1f8;
-      --muted: #9aa4bc;
-      --accent: #e11d48;
-      --accent-2: #38bdf8;
+      --bg: #0c0e14;
+      --card: #151924;
+      --card2: #1c2231;
+      --line: #2b3348;
+      --text: #eef2f8;
+      --muted: #97a3bc;
+      --red: #e11d48;
+      --cyan: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
       padding: 12px;
     }
-    .app { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    header {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    h1 { margin: 0; font-size: 18px; letter-spacing: .4px; }
-    .sub { color: var(--muted); font-size: 12px; }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab, .btn {
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .btn.primary { background: var(--accent-2); color: #061018; border-color: var(--accent-2); font-weight: 600; }
-    .btn.ok { background: var(--ok); color: #06140b; border-color: var(--ok); font-weight: 600; }
-    .btn.ghost { background: transparent; color: var(--muted); }
-    .btn.punct { padding: 6px 11px; font-weight: 700; background: var(--panel); }
-    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
+    .app {
+      max-width: 1140px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      position: relative;
     }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 16px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      flex: 1 1 130px;
+    }
     input, select, textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 8px 10px;
       font-size: 13px;
       font-family: inherit;
     }
-    textarea { min-height: 120px; resize: vertical; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .chip.on { background: rgba(225,29,72,.22); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .counter { font-size: 12px; color: var(--muted); }
-    .counter.over { color: var(--warn); font-weight: 700; }
-    .order-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .order-pill {
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 12px;
-      border: 1px solid var(--line);
-      background: var(--bg);
+    textarea { resize: vertical; min-height: 76px; }
+    button {
+      background: var(--card2);
       color: var(--text);
-      cursor: pointer;
-    }
-    .order-pill.active { border-color: var(--accent-2); color: var(--accent-2); font-weight: 600; }
-    .subbox {
       border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 11px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      position: relative;
-    }
-    .subbox-title { font-size: 12px; font-weight: 700; color: var(--accent-2); }
-    .lex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font-size: 12px; }
-    .lex-item { border: 1px solid var(--line); border-radius: 8px; padding: 7px; background: var(--panel); }
-
-    /* Popup Genre Multi-Tag (Bagian 4) */
-    .btd-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .btd-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px; }
-    .btd-tag button { border: 0; background: transparent; color: var(--text); cursor: pointer; padding: 0; font-weight: 700; }
-    .btd-popover {
-      position: absolute;
-      right: 12px;
-      top: 54px;
-      z-index: 40;
-      width: min(350px, calc(100vw - 36px));
-      max-height: 320px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      box-shadow: 0 12px 32px rgba(0,0,0,.5);
-    }
-    .btd-popover[hidden] { display: none !important; }
-    .btd-popover-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .btd-genre-opt {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
+      border-radius: 8px;
       padding: 7px 10px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
       font-size: 12px;
+      cursor: pointer;
     }
-    .btd-genre-opt.is-active { background: rgba(56,189,248,.2); color: var(--accent-2); font-weight: 600; }
-    .btd-popover-foot { display: flex; justify-content: flex-end; gap: 6px; }
-
-    .chord-picker-box {
+    button.primary { background: var(--cyan); border-color: var(--cyan); color: #051018; font-weight: 700; }
+    button.ok { background: var(--ok); border-color: var(--ok); color: #06140b; font-weight: 700; }
+    button.red { background: var(--red); border-color: var(--red); font-weight: 700; }
+    button.active-ver { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
+    .songs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .song-tab.active { background: var(--red); border-color: var(--red); font-weight: 700; }
+    .block {
+      background: var(--card2);
       border: 1px solid var(--line);
-      border-radius: 11px;
+      border-radius: 10px;
       padding: 10px;
-      background: var(--bg);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      position: relative;
     }
-    .chord-picker-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      align-items: end;
-    }
-    .input-with-reset { display: flex; gap: 6px; align-items: center; }
-    .chord-chip-strip {
+    .block-head {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      max-height: 112px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .chord-chip {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--text);
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .chord-chip.active {
-      border-color: var(--accent-2);
-      color: var(--accent-2);
-      font-weight: 700;
-    }
-    .rec-box {
-      border: 1px dashed var(--line);
-      border-radius: 10px;
-      padding: 9px;
-      background: var(--panel);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .rec-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 6px;
-      font-size: 11px;
-    }
-    .rec-item {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 8px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      cursor: pointer;
-    }
-    .rec-item.active { border-color: var(--accent-2); }
-    .chord-card {
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 10px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .chord-card.focused {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-    }
-    .chord-card.is-none {
-      opacity: 0.72;
-      border-style: dashed;
-    }
-    .chord-card-head {
-      display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-2);
     }
-    .chord-row-wrap {
-      display: grid;
-      grid-template-columns: 1fr 86px 86px;
-      gap: 7px;
-      align-items: end;
+    .ai-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ai-bar.hidden { display: none; }
+    .warn { font-size: 11px; color: var(--warn); }
+    .toast { font-size: 12px; color: var(--ok); min-height: 16px; }
+    .sticky { position: sticky; top: 12px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
     }
-    .chord-preview {
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--panel);
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 6px 8px;
-      word-break: break-word;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .hidden { display: none !important; }
-    .toast { font-size: 12px; color: var(--ok); min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE — Master Song Builder</h1>
-        <div class="sub">5 Bagian Terpisah • Sinkron 54 Genre • Suno Ready &amp; Master Sheet</div>
+        <h1>BeaTDrenaLinE Studio v2.2</h1>
+        <div class="sub">Album ALIVE • Multi-lagu (A–D) • Vocal per blok • AI Prompt/Paste + v1–v3</div>
       </div>
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-cart="title">1. Judul</button>
-        <button class="tab" data-cart="style">2. Style</button>
-        <button class="tab" data-cart="lyrics">3. Lirik (17 Blok)</button>
-        <button class="tab" data-cart="chord">4. Chord</button>
-        <button class="tab" data-cart="prompt">5. Prompt</button>
+      <div class="row">
+        <button id="btn-toggle-ai">Sembunyikan AI</button>
+        <button id="btn-add-song" class="primary">+ Lagu Baru</button>
+        <button id="btn-dup-song">Duplikat</button>
+        <button id="btn-del-song">Hapus Lagu</button>
+        <button id="btn-export">Export JSON</button>
+        <button id="btn-import">Import JSON</button>
+        <input type="file" id="file-import" accept="application/json" style="display:none;" />
       </div>
     </header>
 
-    <!-- BAGIAN 1: JUDUL -->
-    <section id="cart-title" class="card">
-      <div class="row">
-        <strong>Bagian 1 — Master Title Builder</strong>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span class="toast" id="toast-title"></span>
-          <button class="btn ghost" id="btn-reset-title">Reset Judul</button>
-        </div>
-      </div>
-      <div class="grid3">
-        <label>Main Theme <select id="t-theme"></select></label>
-        <label>Title Character <select id="t-char"></select></label>
-        <label>Title Style <select id="t-style"></select></label>
-        <label>Language <select id="t-lang"></select></label>
-        <label>Title Source <select id="t-source"></select></label>
-        <label>Title Length <select id="t-len"></select></label>
-      </div>
-      <div class="grid2">
-        <label>Keyword / Core Message <input id="t-keyword" type="text" placeholder="contoh: ashes, rebellion, bertahan" /></label>
-        <label>Symbolism / Metaphor <input id="t-symbol" type="text" placeholder="contoh: crown of thorns, static sky" /></label>
-        <label>Emotional Character (Ekspresi Utama) <select id="t-mood"></select></label>
-        <label>FINAL SONG TITLE <input id="t-final" type="text" placeholder="Ketik atau klik Generate Judul" /></label>
-      </div>
-      <div class="row">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary" id="btn-gen-title">Generate Judul &amp; Template</button>
-          <button class="btn ok" id="btn-send-p1">Kirim Hasil Bagian 1 → Bagian 5</button>
-          <button class="btn" id="btn-copy-title-final">Copy Judul Final</button>
-          <button class="btn" id="btn-copy-title-tpl">Copy [SONG TITLE BUILDER]</button>
-        </div>
-      </div>
-      <textarea id="out-title" readonly></textarea>
+    <section class="card">
+      <div class="songs" id="song-tabs"></div>
     </section>
 
-    <!-- BAGIAN 2: STYLE -->
-    <section id="cart-style" class="card hidden">
-      <div class="row">
-        <strong>Bagian 2 — Master Style Builder (54 Main Genre + 15 Kategori)</strong>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span class="counter" id="style-count">0 / 1000 karakter</span>
-          <button class="btn ghost" id="btn-reset-style">Reset Style</button>
-        </div>
-      </div>
-
-      <!-- 1. Main Genre memakai chip/pill inline seperti 3. Vocal Character -->
-      <div class="subbox" id="part2-genre-box">
-        <div class="row">
-          <div>
-            <div class="subbox-title">1. Main Genre (54 Genre — Sinkron dengan Bagian 4)</div>
-            <div class="sub" id="p2-genre-count">0 / 54 terpilih (min. 1)</div>
+    <div class="grid">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <section class="card">
+          <strong>DNA Lagu &amp; Style</strong>
+          <div class="row">
+            <label>Judul <input id="title" /></label>
+            <label>BPM <input id="bpm" /></label>
+            <label>Key <input id="key" /></label>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <input type="search" id="p2-genre-search" placeholder="Filter chip..." autocomplete="off" style="width:150px;padding:5px 8px;font-size:12px;" />
-            <button type="button" class="btn sm" id="p2-genre-reset">Reset</button>
-          </div>
-        </div>
-        <div id="p2-genre-chips" class="chips"></div>
-      </div>
-
-      <div id="style-banks" class="grid2"></div>
-      <div class="grid3">
-        <label>BPM / Tempo Manual <input id="s-bpm" type="text" value="100 BPM" /></label>
-        <label>Exclude / Negative Tag <input id="s-excl" type="text" placeholder="contoh: autotune, chipmunk, acoustic ballad" /></label>
-        <label>Overall Direction <input id="s-dir" type="text" value="Balanced dynamic contrast, no clutter" /></label>
-      </div>
-      <div class="row">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary" id="btn-build-style">Rakit Style (≤1000)</button>
-          <button class="btn ok" id="btn-send-p2">Kirim Hasil Bagian 2 → Bagian 5</button>
-          <button class="btn" id="btn-copy-style-compact">Copy Style Suno</button>
-          <button class="btn" id="btn-copy-style-full">Copy [MUSIC STYLE]</button>
-        </div>
-        <span class="toast" id="toast-style"></span>
-      </div>
-      <label>Prompt Ringkas Suno (Siap Paste)
-        <textarea id="out-style-compact" style="min-height:84px;"></textarea>
-      </label>
-      <label>Arsip Lengkap [MUSIC STYLE]
-        <textarea id="out-style-full" readonly style="min-height:175px;"></textarea>
-      </label>
-    </section>
-
-    <!-- BAGIAN 3: 17 BLOK LIRIK & ARANSEMEN -->
-    <section id="cart-lyrics" class="card hidden">
-      <div class="row">
-        <strong>Bagian 3 — Alur 17 Blok</strong>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span class="toast" id="toast-lyrics"></span>
-          <button class="btn ghost" id="btn-reset-lyrics">Reset Intro</button>
-          <button class="btn ghost" id="btn-reset-all-blocks">Reset All</button>
-        </div>
-      </div>
-      <div id="block-order" class="order-list"></div>
-
-      <div class="row">
-        <strong id="active-block-title">Intro</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn primary" id="btn-gen-block-tpl">Generate Aransemen Blok</button>
-          <button class="btn ok" id="btn-gen-lyric-lines">Generate Lirik Blok</button>
-          <button class="btn primary" id="btn-translate-top">Translate</button>
-          <button class="btn" id="btn-copy-block">Copy Blok Aktif</button>
-        </div>
-      </div>
-
-      <div class="subbox">
-        <div class="subbox-title">Vocal 1 / Vocal 2 / Vocal 3 &amp; Kategori Bergumam (Blok Aktif)</div>
-        <div class="grid3">
-          <label>Vocal 1 <select id="b-v1"></select></label>
-          <label>Vocal 2 <select id="b-v2"></select></label>
-          <label>Vocal 3 <select id="b-v3"></select></label>
-          <label>Bergumam (Humming / Mumble / Whisper) <select id="b-mumble"></select></label>
-        </div>
-      </div>
-
-      <div class="subbox">
-        <div class="subbox-title">Kategori Aransemen Blok (Semua Ada Opsi None)</div>
-        <div id="block-fields" class="grid3"></div>
-        <label>Overall Direction / Catatan Tambahan Blok
-          <input id="b-dir" type="text" placeholder="contoh: masuk pelan lalu pecah di bar ke-4" />
-        </label>
-      </div>
-
-      <div class="subbox">
-        <div class="row">
-          <span class="subbox-title">Kolom Lirik Blok Aktif</span>
-          <label style="flex-direction:row;align-items:center;gap:6px;margin:0;">
-            <span>Jumlah Baris:</span>
-            <select id="b-lines-count" style="width:auto;min-width:95px;">
-              <option value="1">1 Baris</option>
-              <option value="2">2 Baris</option>
-              <option value="3">3 Baris</option>
-              <option value="4" selected>4 Baris</option>
-              <option value="5">5 Baris</option>
-              <option value="6">6 Baris</option>
-              <option value="7">7 Baris</option>
-            </select>
+          <label>Style Prompt
+            <textarea id="style" placeholder="Nu Metal, Alternative Rock, Rap-Rock, drop-tuned riffs..."></textarea>
           </label>
-        </div>
-        <div class="row" style="justify-content:flex-start;">
-          <span class="sub" style="margin-right:4px;">Tanda Baca Bebas:</span>
-          <button type="button" class="btn punct" data-punct="!">!</button>
-          <button type="button" class="btn punct" data-punct="?">?</button>
-          <button type="button" class="btn punct" data-punct=",">,</button>
-          <button type="button" class="btn punct" data-punct=".">.</button>
-          <button type="button" class="btn punct" data-punct="-">-</button>
-          <button type="button" class="btn punct" data-punct='“”'>“ ”</button>
-          <label style="flex-direction:row;align-items:center;gap:5px;margin:0 0 0 auto;">
-            <span>Target:</span>
-            <select id="punct-target" style="width:auto;">
-              <option value="lyrics">Lirik</option>
-              <option value="trans">Translate</option>
-            </select>
-          </label>
-        </div>
-        <textarea id="b-lyrics" placeholder="Tulis lirik blok ini atau klik Generate Lirik Blok..."></textarea>
-      </div>
-
-      <div class="subbox">
-        <div class="row">
-          <span class="subbox-title">Translate 7 Bahasa &amp; Bank 15.000 Kosakata</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="b-lang" style="width:auto;min-width:165px;"></select>
-            <button class="btn primary" id="btn-translate-block">Translate Blok</button>
-            <button class="btn" id="btn-copy-trans">Copy Terjemahan</button>
-            <button type="button" class="btn" id="btn-reset-active-block">Reset Intro</button>
+          <div class="row">
+            <span class="warn" id="bleed-warn"></span>
+            <span class="sub" id="style-len">0 / 1000</span>
           </div>
-        </div>
-        <textarea id="b-trans" placeholder="Hasil terjemahan Indonesia / English / Jawa / China / Melayu / Rusia / Arab..."></textarea>
+        </section>
 
-        <div class="row" style="margin-top:4px;">
-          <span class="sub" id="vocab-status">Bank aktif: 1.000 kosakata Genre &amp; Ekspresi (target 15.000 ./data/)</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <select id="vocab-cat" style="width:auto;min-width:170px;"></select>
-            <input id="vocab-search" type="text" placeholder="Cari kata / dialek..." style="width:auto;min-width:150px;" />
-            <button type="button" class="btn" id="btn-load-vocab">Load Kategori</button>
-            <button type="button" class="btn ok" id="btn-seed-vocab">Sisipkan ke Lirik</button>
-          </div>
-        </div>
-        <div id="lexicon-box" class="lex-grid"></div>
-      </div>
-
-      <label>Preview Blok Aktif (Aransemen + Vokal + Lirik + Translate)
-        <textarea id="out-block" readonly style="min-height:175px;"></textarea>
-      </label>
-
-      <div class="row">
-        <strong>Master Arrangement (17 Blok Urut)</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn ok" id="btn-assemble-all">Rakit 17 Blok ke Bawah</button>
-          <button class="btn primary" id="btn-send-p3">Kirim Hasil Bagian 3 → Bagian 5</button>
-          <button class="btn" id="btn-copy-all">Copy Semua Lirik</button>
-        </div>
-      </div>
-      <textarea id="out-all-lyrics" style="min-height:260px;"></textarea>
-    </section>
-
-    <!-- BAGIAN 4: 17 ALUR CHORD + REKOMENDASI + NONE + SISIP CEPAT -->
-    <section id="cart-chord" class="card hidden">
-      <div class="row">
-        <strong>Bagian 4 — Chord per Alur (17 Blok)</strong>
-        <span class="counter" id="ce-p4-status">None = Tidak Dipakai • 2–10 Chord • Putaran</span>
-      </div>
-
-      <div class="chord-picker-box" id="part4-genre-box">
-        <div class="row">
-          <div>
-            <div class="subbox-title">Genre Aktif (Sinkron 54 Genre dengan Bagian 2)</div>
-            <div class="sub" id="p4-genre-count">0 / 54 terpilih (min. 1)</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn sm" id="p4-genre-sync">Ikuti Bagian 2</button>
-            <button type="button" class="btn sm primary" id="p4-genre-toggle" aria-expanded="false">Pilih Genre ▾</button>
-          </div>
-        </div>
-        <div id="p4-selected-tags" class="btd-tag-row"></div>
-        <div id="p4-genre-popover" class="btd-popover" hidden>
-          <input type="search" id="p4-genre-search" placeholder="Cari dari 54 genre..." autocomplete="off" />
-          <div id="p4-genre-list" class="btd-popover-list" role="listbox" aria-multiselectable="true"></div>
-          <div class="btd-popover-foot">
-            <button type="button" class="btn sm ok" id="p4-genre-done">Selesai</button>
-          </div>
-        </div>
-
-        <div class="chord-picker-controls">
-          <label>Target Blok
-            <div class="input-with-reset">
-              <select id="ce-quick-block"></select>
-              <button type="button" class="btn sm" id="ce-reset-target-block">Reset</button>
+        <section class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>Timeline Blok (<span id="block-count">0</span> alur)</strong>
+            <div class="row">
+              <button data-add="Intro">+ Intro</button>
+              <button data-add="Verse">+ Verse</button>
+              <button data-add="Chorus">+ Chorus</button>
+              <button data-add="Bridge">+ Bridge</button>
+              <button data-add="Solo">+ Solo</button>
+              <button data-add="Outro">+ Outro</button>
             </div>
-          </label>
-          <label>Mode Sisip
-            <select id="ce-quick-mode">
-              <option value="append" selected>Tambah ( | )</option>
-              <option value="replace">Timpa Isi</option>
-            </select>
-          </label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn ok" id="ce-insert-combo">Sisipkan</button>
-            <button type="button" class="btn" id="ce-pop-last-chord">Hapus 1 Chord</button>
-            <button type="button" class="btn" id="ce-apply-rec-target">Isi Blok Target Saja</button>
-            <button type="button" class="btn ghost" id="ce-none-target-chord">Set None</button>
           </div>
-        </div>
-
-        <div class="sub" id="ce-combo-preview">Kombinasi aktif: <strong>Em</strong> (klik chip untuk preview, klik Sisipkan untuk masuk)</div>
-
-        <div class="subbox-title">12 Key Root (+ None)</div>
-        <div id="ce-root-chips" class="chord-chip-strip"></div>
-
-        <div class="subbox-title">34 Jenis Chord (+ None)</div>
-        <div id="ce-type-chips" class="chord-chip-strip"></div>
-
-        <div class="rec-box">
-          <div class="chord-picker-controls">
-            <label>Key Root Dasar
-              <div class="input-with-reset">
-                <input id="ce-rec-root" type="text" value="Am" placeholder="cth: Am, Em, C" />
-                <button type="button" class="btn sm" id="ce-reset-rec-root">Reset</button>
-              </div>
-            </label>
-            <label>Panjang Bar Rekomendasi
-              <select id="ce-rec-bars">
-                <option value="4" selected>4 Bar</option>
-                <option value="6">6 Bar</option>
-                <option value="8">8 Bar</option>
-              </select>
-            </label>
-            <label>Tension Chorus Akhir (Chorus 3)
-              <select id="ce-rec-mod">
-                <option value="0">Off (Tetap)</option>
-                <option value="1">Naik +½ Nada (Semitone)</option>
-                <option value="2" selected>Naik +1 Nada (Tone)</option>
-              </select>
-            </label>
-          </div>
-          <div class="row" style="justify-content:flex-start;">
-            <button type="button" class="btn primary" id="ce-apply-rec-all">Terapkan Rekomendasi ke 17 Blok</button>
-            <button type="button" class="btn" id="ce-reset-rec-panel">Reset Rekomendasi</button>
-            <button type="button" class="btn ghost" id="ce-set-all-none">Set Semua None</button>
-          </div>
-          <div class="subbox-title">6 Variasi Progresi Otomatis (Klik untuk Pilih ke Target)</div>
-          <div id="ce-rec-variations" class="rec-list"></div>
-          <div id="ce-rec-preview" class="rec-list"></div>
-        </div>
+          <div id="blocks" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
       </div>
 
-      <datalist id="dl-chord-bank"></datalist>
-      <div id="ce-chord-grid" class="grid2"></div>
-      <div class="row" style="justify-content:flex-start;">
-        <button type="button" class="btn ok" id="btn-send-p4">Kirim Hasil Bagian 4 → Bagian 5</button>
-        <button type="button" class="btn ghost" id="ce-reset-p4">Kosongkan</button>
-      </div>
-    </section>
-
-    <!-- BAGIAN 5: PROMPT (SUNO READY + MASTER SHEET) -->
-    <section id="cart-prompt" class="card hidden">
-      <div class="row">
-        <strong>Bagian 5 — Prompt (Suno Ready &amp; Master Sheet)</strong>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span class="toast" id="ce-copy-status">Siap disalin</span>
-          <button type="button" class="btn primary" id="btn-rebuild-p5">Rakit Ulang Suno Ready</button>
-          <button type="button" class="btn ok" id="btn-copy-p5-all">Copy Semua (Suno Bundle)</button>
+      <aside class="card sticky">
+        <div class="row" style="justify-content:space-between;">
+          <strong>Suno Output</strong>
+          <div class="row">
+            <button id="mode-a" class="red">Take A</button>
+            <button id="mode-b">Take B (Lift)</button>
+          </div>
         </div>
-      </div>
-
-      <div class="subbox">
         <div class="row">
-          <span class="subbox-title">Kolom Judul (dari Bagian 1. Judul)</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn ok" id="btn-copy-p5-title">Copy</button>
-            <button type="button" class="btn ghost" id="btn-clear-p5-title">Hapus</button>
-          </div>
+          <button id="copy-style" class="primary">Copy Style</button>
+          <button id="copy-lyrics" class="ok">Copy Lirik</button>
+          <button id="copy-all">Copy Semua</button>
+          <span class="toast" id="toast"></span>
         </div>
-        <textarea id="p5-title-box" spellcheck="false" style="min-height:74px;" placeholder="Belum ada kiriman dari Bagian 1. Judul"></textarea>
-      </div>
+        <label>Style Final <textarea id="out-style" readonly style="min-height:70px;"></textarea></label>
+        <label>Lirik + Tag Chord <textarea id="out-lyrics" readonly style="min-height:320px;"></textarea></label>
+      </aside>
+    </div>
+  </div>
 
-      <div class="subbox">
-        <div class="row">
-          <span class="subbox-title">Kolom Style (dari Bagian 2. Style)</span>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span class="counter" id="p5-style-count">0 / 1000 karakter</span>
-            <button type="button" class="btn ok" id="btn-copy-p5-style">Copy</button>
-            <button type="button" class="btn ghost" id="btn-clear-p5-style">Hapus</button>
-          </div>
-        </div>
-        <textarea id="p5-style-box" spellcheck="false" style="min-height:96px;" placeholder="Belum ada kiriman dari Bagian 2. Style"></textarea>
+  <div class="modal-backdrop" id="paste-modal">
+    <div class="modal">
+      <strong>Paste Hasil AI ke Blok</strong>
+      <div class="sub" id="paste-meta"></div>
+      <textarea id="paste-input" style="min-height:170px;" placeholder="Tempel lirik hasil balasan AI di sini..."></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="paste-cancel">Batal</button>
+        <button id="paste-save" class="ok">Simpan ke Riwayat</button>
       </div>
-
-      <div class="subbox">
-        <div class="row">
-          <span class="subbox-title">Kolom Lirik — Suno Ready (Bagian 3 + Bagian 4)</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn ok" id="btn-copy-p5-lyrics">Copy Suno Ready</button>
-            <button type="button" class="btn ghost" id="btn-clear-p5-lyrics">Hapus</button>
-          </div>
-        </div>
-        <textarea id="p5-lyrics-box" spellcheck="false" style="min-height:240px;" placeholder="Belum ada kiriman dari Bagian 3 & Bagian 4"></textarea>
-      </div>
-
-      <div class="subbox">
-        <div class="row">
-          <span class="subbox-title">Master Sheet (Arsip Lengkap / DAW / BandLab)</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn" id="btn-copy-p5-master">Copy Master Sheet</button>
-          </div>
-        </div>
-        <textarea id="p5-master-box" readonly spellcheck="false" style="min-height:210px;"></textarea>
-      </div>
-    </section>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "BEATDRENALINE_MASTER_BUILDER_V9";
-    const LYRIC_HISTORY_KEY = "BEATDRENALINE_ID_HISTORY_V1";
-    const NONE = "None";
-
-    const MAIN_GENRES_54 = [
-      "Alternative Rock", "Hard Rock", "Classic Rock", "Progressive Rock",
-      "Post-Grunge", "Grunge", "Indie Rock", "Arena Rock",
-      "Blues Rock", "Southern Rock", "Heavy Metal", "Alternative Metal",
-      "Progressive Metal", "Symphonic Metal", "Melodic Metal", "Gothic Metal",
-      "Nu Metal", "Power Metal", "Doom Metal", "Industrial Metal",
-      "Classical", "Orchestral", "Symphonic Orchestra", "Cinematic Orchestra",
-      "Epic Orchestral", "Neo-Classical", "Baroque", "Romantic Classical",
-      "Chamber Music", "Contemporary Classical", "Cinematic Rock", "Epic Cinematic",
-      "Dark Ambient", "Atmospheric", "Film Score", "Trailer Music",
-      "Post-Rock", "Ambient Rock", "Ethereal", "Gothic",
-      "Electronic Rock", "Synthwave", "Industrial", "Ambient Electronic",
-      "Progressive House", "Jazz", "Fusion Jazz", "Funk",
-      "Folk", "World Music", "Arabic", "Arabic Traditional",
-      "Arabic Maqam", "Arabic Folk"
+    const STORAGE_KEY = "BTD_STUDIO_V2_2";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const VOCALS = [
+      "Default",
+      "Emotional Baritone (Stapp-style)",
+      "Tight Rap",
+      "Anthemic Hook",
+      "Gritty Scream",
+      "Whisper / Clean"
     ];
-
-    const KEY_ROOTS_12 = [
-      "C", "C# / Db", "D", "D# / Eb", "E", "F",
-      "F# / Gb", "G", "G# / Ab", "A", "A# / Bb", "B"
-    ];
-
-    const CHORD_TYPES_34 = [
-      "Major", "Minor", "5", "sus2", "sus4", "add9", "madd9", "6", "m6",
-      "7", "maj7", "m7", "m(maj7)", "dim", "dim7", "m7b5", "aug",
-      "9", "maj9", "m9", "add11", "m11", "13", "7sus4", "7#9", "7b9",
-      "7#5", "7b5", "6/9", "/3", "/5", "pedal", "oct", "quartal"
-    ];
-
-    const NOTE_NAMES_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-    const NOTE_TO_SEMI = {
-      "C":0, "B#":0, "C#":1, "DB":1, "D":2, "D#":3, "EB":3, "E":4, "FB":4,
-      "F":5, "E#":5, "F#":6, "GB":6, "G":7, "G#":8, "AB":8, "A":9, "A#":10, "BB":10, "B":11, "CB":11
-    };
-
-    const VOCAB_15K_PLAN = [
-      { id: "nouns", label: "Kata Benda (2.200)", target: 2200, file: "./data/nouns.json" },
-      { id: "verbs", label: "Kata Kerja (2.200)", target: 2200, file: "./data/verbs.json" },
-      { id: "adjectives", label: "Kata Sifat (1.500)", target: 1500, file: "./data/adjectives.json" },
-      { id: "pronouns", label: "Kata Ganti & Sapaan (700)", target: 700, file: "./data/pronouns-greetings.json" },
-      { id: "chat", label: "Percakapan Sehari-hari (2.300)", target: 2300, file: "./data/daily-chat.json" },
-      { id: "jatim_idioms", label: "Ungkapan Jawa Timuran (1.500)", target: 1500, file: "./data/jatim-idioms.json" },
-      { id: "interjections", label: "Kata Seru & Ekspresi (900)", target: 900, file: "./data/interjections.json" },
-      { id: "arek", label: "Arek Surabaya (1.100)", target: 1100, file: "./data/surabaya-arek.json" },
-      { id: "malangan", label: "Malangan / Walikan (1.100)", target: 1100, file: "./data/malangan-walikan.json" },
-      { id: "jatim_other", label: "Jatim Daerah Lain (1.500)", target: 1500, file: "./data/jatim-regions.json" }
-    ];
-
-    const LANG_LIST = ["Indonesia","English","Jawa","China (Mandarin)","Melayu","Rusia","Arab"];
-
-    const GENRE_VOCAB_1000 = {
-      nuMetalAggressive: ["barikade","rahang","sumbu","geram","taring","belenggu","mesin","dentuman","ledakan","kawat","piston","sirene","sekring","gerigi","beton","kobar","palu","baja","deru","taji"],
-      altRockMelancholic: ["retak","bayang","karat","senja","sisa","jejak","kabut","ruang","luka","gema","dinding","jeda","asap","lampu","parut","cermin","rindu","batas"]
-    };
-
-    const VOCAB_BANK = {
-      "Indonesia": { lines: ["Dari abu kita menyalakan bara yang tak padam","Retakan di dada menjelma gema perlawanan","Di tengah sunyi, langkah ini menolak tumbang","Meski langit runtuh, suara kita tetap berdiri"] },
-      "English": { lines: ["From cold ashes we ignite an unyielding ember","Every fracture in the chest turns into a war echo","Through dead silence, these footsteps refuse to fall","Even if the sky caves in, our voice stays standing"] },
-      "Jawa": { lines: ["Saka awu urip maneh mowo kang ora bakal sirep","Tatu ing dhadha dadi kumandang perlawanan","Ing tengah sepi, jangkah iki wegah rubuh","Senajan langit jugrug, swara iki tetep ngadeg"] },
-      "China (Mandarin)": { lines: ["从灰烬中点燃永不熄灭的余火","胸口的裂痕化作不屈的回声","在死寂之中，脚步拒绝崩塌","即便苍穹坠落，我们的声音依然矗立"] },
-      "Melayu": { lines: ["Dari abu kita nyalakan bara yang tak terpadam","Retak di dada berubah jadi gema melawan","Dalam sunyi, langkah ini enggan tumbang","Walau langit runtuh, suara kita tetap tegak"] },
-      "Rusia": { lines: ["Из пепла мы раздуваем неугасимые угли","Каждая трещина в груди становится эхом борьбы","Сквозь тишину шаги отказываются пасть","Даже если рухнет небо, голос устоит"] },
-      "Arab": { lines: ["من الرماد نُشعل جمرًا لا ينطفئ","كل صدع في الصدر يتحول إلى صدى تمرد","وسط السكون ترفض الخطى أن تسقط","ولو انهار السماء يبقى صوتنا قائمًا"] }
-    };
-
-    const MUMBLE_POOL = [NONE,"Humming","Mumbled Singing","Mutters","Whisper Singing","Breath Singing","Airy Vocals","Soft Singing","Intimate Vocals","Half-Whisper","Under-the-Breath"];
-    const VOCAL_BANK_51 = [NONE,...MUMBLE_POOL.filter(x => x !== NONE),"Gritty Vocals","Raspy Vocals","Baritone Singing","Melodic Singing","Rap Flow","Screaming","Clean Vocals","No Vocal"];
-    const VOCAL_TECH_BANK = [NONE,"Belting","Growling","Fry Scream","Shouting","Screaming","Rap Flow","Vibrato","Call and Response",...MUMBLE_POOL.filter(x => x !== NONE)];
-
-    const BANK = {
-      title: {
-        theme: [NONE,"Rebellion","Inner Conflict","Survival","Darkness & Light","Hope & Redemption"],
-        char: [NONE,"Dark & Mysterious","Aggressive & Rebellious","Emotional & Deep","Epic & Cinematic"],
-        style: [NONE,"One Word","Two Words","Three Words","Anthemic","Metaphorical"],
-        lang: [NONE,"English","Indonesian","Jawa","China (Mandarin)","Melayu","Rusia","Arab","Mixed"],
-        source: [NONE,"Chorus Hook","Verse","Main Message","Story"],
-        len: [NONE,"Short","Medium","Long"],
-        mood: [NONE,"Angry","Defiant","Melancholic","Dark","Emotional","Hopeful","Rebellious"]
-      },
-      style: {
-        mainGenre: MAIN_GENRES_54,
-        fusion: [NONE,"Alternative Rock + Nu Metal","Post-Grunge + Hard Rock","Rap Metal + Industrial Rock","Arabic Fusion Rock"],
-        vocalChar: VOCAL_BANK_51.filter(v => v !== "No Vocal"),
-        mumble: MUMBLE_POOL,
-        vocalTech: VOCAL_TECH_BANK,
-        instruments: [NONE,"Clean Electric Guitar","Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums","Synthesizer","Violin","Oud"],
-        guitarStyle: [NONE,"Palm Muting","Power Chords","Drop-Tuned Riffs","Atmospheric Arpeggios","Tapping"],
-        rhythm: [NONE,"Straight 4/4","Half-Time","Driving Rhythm","Syncopated Groove"],
-        tempo: [NONE,"Midtempo","Driving","Energetic","Explosive"],
-        mood: [NONE,"Dark","Defiant","Emotional","Aggressive","Melancholic"],
-        dynamics: [NONE,"Soft Verse / Explosive Chorus","Explosive Final Chorus","Heavy Breakdown"],
-        production: [NONE,"Modern Studio Production","Wide Stereo","Raw Live Sound"],
-        soundChar: [NONE,"Punchy","Gritty","Thick","Dark"],
-        structure: [NONE,"Intro","Verse","Chorus","Bridge","Solo","Outro"],
-        special: [NONE,"Guitar Feedback","Cinematic Riser","Silence Break"],
-        guitarFx: [NONE,"Distortion","Noise Gate","Slapback Delay","Overdrive","Hall Reverb","Chorus"]
-      },
-      intro: { introType: [NONE,"Ambient","Guitar Riff","Electronic"], atmosphere: [NONE,"Dark","Tense","Epic"] },
-      verse: { storyFunction: [NONE,"Storytelling","Inner Conflict"], emotionalExpression: [NONE,"Vulnerable","Defiant"] },
-      transition: { transitionDirection: [NONE,"Gradual Build-Up","Sudden Impact"], destination: [NONE,"Chorus","Bridge"] },
-      bridge: { bridgeType: [NONE,"Emotional Bridge","Heavy Bridge"], dynamics: [NONE,"Sudden Drop in Energy","Explosive Climax"] },
-      solo: { soloType: [NONE,"Electric Guitar Solo","Melodic Guitar Solo"], tone: [NONE,"High-Gain Distortion","Warm Tube Overdrive"] },
-      chorus: { chorusType: [NONE,"Anthemic Chorus","Explosive Chorus"], energy: [NONE,"Maximum Intensity","Powerful Energy"] }
-    };
-
-    const BLOCK_FLOW = [
-      { id: "Intro", bank: "intro", tag: "INTRO" },
-      { id: "Verse 1", bank: "verse", tag: "VERSE 1" },
-      { id: "Bridge 1", bank: "bridge", tag: "BRIDGE 1" },
-      { id: "Solo 1", bank: "solo", tag: "INSTRUMENTAL SOLO 1" },
-      { id: "Transisi 1", bank: "transition", tag: "TRANSITION 1" },
-      { id: "Chorus 1", bank: "chorus", tag: "CHORUS 1" },
-      { id: "Verse 2", bank: "verse", tag: "VERSE 2" },
-      { id: "Bridge 2", bank: "bridge", tag: "BRIDGE 2" },
-      { id: "Solo 2", bank: "solo", tag: "INSTRUMENTAL SOLO 2" },
-      { id: "Transisi 2", bank: "transition", tag: "TRANSITION 2" },
-      { id: "Chorus 2", bank: "chorus", tag: "CHORUS 2" },
-      { id: "Verse 3", bank: "verse", tag: "VERSE 3" },
-      { id: "Bridge 3", bank: "bridge", tag: "BRIDGE 3" },
-      { id: "Solo 3", bank: "solo", tag: "INSTRUMENTAL SOLO 3" },
-      { id: "Transisi 3", bank: "transition", tag: "TRANSITION 3" },
-      { id: "Chorus 3", bank: "chorus", tag: "CHORUS 3" },
-      { id: "Outro", bank: "intro", tag: "OUTRO" }
-    ];
-
-    const STYLE_LABELS = {
-      fusion: "2. Subgenre / Fusion", vocalChar: "3. Vocal Character",
-      mumble: "3b. Bergumam / Humming", vocalTech: "4. Vocal Technique", instruments: "5. Instrumentation",
-      guitarStyle: "6. Guitar Playing Style", rhythm: "7. Rhythm & Groove", tempo: "8. Tempo & Energy",
-      mood: "9. Mood & Atmosphere", dynamics: "10. Song Dynamics", production: "11. Production",
-      soundChar: "12. Sound Character", structure: "13. Structure", special: "14. Special Elements",
-      guitarFx: "15. Guitar Efek"
-    };
-
+    const MOODS = ["Raw", "Emotional", "Aggressive"];
     const $ = (id) => document.getElementById(id);
-    const externalVocabCache = {};
 
-    function escapeAttr(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function flashToast(id, msg) {
-      const el = $(id);
-      if (!el) return;
-      el.textContent = msg;
-      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 1800);
+    function makeBlock(type, opts = {}) {
+      const baseLyrics = opts.lyrics ?? "";
+      const history = Array.isArray(opts.history) && opts.history.length
+        ? opts.history.slice(0, 3)
+        : (baseLyrics ? [baseLyrics] : []);
+      return {
+        type,
+        vocal: opts.vocal || "Default",
+        mood: opts.mood || "Raw",
+        tag: opts.tag || "",
+        chords: opts.chords || "Am | F | C | G",
+        lyrics: baseLyrics,
+        history
+      };
     }
 
     function defaultState() {
-      const blocks = {};
-      const items = {};
-      BLOCK_FLOW.forEach(b => {
-        const bank = BANK[b.bank];
-        const fields = {};
-        Object.keys(bank).forEach(k => { fields[k] = NONE; });
-        blocks[b.id] = {
-          v1: b.bank === "intro" ? "No Vocal" : "Gritty Vocals",
-          v2: NONE, v3: NONE, mumble: b.bank === "intro" ? "Humming" : NONE,
-          fields, direction: "", linesCount: 4, lyrics: "", targetLang: "English", translation: ""
-        };
-        items[b.id] = { chords: "", bars: "4", rounds: b.id === "Intro" ? "2" : "1" };
-      });
-
+      const baseStyle = "Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs, clean guitar accents, punchy drums, dynamic contrast";
       return {
-        title: {
-          theme: "Rebellion", char: "Dark & Mysterious", style: "Three Words",
-          lang: "English", source: "Chorus Hook", len: "Short",
-          keyword: "ashes, defiance", symbol: "crown of thorns", mood: "Defiant", final: "ASHES TO ANTHEM"
-        },
-        style: {
-          bpm: "100 BPM", excl: "", dir: "Balanced dynamic contrast, no clutter",
-          multi: {
-            mainGenre: ["Alternative Rock","Nu Metal","Post-Grunge"],
-            fusion: ["Alternative Rock + Nu Metal"],
-            vocalChar: ["Gritty Vocals","Baritone Singing"],
-            mumble: ["Humming"],
-            vocalTech: ["Belting","Rap Flow"],
-            instruments: ["Drop-Tuned Guitar","Deep Bass","Heavy Rock Drums"],
-            guitarStyle: ["Palm Muting","Power Chords"],
-            rhythm: ["Half-Time","Driving Rhythm"],
-            tempo: ["Midtempo"],
-            mood: ["Dark","Defiant"],
-            dynamics: ["Soft Verse / Explosive Chorus"],
-            production: ["Modern Studio Production"],
-            soundChar: ["Punchy","Gritty"],
-            structure: ["Intro","Verse","Chorus","Bridge","Solo","Outro"],
-            special: ["Guitar Feedback"],
-            guitarFx: ["Distortion","Noise Gate"]
-          }
-        },
-        chordEngine: {
-          part4: { items, recRoot: "Am", recBars: "4", recMod: "2", genres: ["Alternative Rock","Nu Metal","Post-Grunge"], selectedVarIdx: 0 },
-          part5: { inbox: { p1: "", p2: "", p3: "", p4: "" } }
-        },
-        blocks
-      };
-    }
-
-    let state = loadState();
-    let activeBlockIndex = 0;
-    let quickRootIndex = 4; // E
-    let quickTypeIndex = 1; // Minor (Em)
-    let quickTargetId = BLOCK_FLOW[0].id;
-    let p4PopoverOpen = false;
-    let p2Search = "";
-    let p4Search = "";
-
-    function setP4PopoverOpen(open) {
-      p4PopoverOpen = Boolean(open);
-      const pop = $("p4-genre-popover");
-      const btn = $("p4-genre-toggle");
-      if (pop) pop.hidden = !p4PopoverOpen;
-      if (btn) btn.setAttribute("aria-expanded", String(p4PopoverOpen));
-    }
-
-    function isNoneChordStr(val) {
-      const s = (val || "").trim().toLowerCase();
-      return !s || s === "none" || s === "-" || s === "tak dipakai";
-    }
-
-    function sanitizeGenreList(arr) {
-      const valid = Array.from(new Set((arr || []).filter(g => MAIN_GENRES_54.includes(g))));
-      return valid.length ? valid : ["Nu Metal"];
-    }
-
-    function syncSharedGenres(genres, updatePart4 = false) {
-      const clean = sanitizeGenreList(genres);
-      state.style.multi.mainGenre = clean;
-      if (updatePart4) {
-        state.chordEngine.part4.genres = [...clean];
-      }
-      window.BEATDRENALINE_SHARED_GENRES = [...MAIN_GENRES_54];
-      window.BEATDRENALINE_ACTIVE_GENRES = [...clean];
-      saveState();
-    }
-
-    function ensureChordFlowData() {
-      state.chordEngine = state.chordEngine || {};
-      state.chordEngine.part4 = state.chordEngine.part4 || {};
-      const p4 = state.chordEngine.part4;
-      p4.items = p4.items || {};
-      p4.recRoot = p4.recRoot || "Am";
-      p4.recBars = p4.recBars === NONE ? "4" : String(p4.recBars || "4");
-      p4.recMod = String(p4.recMod ?? "2");
-      p4.genres = sanitizeGenreList(p4.genres || state.style.multi.mainGenre);
-      p4.selectedVarIdx = Number(p4.selectedVarIdx || 0);
-
-      BLOCK_FLOW.forEach(b => {
-        const cur = p4.items[b.id] || {};
-        const rawBars = cur.bars === NONE ? NONE : String(cur.bars || 4);
-        const rawRounds = cur.rounds === NONE ? NONE : String(cur.rounds || (b.id === "Intro" ? 2 : 1));
-        p4.items[b.id] = {
-          chords: typeof cur.chords === "string" ? cur.chords : "",
-          bars: rawBars,
-          rounds: rawRounds
-        };
-      });
-      return p4.items;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const base = defaultState();
-        if (!raw) return base;
-        const parsed = JSON.parse(raw);
-
-        const mergedItems = { ...base.chordEngine.part4.items };
-        const p4Src = (parsed.chordEngine && parsed.chordEngine.part4) || {};
-        const srcItems = p4Src.items || {};
-        BLOCK_FLOW.forEach(b => {
-          if (srcItems[b.id]) {
-            mergedItems[b.id] = {
-              chords: typeof srcItems[b.id].chords === "string" ? srcItems[b.id].chords : "",
-              bars: srcItems[b.id].bars === NONE ? NONE : String(srcItems[b.id].bars || 4),
-              rounds: srcItems[b.id].rounds === NONE ? NONE : String(srcItems[b.id].rounds || 1)
-            };
-          }
-        });
-
-        const mergedBlocks = {};
-        BLOCK_FLOW.forEach(b => {
-          const baseBlock = base.blocks[b.id];
-          const srcBlock = (parsed.blocks && parsed.blocks[b.id]) || {};
-          mergedBlocks[b.id] = {
-            ...baseBlock,
-            ...srcBlock,
-            fields: { ...baseBlock.fields, ...(srcBlock.fields || {}) }
-          };
-        });
-
-        const mergedMulti = { ...base.style.multi, ...((parsed.style && parsed.style.multi) || {}) };
-        mergedMulti.mainGenre = sanitizeGenreList(mergedMulti.mainGenre);
-        let modVal = String(p4Src.recMod ?? "2");
-        if (modVal === "0.5") modVal = "1";
-
-        return {
-          title: { ...base.title, ...(parsed.title || {}) },
-          style: { ...base.style, ...(parsed.style || {}), multi: mergedMulti },
-          chordEngine: {
-            part4: {
-              items: mergedItems,
-              recRoot: p4Src.recRoot || "Am",
-              recBars: p4Src.recBars || "4",
-              recMod: modVal,
-              genres: sanitizeGenreList(p4Src.genres || mergedMulti.mainGenre),
-              selectedVarIdx: Number(p4Src.selectedVarIdx || 0)
-            },
-            part5: {
-              ...base.chordEngine.part5,
-              ...((parsed.chordEngine && parsed.chordEngine.part5) || {}),
-              inbox: {
-                ...base.chordEngine.part5.inbox,
-                ...((parsed.chordEngine && parsed.chordEngine.part5 && parsed.chordEngine.part5.inbox) || {})
-              }
-            }
+        activeId: "song-a",
+        mode: "A",
+        hideAI: false,
+        songs: [
+          {
+            id: "song-a",
+            name: "Lagu A (5)",
+            title: "Ashes to Anthem",
+            bpm: "100 BPM",
+            key: "Am",
+            style: baseStyle,
+            blocks: [
+              makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Am | F | C | G" }),
+              makeBlock("Verse", {
+                vocal: "Emotional Baritone (Stapp-style)",
+                mood: "Emotional",
+                tag: "wide vibrato, slow build",
+                chords: "Am | F | C | G",
+                lyrics: "Heavy on the wire, counting every scar,\nStill holding onto who we are."
+              }),
+              makeBlock("Chorus", {
+                vocal: "Anthemic Hook",
+                mood: "Aggressive",
+                tag: "full drums, open chords",
+                chords: "C | G | Am | F",
+                lyrics: "Break the quiet, let the speakers bleed!\nThis is the fire, everything we need."
+              }),
+              makeBlock("Bridge", { vocal: "Whisper / Clean", mood: "Emotional", tag: "tension drop", chords: "F | C | G | Em", lyrics: "Don't fold in the dark." }),
+              makeBlock("Outro", { tag: "fade on riff", chords: "Am | F" })
+            ]
           },
-          blocks: mergedBlocks
-        };
-      } catch (_) {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
-
-    function loadLyricHistory() {
-      try {
-        const raw = localStorage.getItem(LYRIC_HISTORY_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) { return []; }
-    }
-
-    function saveLyricHistory(lines) {
-      try {
-        const merged = [...loadLyricHistory(), ...lines].slice(-500);
-        localStorage.setItem(LYRIC_HISTORY_KEY, JSON.stringify(merged));
-      } catch (_) {}
-    }
-
-    function fillSelect(id, arr, selected) {
-      $(id).innerHTML = arr.map(v => `<option value="${escapeAttr(v)}"${v === selected ? " selected" : ""}>${escapeAttr(v)}</option>`).join("");
-    }
-
-    function switchTab(target) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cart === target));
-      ["title", "style", "lyrics", "chord", "prompt"].forEach(k => $("cart-" + k).classList.toggle("hidden", k !== target));
-      setP4PopoverOpen(false);
-      renderGenreChips();
-      renderGenrePicker("p4");
-      if (target === "prompt") renderPart5Sheet();
-      if (target === "chord") {
-        renderChordGrid();
-        renderRecommendationPreview();
-      }
-    }
-
-    function initTitleCart() {
-      const t = state.title;
-      fillSelect("t-theme", BANK.title.theme, t.theme);
-      fillSelect("t-char", BANK.title.char, t.char);
-      fillSelect("t-style", BANK.title.style, t.style);
-      fillSelect("t-lang", BANK.title.lang, t.lang);
-      fillSelect("t-source", BANK.title.source, t.source);
-      fillSelect("t-len", BANK.title.len, t.len);
-      fillSelect("t-mood", BANK.title.mood, t.mood);
-      $("t-keyword").value = t.keyword || "";
-      $("t-symbol").value = t.symbol || "";
-      $("t-final").value = t.final || "";
-
-      ["t-theme","t-char","t-style","t-lang","t-source","t-len","t-mood","t-keyword","t-symbol","t-final"].forEach(id => {
-        $(id).oninput = $(id).onchange = () => {
-          state.title = {
-            theme: $("t-theme").value, char: $("t-char").value, style: $("t-style").value,
-            lang: $("t-lang").value, source: $("t-source").value, len: $("t-len").value,
-            mood: $("t-mood").value, keyword: $("t-keyword").value, symbol: $("t-symbol").value,
-            final: $("t-final").value
-          };
-          saveState();
-        };
-      });
-    }
-
-    function buildTitleTemplate() {
-      const t = state.title;
-      const tpl = [
-        "[SONG TITLE BUILDER]",
-        `Main Theme: ${t.theme}`,
-        `Keyword: ${t.keyword || NONE}`,
-        `Symbolism: ${t.symbol || NONE}`,
-        `FINAL SONG TITLE: ${(t.final || "").trim() || NONE}`,
-        "[/SONG TITLE BUILDER]"
-      ].join("\n");
-      $("out-title").value = tpl;
-      return tpl;
-    }
-
-    function getGenreListByPrefix(prefix) {
-      if (prefix === "p2") return sanitizeGenreList(state.style.multi.mainGenre);
-      ensureChordFlowData();
-      return sanitizeGenreList(state.chordEngine.part4.genres);
-    }
-
-    function setGenreListByPrefix(prefix, nextArr) {
-      const clean = sanitizeGenreList(nextArr);
-      if (prefix === "p2") {
-        syncSharedGenres(clean, true);
-      } else {
-        state.chordEngine.part4.genres = clean;
-        saveState();
-      }
-      renderGenreChips();
-      renderGenrePicker("p4");
-      renderRecommendationPreview();
-    }
-
-    /* Render chip/pill inline Bagian 2 — sama seperti 3. Vocal Character */
-    function renderGenreChips() {
-      const q = (p2Search || "").trim().toLowerCase();
-      const selected = sanitizeGenreList(state.style.multi.mainGenre);
-      if ($("p2-genre-count")) {
-        $("p2-genre-count").textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
-      }
-      const wrap = $("p2-genre-chips");
-      if (!wrap) return;
-
-      const list = MAIN_GENRES_54.filter(g => !q || g.toLowerCase().includes(q));
-      wrap.innerHTML = list.map(g => {
-        const on = selected.includes(g);
-        return `<button type="button" class="chip${on ? " on" : ""}" data-genre="${escapeAttr(g)}">${escapeAttr(g)}</button>`;
-      }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
-
-      wrap.querySelectorAll("[data-genre]").forEach(btn => {
-        btn.onclick = () => {
-          const g = btn.dataset.genre;
-          const cur = [...sanitizeGenreList(state.style.multi.mainGenre)];
-          const idx = cur.indexOf(g);
-          if (idx >= 0) {
-            if (cur.length === 1) return; // minimal 1 genre
-            cur.splice(idx, 1);
-          } else {
-            cur.push(g);
+          {
+            id: "song-b",
+            name: "Lagu B (4)",
+            title: "Static Pulse",
+            bpm: "104 BPM",
+            key: "Em",
+            style: baseStyle,
+            blocks: [
+              makeBlock("Intro", { chords: "Em | C | G | D" }),
+              makeBlock("Verse", { vocal: "Tight Rap", mood: "Aggressive", chords: "Em | C | G | D", lyrics: "Locked in the pocket, cutting the noise." }),
+              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "C | G | D | Em", lyrics: "We own the frequency." }),
+              makeBlock("Outro", { chords: "Em | C" })
+            ]
+          },
+          {
+            id: "song-c",
+            name: "Lagu C (6)",
+            title: "Wounds in the Silence",
+            bpm: "98 BPM",
+            key: "Am",
+            style: baseStyle,
+            blocks: [
+              makeBlock("Intro", { chords: "Am | F | C | G" }),
+              makeBlock("Verse", { vocal: "Emotional Baritone (Stapp-style)", mood: "Emotional", chords: "Am | F | C | G", lyrics: "Cold ash on my knuckles." }),
+              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "C | G | Am | F", lyrics: "Rise from the wreckage." }),
+              makeBlock("Verse", { vocal: "Tight Rap", mood: "Aggressive", chords: "Am | F | C | G", lyrics: "No truce in the rain, keep moving." }),
+              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "C | G | Am | F", lyrics: "Rise from the wreckage." }),
+              makeBlock("Outro", { chords: "Am | F" })
+            ]
+          },
+          {
+            id: "song-d",
+            name: "Lagu D (7)",
+            title: "ALIVE Final",
+            bpm: "102 BPM",
+            key: "Dm",
+            style: baseStyle,
+            blocks: [
+              makeBlock("Intro", { chords: "Dm | Bb | F | C" }),
+              makeBlock("Verse", { vocal: "Emotional Baritone (Stapp-style)", mood: "Emotional", chords: "Dm | Bb | F | C", lyrics: "First light through the cracks." }),
+              makeBlock("Chorus", { vocal: "Anthemic Hook", chords: "F | C | Dm | Bb", lyrics: "Still alive tonight!" }),
+              makeBlock("Bridge", { vocal: "Whisper / Clean", mood: "Emotional", chords: "Bb | F | C | Am", lyrics: "Breathe before the drop." }),
+              makeBlock("Solo", { tag: "guitar lead", chords: "Dm | Bb | C" }),
+              makeBlock("Chorus", { vocal: "Gritty Scream", mood: "Aggressive", chords: "F | C | Dm | Bb", lyrics: "Still alive tonight!" }),
+              makeBlock("Outro", { chords: "Dm | Bb" })
+            ]
           }
-          setGenreListByPrefix("p2", cur);
-        };
-      });
-    }
-
-    function renderGenrePicker(prefix) {
-      if (prefix !== "p4") return;
-      const query = p4Search.trim().toLowerCase();
-      const selected = getGenreListByPrefix("p4");
-
-      $("p4-genre-count").textContent = `${selected.length} / ${MAIN_GENRES_54.length} terpilih (min. 1)`;
-      $("p4-selected-tags").innerHTML = selected.map(g => {
-        const canRemove = selected.length > 1;
-        return `<span class="btd-tag">${escapeAttr(g)}${canRemove ? `<button type="button" data-rm="${escapeAttr(g)}" aria-label="Hapus ${escapeAttr(g)}">×</button>` : ""}</span>`;
-      }).join("");
-
-      const filtered = MAIN_GENRES_54.filter(g => g.toLowerCase().includes(query));
-      $("p4-genre-list").innerHTML = filtered.map(g => {
-        const active = selected.includes(g);
-        return `<button type="button" class="btd-genre-opt${active ? " is-active" : ""}" data-g="${escapeAttr(g)}"><span>${escapeAttr(g)}</span><span>${active ? "✓" : ""}</span></button>`;
-      }).join("") || `<div class="sub">Tidak ada genre yang cocok.</div>`;
-
-      setP4PopoverOpen(p4PopoverOpen);
-    }
-
-    function initGenrePickers() {
-      syncSharedGenres(state.style.multi.mainGenre, false);
-      renderGenreChips();
-      renderGenrePicker("p4");
-
-      if ($("p2-genre-search")) {
-        $("p2-genre-search").oninput = (e) => {
-          p2Search = e.target.value || "";
-          renderGenreChips();
-        };
-      }
-
-      if ($("p2-genre-reset")) {
-        $("p2-genre-reset").onclick = () => {
-          p2Search = "";
-          if ($("p2-genre-search")) $("p2-genre-search").value = "";
-          setGenreListByPrefix("p2", ["Nu Metal"]);
-        };
-      }
-
-      $("p4-genre-toggle").onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setP4PopoverOpen(!p4PopoverOpen);
-        if (p4PopoverOpen) $("p4-genre-search").focus();
+        ]
       };
-
-      $("p4-genre-done").onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setP4PopoverOpen(false);
-      };
-
-      $("p4-genre-search").oninput = (e) => {
-        p4Search = e.target.value || "";
-        renderGenrePicker("p4");
-      };
-
-      $("p4-genre-list").onclick = (e) => {
-        const btn = e.target.closest("[data-g]");
-        if (!btn) return;
-        const g = btn.dataset.g;
-        const cur = [...getGenreListByPrefix("p4")];
-        const idx = cur.indexOf(g);
-        if (idx >= 0) {
-          if (cur.length === 1) return;
-          cur.splice(idx, 1);
-        } else {
-          cur.push(g);
-        }
-        setGenreListByPrefix("p4", cur);
-      };
-
-      $("p4-selected-tags").onclick = (e) => {
-        const btn = e.target.closest("[data-rm]");
-        if (!btn) return;
-        const g = btn.dataset.rm;
-        const cur = getGenreListByPrefix("p4").filter(x => x !== g);
-        if (!cur.length) return;
-        setGenreListByPrefix("p4", cur);
-      };
-
-      $("p4-genre-sync").onclick = () => {
-        p4Search = "";
-        $("p4-genre-search").value = "";
-        setGenreListByPrefix("p4", state.style.multi.mainGenre);
-        $("ce-p4-status").textContent = "Genre Bagian 4 disamakan dengan Bagian 2";
-      };
-
-      document.addEventListener("pointerdown", (e) => {
-        if (!p4PopoverOpen) return;
-        if (!e.target.closest("#part4-genre-box")) {
-          setP4PopoverOpen(false);
-        }
-      });
     }
 
-    function initStyleBanks() {
-      $("s-bpm").value = state.style.bpm ?? "100 BPM";
-      $("s-excl").value = state.style.excl || "";
-      $("s-dir").value = state.style.dir ?? "Balanced dynamic contrast, no clutter";
-      ["s-bpm","s-excl","s-dir"].forEach(id => {
-        $(id).oninput = () => {
-          state.style.bpm = $("s-bpm").value;
-          state.style.excl = $("s-excl").value;
-          state.style.dir = $("s-dir").value;
-          saveState();
-        };
-      });
-      const wrap = $("style-banks");
-      wrap.innerHTML = "";
-      Object.keys(STYLE_LABELS).forEach(key => {
-        const box = document.createElement("div");
-        box.className = "subbox";
-        box.innerHTML = `<div class="subbox-title">${STYLE_LABELS[key]}</div>`;
-        const chips = document.createElement("div");
-        chips.className = "chips";
-        BANK.style[key].forEach(opt => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          const curArr = state.style.multi[key] || [];
-          btn.className = "chip" + (curArr.includes(opt) ? " on" : "");
-          btn.textContent = opt;
-          btn.onclick = () => {
-            let arr = state.style.multi[key] || [];
-            if (opt === NONE) arr = [NONE];
-            else {
-              arr = arr.filter(x => x !== NONE);
-              const idx = arr.indexOf(opt);
-              if (idx >= 0) arr.splice(idx, 1);
-              else arr.push(opt);
-            }
-            state.style.multi[key] = arr;
-            saveState();
-            initStyleBanks();
-          };
-          chips.appendChild(btn);
-        });
-        box.appendChild(chips);
-        wrap.appendChild(box);
-      });
+    let state = defaultState();
+    let pasteTargetIndex = null;
+
+    function shiftChord(ch, step) {
+      if (!step) return ch;
+      return ch.split("|").map(part => {
+        const t = part.trim();
+        const m = t.match(/^([A-G]#?)(.*)$/);
+        if (!m) return t;
+        const i = NOTES.indexOf(m[1]);
+        if (i < 0) return t;
+        return NOTES[(i + step + 12) % 12] + m[2];
+      }).join(" | ");
     }
 
-    function cleanMulti(arr) {
-      const filtered = (arr || []).filter(x => x && x !== NONE);
-      return filtered.length ? filtered.join(", ") : NONE;
+    function currentSong() {
+      return state.songs.find(s => s.id === state.activeId) || state.songs[0];
     }
 
-    function buildStyleOutputs() {
-      const m = state.style.multi;
-      const excl = (state.style.excl || "").trim();
-      const full = [
-        "[MUSIC STYLE]",
-        `Main Genre: ${cleanMulti(m.mainGenre)}`,
-        `Subgenre / Fusion: ${cleanMulti(m.fusion)}`,
-        `Vocal Character: ${cleanMulti(m.vocalChar)}`,
-        `Bergumam / Humming: ${cleanMulti(m.mumble)}`,
-        `Vocal Technique: ${cleanMulti(m.vocalTech)}`,
-        `Instrumentation: ${cleanMulti(m.instruments)}`,
-        `Guitar Playing Style: ${cleanMulti(m.guitarStyle)}`,
-        `Guitar Efek: ${cleanMulti(m.guitarFx)}`,
-        `Tempo: ${state.style.bpm || NONE}`,
-        `Mood: ${cleanMulti(m.mood)}`,
-        `Exclude: ${excl || NONE}`,
-        "[/MUSIC STYLE]"
-      ].join("\n");
-      const parts = [
-        ...(m.fusion || []).filter(x => x !== NONE).slice(0, 1),
-        ...(m.mainGenre || []).filter(x => x !== NONE).slice(0, 3),
-        ...(m.vocalChar || []).filter(x => x !== NONE).slice(0, 2),
-        ...(m.instruments || []).filter(x => x !== NONE).slice(0, 4),
-        ...(m.guitarFx || []).filter(x => x !== NONE).slice(0, 3),
-        state.style.bpm,
-        ...(m.mood || []).filter(x => x !== NONE).slice(0, 2),
-        excl ? `exclude: ${excl}` : ""
-      ].filter(Boolean);
-      $("out-style-full").value = full;
-      $("out-style-compact").value = parts.join(", ").slice(0, 1000);
-      updateStyleCounter();
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderOut();
     }
 
-    function updateStyleCounter() {
-      const len = ($("out-style-compact").value || "").length;
-      const el = $("style-count");
-      if (el) {
-        el.textContent = `${len} / 1000 karakter`;
-        el.classList.toggle("over", len > 1000);
-      }
-    }
-
-    function updatePart5StyleCounter() {
-      const len = ($("p5-style-box").value || "").length;
-      const el = $("p5-style-count");
-      if (el) {
-        el.textContent = `${len} / 1000 karakter`;
-        el.classList.toggle("over", len > 1000);
-      }
-    }
-
-    function insertPunctuation(punct) {
-      const target = $("punct-target").value === "trans" ? $("b-trans") : $("b-lyrics");
-      const start = target.selectionStart ?? target.value.length;
-      const end = target.selectionEnd ?? target.value.length;
-      const insert = punct === "“”" ? "“”" : punct;
-      target.value = target.value.slice(0, start) + insert + target.value.slice(end);
-      target.focus();
-      const newPos = punct === "“”" ? start + 1 : start + insert.length;
-      try { target.setSelectionRange(newPos, newPos); } catch (_) {}
-
-      const cur = state.blocks[BLOCK_FLOW[activeBlockIndex].id];
-      cur.lyrics = $("b-lyrics").value;
-      cur.translation = $("b-trans").value;
-      saveState();
-      renderActiveBlockText();
-    }
-
-    function renderLexiconBox() {
-      const q = ($("vocab-search").value || "").trim().toLowerCase();
-      const groups = [
-        { label: "NU-METAL", words: GENRE_VOCAB_1000.nuMetalAggressive.slice(0, 8) },
-        { label: "ALT-ROCK", words: GENRE_VOCAB_1000.altRockMelancholic.slice(0, 8) }
-      ];
-      $("lexicon-box").innerHTML = groups
-        .filter(g => !q || g.label.toLowerCase().includes(q) || g.words.some(w => w.includes(q)))
-        .map(g => `<div class="lex-item"><strong>${g.label}</strong><br>${g.words.join(" · ")}</div>`)
-        .join("");
-    }
-
-    async function loadExternalVocabCategory() {
-      const cat = VOCAB_15K_PLAN.find(c => c.id === $("vocab-cat").value) || VOCAB_15K_PLAN[0];
-      $("vocab-status").textContent = `Memuat ${cat.file}...`;
+    function load() {
       try {
-        const res = await fetch(cat.file, { cache: "no-store" });
-        if (!res.ok) throw new Error("not found");
-        const data = await res.json();
-        externalVocabCache[cat.id] = Array.isArray(data) ? data : (data.items || []);
-        $("vocab-status").textContent = `${cat.label}: ${externalVocabCache[cat.id].length} entri termuat`;
-      } catch (_) {
-        $("vocab-status").textContent = `File ${cat.file} belum ada — pakai bank lokal aktif`;
-      }
-      renderLexiconBox();
-    }
-
-    function seedVocabToLyrics() {
-      const b = BLOCK_FLOW[activeBlockIndex];
-      const cur = state.blocks[b.id];
-      const sample = GENRE_VOCAB_1000.nuMetalAggressive.slice(0, 4).join(" / ");
-      cur.lyrics = (cur.lyrics ? cur.lyrics.trim() + "\n" : "") + sample;
-      $("b-lyrics").value = cur.lyrics;
-      saveState();
-      renderActiveBlockText();
-      flashToast("toast-lyrics", "Kosakata disisipkan");
-    }
-
-    function translateBlockLyrics() {
-      const b = BLOCK_FLOW[activeBlockIndex];
-      const cur = state.blocks[b.id];
-      const pack = VOCAB_BANK[cur.targetLang || "English"] || VOCAB_BANK["English"];
-      cur.translation = pack.lines.slice(0, Math.min(pack.lines.length, Number(cur.linesCount || 2))).join("\n");
-      $("b-trans").value = cur.translation;
-      saveState();
-      renderActiveBlockText();
-      flashToast("toast-lyrics", "Terjemahan diperbarui");
-    }
-
-    function initBlocks() {
-      const list = $("block-order");
-      list.innerHTML = BLOCK_FLOW.map((b, i) =>
-        `<button type="button" class="order-pill${i === activeBlockIndex ? " active" : ""}">${i + 1}. ${b.id}</button>`
-      ).join("");
-      [...list.children].forEach((pill, i) => { pill.onclick = () => selectBlock(i); });
-      $("vocab-cat").innerHTML = VOCAB_15K_PLAN.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
-      renderLexiconBox();
-      selectBlock(activeBlockIndex);
-    }
-
-    function selectBlock(idx) {
-      activeBlockIndex = idx;
-      [...$("block-order").children].forEach((el, i) => el.classList.toggle("active", i === idx));
-      const b = BLOCK_FLOW[idx];
-      const cur = state.blocks[b.id];
-      $("active-block-title").textContent = `${idx + 1}. ${b.id} — [${b.tag}]`;
-      $("btn-reset-lyrics").textContent = `Reset ${b.id}`;
-      $("btn-reset-active-block").textContent = `Reset ${b.id}`;
-
-      fillSelect("b-v1", VOCAL_BANK_51, cur.v1);
-      fillSelect("b-v2", VOCAL_BANK_51, cur.v2);
-      fillSelect("b-v3", VOCAL_BANK_51, cur.v3);
-      fillSelect("b-mumble", MUMBLE_POOL, cur.mumble || NONE);
-      fillSelect("b-lang", LANG_LIST, cur.targetLang || "English");
-
-      $("b-v1").onchange = () => { cur.v1 = $("b-v1").value; saveState(); renderActiveBlockText(); };
-      $("b-v2").onchange = () => { cur.v2 = $("b-v2").value; saveState(); renderActiveBlockText(); };
-      $("b-v3").onchange = () => { cur.v3 = $("b-v3").value; saveState(); renderActiveBlockText(); };
-      $("b-mumble").onchange = () => { cur.mumble = $("b-mumble").value; saveState(); renderActiveBlockText(); };
-      $("b-lang").onchange = () => { cur.targetLang = $("b-lang").value; saveState(); };
-
-      const bank = BANK[b.bank];
-      const wrap = $("block-fields");
-      wrap.innerHTML = "";
-      Object.keys(bank).forEach(k => {
-        const lbl = document.createElement("label");
-        lbl.textContent = k;
-        const sel = document.createElement("select");
-        sel.innerHTML = bank[k].map(v => `<option value="${escapeAttr(v)}"${v === (cur.fields[k] || NONE) ? " selected" : ""}>${escapeAttr(v)}</option>`).join("");
-        sel.onchange = () => { cur.fields[k] = sel.value; saveState(); renderActiveBlockText(); };
-        lbl.appendChild(sel);
-        wrap.appendChild(lbl);
-      });
-
-      $("b-dir").value = cur.direction || "";
-      $("b-dir").oninput = () => { cur.direction = $("b-dir").value; saveState(); renderActiveBlockText(); };
-      $("b-lines-count").value = String(cur.linesCount || 4);
-      $("b-lines-count").onchange = () => { cur.linesCount = Number($("b-lines-count").value); saveState(); };
-      $("b-lyrics").value = cur.lyrics || "";
-      $("b-lyrics").oninput = () => { cur.lyrics = $("b-lyrics").value; saveState(); renderActiveBlockText(); };
-      $("b-trans").value = cur.translation || "";
-      $("b-trans").oninput = () => { cur.translation = $("b-trans").value; saveState(); renderActiveBlockText(); };
-      renderActiveBlockText();
-    }
-
-    function generateBlockLyrics() {
-      const b = BLOCK_FLOW[activeBlockIndex];
-      const cur = state.blocks[b.id];
-      const count = Math.min(7, Math.max(1, Number(cur.linesCount || 4)));
-      const lines = Array.from({ length: count }, (_, i) => {
-        const n1 = GENRE_VOCAB_1000.nuMetalAggressive[(i + activeBlockIndex) % GENRE_VOCAB_1000.nuMetalAggressive.length];
-        const n2 = GENRE_VOCAB_1000.altRockMelancholic[(i * 2 + activeBlockIndex) % GENRE_VOCAB_1000.altRockMelancholic.length];
-        return `${n1} menembus ${n2} di balik batas`;
-      });
-      saveLyricHistory(lines);
-      cur.lyrics = lines.join("\n");
-      $("b-lyrics").value = cur.lyrics;
-      saveState();
-      renderActiveBlockText();
-      flashToast("toast-lyrics", "Lirik blok dibuat");
-    }
-
-    function normalizeChordTokens(raw) {
-      if (isNoneChordStr(raw)) return [];
-      return String(raw)
-        .split(/[|,\n]+/)
-        .map(s => s.trim())
-        .filter(s => s && s.toLowerCase() !== "none");
-    }
-
-    function formatChordLoopText(item) {
-      if (!item || item.bars === NONE || item.rounds === NONE) return NONE;
-      const raw = normalizeChordTokens(item.chords);
-      if (!raw.length) return NONE;
-      const bars = Math.min(10, Math.max(2, Number(item.bars || 4)));
-      const rounds = Math.min(8, Math.max(1, Number(item.rounds || 1)));
-      const seq = raw.slice(0, bars).join(" | ");
-      return rounds > 1 ? Array.from({ length: rounds }, () => `[${seq}]`).join(" → ") : seq;
-    }
-
-    function formatBlock(b, cur) {
-      const lines = [`[${b.tag}]`];
-      const items = ensureChordFlowData();
-      const it = items[b.id];
-      const loopText = formatChordLoopText(it);
-      if (loopText !== NONE) {
-        lines.push(`Chord (${it.bars} chord, ${it.rounds}x): ${loopText}`);
-      }
-      if (cur.v1 && cur.v1 !== NONE) lines.push(`Vocal 1: ${cur.v1}`);
-      if (cur.v2 && cur.v2 !== NONE) lines.push(`Vocal 2: ${cur.v2}`);
-      if (cur.v3 && cur.v3 !== NONE) lines.push(`Vocal 3: ${cur.v3}`);
-      if (cur.mumble && cur.mumble !== NONE) lines.push(`Bergumam: ${cur.mumble}`);
-      Object.keys(cur.fields || {}).forEach(k => {
-        const v = cur.fields[k];
-        if (v && v !== NONE) lines.push(`${k}: ${v}`);
-      });
-      if ((cur.direction || "").trim()) lines.push(`Overall Direction: ${cur.direction.trim()}`);
-      if ((cur.lyrics || "").trim()) {
-        lines.push(`Lyrics (${cur.linesCount || 1} lines):`);
-        lines.push(cur.lyrics.trim());
-      }
-      if ((cur.translation || "").trim()) {
-        lines.push(`Translate (${cur.targetLang || "English"}):`);
-        lines.push(cur.translation.trim());
-      }
-      lines.push(`[/${b.tag}]`);
-      return lines.join("\n");
-    }
-
-    function renderActiveBlockText() {
-      const b = BLOCK_FLOW[activeBlockIndex];
-      const txt = formatBlock(b, state.blocks[b.id]);
-      $("out-block").value = txt;
-      return txt;
-    }
-
-    function assembleAll17Blocks() {
-      const txt = BLOCK_FLOW.map(b => formatBlock(b, state.blocks[b.id])).join("\n\n");
-      $("out-all-lyrics").value = txt;
-      return txt;
-    }
-
-    async function copyText(text, toastId, msg) {
-      if (!text) return;
-      try { await navigator.clipboard.writeText(text); } catch (_) {}
-      flashToast(toastId, msg);
-    }
-
-    function makeBlankBlock(b, prev) {
-      const bank = BANK[b.bank];
-      const fields = {};
-      Object.keys(bank).forEach(k => { fields[k] = NONE; });
-      return {
-        v1: NONE, v2: NONE, v3: NONE, mumble: NONE,
-        fields, direction: "", linesCount: 4, lyrics: "",
-        targetLang: (prev && prev.targetLang) || "English", translation: ""
-      };
-    }
-
-    function resetTitleInstant() {
-      state.title = { theme: NONE, char: NONE, style: NONE, lang: NONE, source: NONE, len: NONE, mood: NONE, keyword: "", symbol: "", final: "" };
-      saveState(); initTitleCart(); $("out-title").value = "";
-    }
-
-    function resetStyleInstant() {
-      const multi = { mainGenre: ["Nu Metal"] };
-      Object.keys(STYLE_LABELS).forEach(k => { multi[k] = [NONE]; });
-      state.style = { bpm: "", excl: "", dir: "", multi };
-      syncSharedGenres(["Nu Metal"], true);
-      initStyleBanks(); renderGenreChips(); renderGenrePicker("p4");
-      $("out-style-compact").value = ""; $("out-style-full").value = ""; updateStyleCounter();
-    }
-
-    function resetActiveBlockInstant() {
-      const b = BLOCK_FLOW[activeBlockIndex];
-      state.blocks[b.id] = makeBlankBlock(b, state.blocks[b.id]);
-      saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
-    }
-
-    function resetAll17BlocksInstant() {
-      const nextBlocks = {};
-      BLOCK_FLOW.forEach(b => { nextBlocks[b.id] = makeBlankBlock(b, state.blocks[b.id]); });
-      state.blocks = nextBlocks;
-      saveState(); selectBlock(activeBlockIndex); assembleAll17Blocks();
-    }
-
-    /* ==================== BAGIAN 4: CHORD + 6 VARIASI + NONE ==================== */
-    function isValidChordRootInput(str) {
-      return /^[A-Ga-g][#b]?/.test((str || "").trim());
-    }
-
-    function parseRootAndMinor(rawStr) {
-      const cleaned = (rawStr || "Am").trim();
-      const match = cleaned.match(/^([A-Ga-g][#b]?)(m(?!aj))?/);
-      const rootRaw = match ? match[1].toUpperCase() : "A";
-      const isMinor = Boolean(match && match[2]);
-      const semi = Object.prototype.hasOwnProperty.call(NOTE_TO_SEMI, rootRaw) ? NOTE_TO_SEMI[rootRaw] : 9;
-      return { semi, isMinor };
-    }
-
-    function transposeChord(chord, semitones) {
-      const shift = Math.round(Number(semitones) || 0);
-      if (!shift) return chord;
-      const m = chord.trim().match(/^([A-Ga-g][#b]?)(.*)$/);
-      if (!m) return chord;
-      const baseSemi = Object.prototype.hasOwnProperty.call(NOTE_TO_SEMI, m[1].toUpperCase()) ? NOTE_TO_SEMI[m[1].toUpperCase()] : 0;
-      const nextSemi = (baseSemi + shift + 24) % 12;
-      return `${NOTE_NAMES_SHARP[nextSemi]}${m[2]}`;
-    }
-
-    function buildProgressionVariations(rootStr, barsCount, genres = []) {
-      const { semi, isMinor } = parseRootAndMinor(rootStr);
-      const n = (off) => NOTE_NAMES_SHARP[(semi + off + 12) % 12];
-
-      const i = isMinor ? `${n(0)}m` : n(0);
-      const iii = isMinor ? n(3) : `${n(4)}m`;
-      const iv = isMinor ? `${n(5)}m` : n(5);
-      const v = isMinor ? `${n(7)}7` : n(7);
-      const vi = isMinor ? n(8) : `${n(9)}m`;
-      const vii = isMinor ? n(10) : n(11);
-      const hit = `${n(7)}5`;
-
-      const genreText = (genres || []).join(" ").toLowerCase();
-      const isArabic = genreText.includes("arabic") || genreText.includes("maqam");
-      const isHeavy = genreText.includes("metal") || genreText.includes("nu metal") || genreText.includes("grunge");
-
-      const patterns = [
-        { name: "Var 1 • Anthem Core", base: isArabic ? [i, vii, vi, v] : [i, vi, iii, vii] },
-        { name: "Var 2 • Drive Pulse", base: isHeavy ? [i, hit, vi, v] : [i, iv, iii, vi] },
-        { name: "Var 3 • Lift Tension", base: [vi, iii, vii, i] },
-        { name: "Var 4 • Dark Descent", base: [i, vii, vi, iv] },
-        { name: "Var 5 • Hook Contrast", base: [vii, i, vi, v] },
-        { name: "Var 6 • Pedal Groove", base: [hit, i, hit, iv] }
-      ];
-
-      return patterns.map(p => {
-        const seq = Array.from({ length: barsCount }, (_, idx) => p.base[idx % p.base.length]);
-        return { name: p.name, chords: seq.join(" | ") };
-      });
-    }
-
-    function buildProgressionMap(rootStr, barsCount, modSemitones, varIdx = 0) {
-      const vars = buildProgressionVariations(rootStr, barsCount, getGenreListByPrefix("p4"));
-      const chosen = vars[varIdx % vars.length] || vars[0];
-      const baseTokens = normalizeChordTokens(chosen.chords);
-      const take = (arr) => Array.from({ length: barsCount }, (_, i) => arr[i % arr.length]);
-
-      const intro = take(baseTokens);
-      const verse = take([...baseTokens.slice(1), baseTokens[0]]);
-      const bridge = take(baseTokens.slice().reverse());
-      const solo = take([...baseTokens.slice(2), ...baseTokens.slice(0, 2)]);
-      const trans = take(baseTokens.map((c, i) => i % 2 === 0 ? c : transposeChord(c, 1)));
-      const chorus = take([...baseTokens.slice(1), ...baseTokens.slice(0, 1)]);
-      const chorusFinal = chorus.map(c => transposeChord(c, modSemitones));
-      const outro = take([baseTokens[0], baseTokens[Math.min(1, baseTokens.length - 1)]]);
-
-      return {
-        "Intro": { chords: intro.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Verse 1": { chords: verse.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Bridge 1": { chords: bridge.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Solo 1": { chords: solo.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Transisi 1": { chords: trans.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Chorus 1": { chords: chorus.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Verse 2": { chords: verse.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Bridge 2": { chords: bridge.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Solo 2": { chords: solo.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Transisi 2": { chords: trans.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Chorus 2": { chords: chorus.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Verse 3": { chords: verse.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Bridge 3": { chords: bridge.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Solo 3": { chords: solo.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Transisi 3": { chords: trans.join(" | "), bars: String(barsCount), rounds: "1" },
-        "Chorus 3": { chords: chorusFinal.join(" | "), bars: String(barsCount), rounds: "2" },
-        "Outro": { chords: outro.join(" | "), bars: String(barsCount), rounds: "1" }
-      };
-    }
-
-    function renderRecommendationPreview() {
-      const p4 = state.chordEngine.part4;
-      const rootStr = ($("ce-rec-root").value || p4.recRoot || "Am").trim() || "Am";
-      const barsCount = Number($("ce-rec-bars").value || p4.recBars || 4);
-      const modSemitones = Number($("ce-rec-mod").value ?? p4.recMod ?? 2);
-      p4.recRoot = rootStr;
-      p4.recBars = String(barsCount);
-      p4.recMod = String(modSemitones);
-      saveState();
-
-      const vars = buildProgressionVariations(rootStr, barsCount, getGenreListByPrefix("p4"));
-      const activeIdx = Math.min(vars.length - 1, Math.max(0, Number(p4.selectedVarIdx || 0)));
-      $("ce-rec-variations").innerHTML = vars.map((v, idx) =>
-        `<div class="rec-item${idx === activeIdx ? " active" : ""}" data-var="${idx}"><strong>${v.name}</strong><span>${v.chords}</span></div>`
-      ).join("");
-
-      $("ce-rec-variations").querySelectorAll("[data-var]").forEach(el => {
-        el.onclick = () => {
-          p4.selectedVarIdx = Number(el.dataset.var);
-          saveState();
-          renderRecommendationPreview();
-        };
-      });
-
-      const map = buildProgressionMap(rootStr, barsCount, modSemitones, activeIdx);
-      const keys = ["Intro", "Verse 1", "Bridge 1", "Transisi 1", "Chorus 1", "Chorus 3", "Outro"];
-      $("ce-rec-preview").innerHTML = keys.map(k =>
-        `<div class="rec-item"><strong>${k}</strong><span>${map[k].chords}</span></div>`
-      ).join("");
-      return map;
-    }
-
-    function initChordDatalist() {
-      const dl = $("dl-chord-bank");
-      if (!dl) return;
-      const sample = [];
-      KEY_ROOTS_12.forEach(r => {
-        const root = r.split("/")[0].trim();
-        sample.push(root, `${root}m`, `${root}5`, `${root}add9`, `${root}sus2`, `${root}m7`);
-      });
-      dl.innerHTML = [...new Set(sample)].map(v => `<option value="${v}"></option>`).join("");
-    }
-
-    function buildChordSymbol(rootLabel, typeLabel) {
-      if (rootLabel === NONE || typeLabel === NONE) return NONE;
-      const root = (rootLabel || "E").split("/")[0].trim();
-      const map = {
-        "Major": "", "Minor": "m", "5": "5", "sus2": "sus2", "sus4": "sus4",
-        "add9": "add9", "madd9": "m(add9)", "6": "6", "m6": "m6", "7": "7",
-        "maj7": "maj7", "m7": "m7", "m(maj7)": "m(maj7)", "dim": "dim",
-        "dim7": "dim7", "m7b5": "m7b5", "aug": "aug", "9": "9", "maj9": "maj9",
-        "m9": "m9", "add11": "add11", "m11": "m11", "13": "13", "7sus4": "7sus4",
-        "7#9": "7#9", "7b9": "7b9", "7#5": "7#5", "7b5": "7b5", "6/9": "6/9",
-        "/3": "/3", "/5": "/5", "pedal": " pedal", "oct": " oct", "quartal": " quartal"
-      };
-      const suffix = Object.prototype.hasOwnProperty.call(map, typeLabel) ? map[typeLabel] : ` ${typeLabel}`;
-      return `${root}${suffix}`.trim();
-    }
-
-    function highlightFocusedChordCard() {
-      document.querySelectorAll(".chord-card").forEach(card => {
-        card.classList.toggle("focused", card.dataset.id === quickTargetId);
-      });
-    }
-
-    function syncQuickChordBlockSelect() {
-      const sel = $("ce-quick-block");
-      if (!sel) return;
-      if (!BLOCK_FLOW.some(b => b.id === quickTargetId)) quickTargetId = BLOCK_FLOW[0].id;
-      sel.innerHTML = BLOCK_FLOW.map((b, i) =>
-        `<option value="${b.id}"${b.id === quickTargetId ? " selected" : ""}>${i + 1}. ${b.id}</option>`
-      ).join("");
-      sel.onchange = () => {
-        quickTargetId = sel.value;
-        highlightFocusedChordCard();
-      };
-      highlightFocusedChordCard();
-    }
-
-    function updateQuickComboPreview() {
-      const rootLabel = quickRootIndex === -1 ? NONE : KEY_ROOTS_12[quickRootIndex];
-      const typeLabel = quickTypeIndex === -1 ? NONE : CHORD_TYPES_34[quickTypeIndex];
-      const sym = buildChordSymbol(rootLabel, typeLabel);
-      const el = $("ce-combo-preview");
-      if (el) {
-        if (sym === NONE) {
-          el.innerHTML = `Kombinasi aktif: <strong>None</strong> (akan mengatur target blok menjadi None jika klik <em>Sisipkan</em>)`;
-        } else {
-          el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${rootLabel} • ${typeLabel}) — klik <em>Sisipkan</em> untuk masuk`;
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) { raw = old; break; }
+          }
         }
-      }
-      return sym;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.songs) && parsed.songs.length) {
+            state = { ...defaultState(), ...parsed };
+            state.songs.forEach(s => {
+              s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b));
+            });
+          }
+        }
+      } catch (_) {}
+      syncUI();
     }
 
-    function setTargetBlockNone(targetId) {
-      const items = ensureChordFlowData();
-      items[targetId] = { chords: NONE, bars: NONE, rounds: NONE };
-      saveState();
-      renderChordGrid();
-      renderActiveBlockText();
-      $("ce-p4-status").textContent = `${targetId}: ${NONE}`;
+    function syncUI() {
+      const s = currentSong();
+      $("title").value = s.title || "";
+      $("bpm").value = s.bpm || "";
+      $("key").value = s.key || "";
+      $("style").value = s.style || "";
+      $("mode-a").className = state.mode === "A" ? "red" : "";
+      $("mode-b").className = state.mode === "B" ? "red" : "";
+      $("btn-toggle-ai").textContent = state.hideAI ? "Tampilkan AI" : "Sembunyikan AI";
+      renderSongTabs();
+      renderBlocks();
+      renderOut();
     }
 
-    function resetSingleChordCard(targetId) {
-      const items = ensureChordFlowData();
-      items[targetId] = { chords: "", bars: "4", rounds: targetId === "Intro" ? "2" : "1" };
-      saveState();
-      renderChordGrid();
-      renderActiveBlockText();
-      $("ce-p4-status").textContent = `${targetId} di-reset ke awal`;
+    function renderSongTabs() {
+      const wrap = $("song-tabs");
+      wrap.innerHTML = "";
+      state.songs.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `song-tab ${s.id === currentSong().id ? "active" : ""}`;
+        btn.textContent = s.name || `Lagu ${idx + 1} (${s.blocks.length})`;
+        btn.onclick = () => { state.activeId = s.id; save(); syncUI(); };
+        wrap.appendChild(btn);
+      });
     }
 
-    function applyChordToTarget(symbol) {
-      if (symbol === NONE) {
-        setTargetBlockNone(quickTargetId);
-        return;
-      }
-      const items = ensureChordFlowData();
-      const target = items[quickTargetId] || { chords: "", bars: "4", rounds: "1" };
-      if (target.bars === NONE) target.bars = "4";
-      if (target.rounds === NONE) target.rounds = "1";
-      const mode = $("ce-quick-mode") ? $("ce-quick-mode").value : "append";
-      const existing = normalizeChordTokens(target.chords).join(" | ");
+    function renderBlocks() {
+      const s = currentSong();
+      const wrap = $("blocks");
+      wrap.innerHTML = "";
+      $("block-count").textContent = s.blocks.length;
 
-      if (mode === "replace" || !existing) {
-        target.chords = symbol;
-      } else {
-        target.chords = `${existing} | ${symbol}`;
-      }
-      items[quickTargetId] = target;
-      saveState();
-      renderChordGrid();
-      renderActiveBlockText();
-      $("ce-p4-status").textContent = `Tersisip ke ${quickTargetId}: ${symbol}`;
-    }
+      s.blocks.forEach((b, i) => {
+        const el = document.createElement("div");
+        el.className = "block";
+        const vocalOpts = VOCALS.map(v => `<option value="${v}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
+        const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m}</option>`).join("");
+        const histBtns = [0, 1, 2].map(hIdx => {
+          const has = Boolean(b.history[hIdx]);
+          const active = b.lyrics === b.history[hIdx] && has;
+          return `<button data-hist="${hIdx}" class="${active ? "active-ver" : ""}" ${has ? "" : "disabled"}>v${hIdx + 1}</button>`;
+        }).join("");
 
-    function popLastChordFromTarget() {
-      const items = ensureChordFlowData();
-      const target = items[quickTargetId];
-      if (!target) return;
-      const tokens = normalizeChordTokens(target.chords);
-      if (!tokens.length) return;
-      tokens.pop();
-      target.chords = tokens.join(" | ");
-      saveState();
-      renderChordGrid();
-      renderActiveBlockText();
-      $("ce-p4-status").textContent = `1 chord terakhir dihapus dari ${quickTargetId}`;
-    }
-
-    function initQuickChordPicker() {
-      const rootWrap = $("ce-root-chips");
-      const typeWrap = $("ce-type-chips");
-      if (!rootWrap || !typeWrap) return;
-
-      const renderChips = () => {
-        const rootChips = [
-          `<button type="button" class="chord-chip${quickRootIndex === -1 ? " active" : ""}" data-r="-1">${NONE}</button>`,
-          ...KEY_ROOTS_12.map((r, i) =>
-            `<button type="button" class="chord-chip${i === quickRootIndex ? " active" : ""}" data-r="${i}">${r}</button>`
-          )
-        ];
-        rootWrap.innerHTML = rootChips.join("");
-
-        const typeChips = [
-          `<button type="button" class="chord-chip${quickTypeIndex === -1 ? " active" : ""}" data-t="-1">${NONE}</button>`,
-          ...CHORD_TYPES_34.map((t, i) =>
-            `<button type="button" class="chord-chip${i === quickTypeIndex ? " active" : ""}" data-t="${i}">${i + 1}. ${t}</button>`
-          )
-        ];
-        typeWrap.innerHTML = typeChips.join("");
-
-        rootWrap.querySelectorAll(".chord-chip").forEach(btn => {
-          btn.onclick = () => {
-            quickRootIndex = Number(btn.dataset.r);
-            renderChips();
-            updateQuickComboPreview();
-          };
-        });
-
-        typeWrap.querySelectorAll(".chord-chip").forEach(btn => {
-          btn.onclick = () => {
-            quickTypeIndex = Number(btn.dataset.t);
-            renderChips();
-            updateQuickComboPreview();
-          };
-        });
-      };
-
-      const p4 = state.chordEngine.part4;
-      $("ce-rec-root").value = p4.recRoot || "Am";
-      $("ce-rec-bars").value = p4.recBars || "4";
-      $("ce-rec-mod").value = String(p4.recMod ?? "2");
-
-      $("ce-rec-root").oninput = renderRecommendationPreview;
-      $("ce-rec-bars").onchange = renderRecommendationPreview;
-      $("ce-rec-mod").onchange = renderRecommendationPreview;
-
-      $("ce-reset-target-block").onclick = () => {
-        quickTargetId = BLOCK_FLOW[0].id;
-        syncQuickChordBlockSelect();
-        $("ce-p4-status").textContent = "Target Blok di-reset ke 1. Intro";
-      };
-
-      $("ce-reset-rec-root").onclick = () => {
-        $("ce-rec-root").value = "Am";
-        renderRecommendationPreview();
-      };
-
-      $("ce-reset-rec-panel").onclick = () => {
-        p4.recRoot = "Am";
-        p4.recBars = "4";
-        p4.recMod = "2";
-        p4.selectedVarIdx = 0;
-        $("ce-rec-root").value = "Am";
-        $("ce-rec-bars").value = "4";
-        $("ce-rec-mod").value = "2";
-        renderRecommendationPreview();
-        $("ce-p4-status").textContent = "Panel rekomendasi di-reset";
-      };
-
-      $("ce-apply-rec-all").onclick = () => {
-        const map = renderRecommendationPreview();
-        const items = ensureChordFlowData();
-        BLOCK_FLOW.forEach(b => {
-          if (map[b.id]) items[b.id] = { ...map[b.id] };
-        });
-        saveState();
-        renderChordGrid();
-        renderActiveBlockText();
-        $("ce-p4-status").textContent = "Rekomendasi 17 blok diterapkan";
-      };
-
-      $("ce-apply-rec-target").onclick = () => {
-        const map = renderRecommendationPreview();
-        const items = ensureChordFlowData();
-        if (map[quickTargetId]) items[quickTargetId] = { ...map[quickTargetId] };
-        saveState();
-        renderChordGrid();
-        renderActiveBlockText();
-        $("ce-p4-status").textContent = `Rekomendasi masuk ke ${quickTargetId}`;
-      };
-
-      $("ce-set-all-none").onclick = () => {
-        const items = ensureChordFlowData();
-        BLOCK_FLOW.forEach(b => { items[b.id] = { chords: NONE, bars: NONE, rounds: NONE }; });
-        saveState();
-        renderChordGrid();
-        renderActiveBlockText();
-        $("ce-p4-status").textContent = "Semua blok di-set None";
-      };
-
-      syncQuickChordBlockSelect();
-      renderChips();
-      updateQuickComboPreview();
-      renderRecommendationPreview();
-
-      $("ce-insert-combo").onclick = () => applyChordToTarget(updateQuickComboPreview());
-      $("ce-pop-last-chord").onclick = popLastChordFromTarget;
-      $("ce-none-target-chord").onclick = () => setTargetBlockNone(quickTargetId);
-    }
-
-    function renderChordGrid() {
-      initChordDatalist();
-      const items = ensureChordFlowData();
-      const wrap = $("ce-chord-grid");
-      if (!wrap) return;
-
-      wrap.innerHTML = BLOCK_FLOW.map((b, i) => {
-        const it = items[b.id];
-        const isNone = it.bars === NONE && it.rounds === NONE;
-        const barOpts = [
-          `<option value="${NONE}"${it.bars === NONE ? " selected" : ""}>${NONE}</option>`,
-          ...Array.from({ length: 9 }, (_, n) => n + 2)
-            .map(n => `<option value="${n}"${String(it.bars) === String(n) ? " selected" : ""}>${n}</option>`)
-        ].join("");
-        const roundOpts = [
-          `<option value="${NONE}"${it.rounds === NONE ? " selected" : ""}>${NONE}</option>`,
-          ...Array.from({ length: 8 }, (_, r) => r + 1)
-            .map(r => `<option value="${r}"${String(it.rounds) === String(r) ? " selected" : ""}>${r}x</option>`)
-        ].join("");
-        const copyBtn = i > 0
-          ? `<button type="button" class="btn sm ce-copy-prev" data-idx="${i}">Salin Prev</button>`
-          : "";
-
-        return `
-          <div class="chord-card${b.id === quickTargetId ? " focused" : ""}${isNone ? " is-none" : ""}" data-id="${escapeAttr(b.id)}">
-            <div class="chord-card-head">
-              <span>${i + 1}. ${b.id}</span>
-              <div style="display:flex;gap:5px;align-items:center;">
-                <span class="sub" id="ce-meta-${i}">${it.bars === NONE ? NONE : it.bars + " chord"} • ${it.rounds === NONE ? NONE : it.rounds + "x"}</span>
-                <button type="button" class="btn sm ce-reset-card" data-id="${escapeAttr(b.id)}">Reset</button>
-                <button type="button" class="btn sm ce-set-none" data-id="${escapeAttr(b.id)}">${NONE}</button>
-                ${copyBtn}
-              </div>
+        el.innerHTML = `
+          <div class="block-head">
+            <strong>${i + 1}. ${b.type}</strong>
+            <div class="row">
+              <button data-act="up">↑</button>
+              <button data-act="down">↓</button>
+              <button data-act="shift-down">-1 Key</button>
+              <button data-act="shift-up">+1 Key</button>
+              <button data-act="del">×</button>
             </div>
-            <div class="chord-row-wrap">
-              <label>Chord
-                <input type="text" list="dl-chord-bank" class="ce-chord-input" data-id="${escapeAttr(b.id)}" data-idx="${i}" value="${escapeAttr(it.chords)}" placeholder="cth: Am | F | C | G atau None" />
-              </label>
-              <label>Jml (2-10)
-                <select class="ce-bars-select" data-id="${escapeAttr(b.id)}" data-idx="${i}">${barOpts}</select>
-              </label>
-              <label>Putaran
-                <select class="ce-rounds-select" data-id="${escapeAttr(b.id)}" data-idx="${i}">${roundOpts}</select>
-              </label>
-            </div>
-            <div class="chord-preview" id="ce-prev-${i}">${escapeAttr(formatChordLoopText(it))}</div>
+          </div>
+          <div class="row">
+            <label>Vocal Mode <select class="b-vocal">${vocalOpts}</select></label>
+            <label>Mood AI <select class="b-mood">${moodOpts}</select></label>
+            <label>Tag / Mood <input class="b-tag" value="${(b.tag || "").replace(/"/g, "&quot;")}" /></label>
+            <label>Chord <input class="b-chords" value="${(b.chords || "").replace(/"/g, "&quot;")}" /></label>
+          </div>
+          <textarea class="b-lyrics" placeholder="Lirik ${b.type}...">${b.lyrics || ""}</textarea>
+          <div class="ai-bar ${state.hideAI ? "hidden" : ""}">
+            <button data-act="copy-ai" class="primary">Copy Prompt AI</button>
+            <button data-act="paste-ai">Paste Hasil AI</button>
+            <span class="sub">Riwayat:</span>
+            ${histBtns}
           </div>
         `;
-      }).join("");
 
-      const syncCard = (id, idx) => {
-        const it = items[id];
-        const metaEl = $(`ce-meta-${idx}`);
-        const prevEl = $(`ce-prev-${idx}`);
-        if (metaEl) metaEl.textContent = `${it.bars === NONE ? NONE : it.bars + " chord"} • ${it.rounds === NONE ? NONE : it.rounds + "x"}`;
-        if (prevEl) prevEl.textContent = formatChordLoopText(it);
-        saveState();
-        renderActiveBlockText();
-      };
-
-      wrap.querySelectorAll(".ce-reset-card").forEach(btn => {
-        btn.onclick = () => resetSingleChordCard(btn.dataset.id);
-      });
-
-      wrap.querySelectorAll(".ce-set-none").forEach(btn => {
-        btn.onclick = () => setTargetBlockNone(btn.dataset.id);
-      });
-
-      wrap.querySelectorAll(".ce-chord-input").forEach(inp => {
-        inp.onfocus = () => {
-          quickTargetId = inp.dataset.id;
-          syncQuickChordBlockSelect();
+        el.querySelector(".b-vocal").onchange = (e) => { b.vocal = e.target.value; save(); };
+        el.querySelector(".b-mood").onchange = (e) => { b.mood = e.target.value; save(); };
+        el.querySelector(".b-tag").oninput = (e) => { b.tag = e.target.value; save(); };
+        el.querySelector(".b-chords").oninput = (e) => { b.chords = e.target.value; save(); };
+        el.querySelector(".b-lyrics").oninput = (e) => {
+          b.lyrics = e.target.value;
+          if (b.lyrics.trim()) {
+            b.history = [b.lyrics, ...b.history.filter(x => x !== b.lyrics)].slice(0, 3);
+          }
+          save();
         };
-        inp.oninput = () => {
-          quickTargetId = inp.dataset.id;
-          items[inp.dataset.id].chords = inp.value;
-          if (inp.dataset.id === "Intro" && !isNoneChordStr(inp.value)) {
-            const firstToken = normalizeChordTokens(inp.value)[0];
-            if (firstToken && isValidChordRootInput(firstToken) && $("ce-rec-root")) {
-              $("ce-rec-root").value = firstToken;
-              renderRecommendationPreview();
+
+        el.querySelector('[data-act="up"]').onclick = () => {
+          if (i > 0) { [s.blocks[i - 1], s.blocks[i]] = [s.blocks[i], s.blocks[i - 1]]; save(); renderBlocks(); }
+        };
+        el.querySelector('[data-act="down"]').onclick = () => {
+          if (i < s.blocks.length - 1) { [s.blocks[i + 1], s.blocks[i]] = [s.blocks[i], s.blocks[i + 1]]; save(); renderBlocks(); }
+        };
+        el.querySelector('[data-act="shift-down"]').onclick = () => { b.chords = shiftChord(b.chords, -1); save(); renderBlocks(); };
+        el.querySelector('[data-act="shift-up"]').onclick = () => { b.chords = shiftChord(b.chords, 1); save(); renderBlocks(); };
+        el.querySelector('[data-act="del"]').onclick = () => { s.blocks.splice(i, 1); save(); renderBlocks(); };
+
+        el.querySelector('[data-act="copy-ai"]').onclick = () => {
+          const prompt = [
+            `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${s.bpm}, Key ${s.key}).`,
+            `Style: ${s.style}`,
+            `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${b.chords}`,
+            b.lyrics.trim() ? `Draft saat ini:\n${b.lyrics.trim()}` : "Belum ada draft."
+          ].join("\n");
+          copy(prompt, `Prompt AI ${b.type} tersalin`);
+        };
+
+        el.querySelector('[data-act="paste-ai"]').onclick = () => {
+          pasteTargetIndex = i;
+          $("paste-meta").textContent = `${s.name} • Blok ${i + 1}. ${b.type} (${b.mood})`;
+          $("paste-input").value = "";
+          $("paste-modal").classList.add("open");
+          $("paste-input").focus();
+        };
+
+        el.querySelectorAll("[data-hist]").forEach(hb => {
+          hb.onclick = () => {
+            const idx = Number(hb.dataset.hist);
+            if (b.history[idx]) {
+              b.lyrics = b.history[idx];
+              save();
+              renderBlocks();
             }
-          }
-          syncCard(inp.dataset.id, inp.dataset.idx);
-        };
-      });
-
-      wrap.querySelectorAll(".ce-bars-select").forEach(sel => {
-        sel.onchange = () => {
-          items[sel.dataset.id].bars = sel.value;
-          syncCard(sel.dataset.id, sel.dataset.idx);
-        };
-      });
-
-      wrap.querySelectorAll(".ce-rounds-select").forEach(sel => {
-        sel.onchange = () => {
-          items[sel.dataset.id].rounds = sel.value;
-          syncCard(sel.dataset.id, sel.dataset.idx);
-        };
-      });
-
-      wrap.querySelectorAll(".ce-copy-prev").forEach(btn => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.idx);
-          const prevBlock = BLOCK_FLOW[idx - 1];
-          const curBlock = BLOCK_FLOW[idx];
-          items[curBlock.id] = { ...items[prevBlock.id] };
-          saveState();
-          renderChordGrid();
-          renderActiveBlockText();
-        };
-      });
-
-      syncQuickChordBlockSelect();
-    }
-
-    function formatChordPayload() {
-      const items = ensureChordFlowData();
-      return BLOCK_FLOW
-        .map((b, i) => {
-          const it = items[b.id];
-          const loop = formatChordLoopText(it);
-          return loop === NONE
-            ? null
-            : `${i + 1}. ${b.id} (${it.bars} chord, ${it.rounds}x): ${loop}`;
-        })
-        .filter(Boolean)
-        .join("\n");
-    }
-
-    function buildSunoReadyMergedLyrics() {
-      const items = ensureChordFlowData();
-      const rootLabel = (state.chordEngine.part4.recRoot || "").trim();
-      let firstActiveDone = false;
-
-      return BLOCK_FLOW
-        .map(b => {
-          const cur = state.blocks[b.id] || {};
-          const it = items[b.id] || {};
-          const chordTokens = normalizeChordTokens(it.chords);
-          const lyricsLines = (cur.lyrics || "")
-            .split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(Boolean);
-
-          const isChordNone = it.bars === NONE || it.rounds === NONE || chordTokens.length === 0;
-          const isLyricsNone = lyricsLines.length === 0;
-          if (isChordNone && isLyricsNone) return null;
-
-          const meta = [];
-          if (!firstActiveDone && rootLabel) {
-            meta.push(`Key: ${rootLabel}`);
-            firstActiveDone = true;
-          }
-          if (!isChordNone) {
-            const limit = Math.min(10, Math.max(2, Number(it.bars || 4)));
-            meta.push(chordTokens.slice(0, limit).join(" - "));
-          }
-
-          const header = meta.length ? `[${b.tag} | ${meta.join(", ")}]` : `[${b.tag}]`;
-          const body = isLyricsNone ? "(instrumental hook, clean answer)" : lyricsLines.join("\n");
-          return `${header}\n${body}`;
-        })
-        .filter(Boolean)
-        .join("\n\n");
-    }
-
-    function buildMasterSheetText() {
-      const inbox = state.chordEngine.part5.inbox;
-      const title = inbox.p1 || state.title.final || NONE;
-      const style = inbox.p2 || $("out-style-compact").value || NONE;
-      const chords = formatChordPayload() || NONE;
-      const lyrics = assembleAll17Blocks();
-      return [
-        `TITLE: ${title}`,
-        `STYLE: ${style}`,
-        "",
-        "[CHORD MAP - ACTIVE BLOCKS]",
-        chords,
-        "",
-        "[17-BLOCK MASTER ARRANGEMENT]",
-        lyrics
-      ].join("\n");
-    }
-
-    function sendPartTo5(partNum, openPrompt = true) {
-      const inbox = state.chordEngine.part5.inbox;
-      if (partNum === 1) inbox.p1 = ($("t-final").value || buildTitleTemplate() || "").trim();
-      if (partNum === 2) { buildStyleOutputs(); inbox.p2 = ($("out-style-compact").value || "").trim(); }
-      if (partNum === 3) inbox.p3 = buildSunoReadyMergedLyrics();
-      if (partNum === 4) {
-        inbox.p4 = formatChordPayload();
-        inbox.p3 = buildSunoReadyMergedLyrics();
-      }
-      saveState();
-      renderPart5Sheet();
-      flashToast("ce-copy-status", `Bagian ${partNum} masuk ke Bagian 5`);
-      if (openPrompt) switchTab("prompt");
-    }
-
-    function renderPart5Sheet() {
-      const inbox = state.chordEngine.part5.inbox;
-      $("p5-title-box").value = inbox.p1 || "";
-      $("p5-style-box").value = (inbox.p2 || "").slice(0, 1000);
-      $("p5-lyrics-box").value = inbox.p3 || buildSunoReadyMergedLyrics();
-      $("p5-master-box").value = buildMasterSheetText();
-      updatePart5StyleCounter();
-    }
-
-    function initChordEngineP4P5() {
-      $("ce-reset-p4").onclick = () => {
-        const items = ensureChordFlowData();
-        BLOCK_FLOW.forEach(b => {
-          items[b.id] = { chords: "", bars: "4", rounds: b.id === "Intro" ? "2" : "1" };
+          };
         });
-        saveState();
-        renderChordGrid();
-        renderActiveBlockText();
-        $("ce-p4-status").textContent = "Dikosongkan";
-      };
 
-      $("p5-title-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p1 = $("p5-title-box").value;
-        saveState();
-        $("p5-master-box").value = buildMasterSheetText();
-      });
-      $("p5-style-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p2 = $("p5-style-box").value.slice(0, 1000);
-        saveState();
-        updatePart5StyleCounter();
-        $("p5-master-box").value = buildMasterSheetText();
-      });
-      $("p5-lyrics-box").addEventListener("input", () => {
-        state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value;
-        saveState();
-        $("p5-master-box").value = buildMasterSheetText();
-      });
-
-      $("btn-rebuild-p5").onclick = () => {
-        state.chordEngine.part5.inbox.p3 = buildSunoReadyMergedLyrics();
-        saveState();
-        renderPart5Sheet();
-        flashToast("ce-copy-status", "Suno Ready & Master Sheet dirakit ulang!");
-      };
-
-      $("btn-copy-p5-all").onclick = () => {
-        const bundle = [
-          `TITLE:\n${$("p5-title-box").value.trim() || NONE}`,
-          `STYLE:\n${$("p5-style-box").value.trim() || NONE}`,
-          `LYRICS (SUNO READY):\n${$("p5-lyrics-box").value.trim() || NONE}`
-        ].join("\n\n---\n\n");
-        copyText(bundle, "ce-copy-status", "Suno Bundle tersalin!");
-      };
-
-      $("btn-copy-p5-title").onclick = () => copyText($("p5-title-box").value, "ce-copy-status", "Judul tersalin!");
-      $("btn-copy-p5-style").onclick = () => copyText($("p5-style-box").value, "ce-copy-status", "Style tersalin!");
-      $("btn-copy-p5-lyrics").onclick = () => copyText($("p5-lyrics-box").value, "ce-copy-status", "Suno Ready tersalin!");
-      $("btn-copy-p5-master").onclick = () => copyText($("p5-master-box").value, "ce-copy-status", "Master Sheet tersalin!");
-
-      $("btn-clear-p5-title").onclick = () => { state.chordEngine.part5.inbox.p1 = ""; $("p5-title-box").value = ""; saveState(); $("p5-master-box").value = buildMasterSheetText(); flashToast("ce-copy-status", "Judul dihapus"); };
-      $("btn-clear-p5-style").onclick = () => { state.chordEngine.part5.inbox.p2 = ""; $("p5-style-box").value = ""; saveState(); updatePart5StyleCounter(); $("p5-master-box").value = buildMasterSheetText(); flashToast("ce-copy-status", "Style dihapus"); };
-      $("btn-clear-p5-lyrics").onclick = () => { state.chordEngine.part5.inbox.p3 = ""; $("p5-lyrics-box").value = ""; saveState(); $("p5-master-box").value = buildMasterSheetText(); flashToast("ce-copy-status", "Lirik dihapus"); };
-
-      renderChordGrid();
-      initQuickChordPicker();
-      renderPart5Sheet();
-    }
-
-    document.querySelectorAll(".tab").forEach(tab => { tab.onclick = () => switchTab(tab.dataset.cart); });
-    document.querySelectorAll(".btn.punct").forEach(btn => { btn.onclick = () => insertPunctuation(btn.dataset.punct); });
-
-    initTitleCart();
-    initStyleBanks();
-    initGenrePickers();
-    initBlocks();
-    initChordEngineP4P5();
-    buildTitleTemplate();
-    buildStyleOutputs();
-    assembleAll17Blocks();
-
-    $("btn-gen-title").onclick = () => { buildTitleTemplate(); flashToast("toast-title", "Template judul diperbarui"); };
-    $("btn-send-p1").onclick = () => sendPartTo5(1, true);
-    $("btn-copy-title-final").onclick = () => copyText($("t-final").value || NONE, "toast-title", "Judul disalin");
-    $("btn-copy-title-tpl").onclick = () => copyText(buildTitleTemplate(), "toast-title", "Blok judul disalin");
-    $("btn-reset-title").onclick = resetTitleInstant;
-
-    $("btn-build-style").onclick = () => { buildStyleOutputs(); flashToast("toast-style", "Style dirakit"); };
-    $("btn-send-p2").onclick = () => sendPartTo5(2, true);
-    $("btn-copy-style-compact").onclick = () => copyText($("out-style-compact").value, "toast-style", "Style Suno disalin");
-    $("btn-copy-style-full").onclick = () => copyText($("out-style-full").value, "toast-style", "[MUSIC STYLE] disalin");
-    $("out-style-compact").addEventListener("input", updateStyleCounter);
-    $("btn-reset-style").onclick = resetStyleInstant;
-
-    $("btn-gen-block-tpl").onclick = () => { renderActiveBlockText(); flashToast("toast-lyrics", "Aransemen blok dirakit"); };
-    $("btn-gen-lyric-lines").onclick = generateBlockLyrics;
-    $("btn-translate-top").onclick = translateBlockLyrics;
-    $("btn-translate-block").onclick = translateBlockLyrics;
-    $("btn-copy-trans").onclick = () => copyText($("b-trans").value, "toast-lyrics", "Terjemahan disalin");
-    $("btn-copy-block").onclick = () => copyText(renderActiveBlockText(), "toast-lyrics", "Blok aktif disalin");
-    $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); flashToast("toast-lyrics", "17 blok dirakit"); };
-    $("btn-send-p3").onclick = () => sendPartTo5(3, true);
-    $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
-    $("btn-reset-active-block").onclick = resetActiveBlockInstant;
-    $("btn-reset-lyrics").onclick = resetActiveBlockInstant;
-    $("btn-reset-all-blocks").onclick = resetAll17BlocksInstant;
-
-    $("btn-send-p4").onclick = () => sendPartTo5(4, true);
-    $("btn-load-vocab").onclick = loadExternalVocabCategory;
-    $("btn-seed-vocab").onclick = seedVocabToLyrics;
-    $("vocab-search").oninput = renderLexiconBox;
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        wrap.appendChild(el);
       });
     }
+
+    function renderOut() {
+      const s = currentSong();
+      const styleBase = [s.style.trim(), s.bpm.trim(), s.key && `Key ${s.key.trim()}`].filter(Boolean).join(", ");
+      const styleFinal = (state.mode === "B" ? `${styleBase}, explosive final lift, wider stereo` : styleBase).slice(0, 1000);
+      $("out-style").value = styleFinal;
+      $("style-len").textContent = `${styleFinal.length} / 1000`;
+
+      const hitBleed = /\b(humming|hum|whisper|dj|scratch)\b/i.test(s.style);
+      $("bleed-warn").textContent = hitBleed ? "Peringatan: ada kata vokal/efek khusus di Style — bisa bocor ke vokal utama." : "";
+
+      const lastChorusIdx = s.blocks.map(x => x.type).lastIndexOf("Chorus");
+      const lyricsOut = s.blocks.map((b, i) => {
+        const isLastChorus = state.mode === "B" && b.type === "Chorus" && i === lastChorusIdx;
+        const ch = isLastChorus ? shiftChord(b.chords, 2) : b.chords;
+        const vocalTag = b.vocal && b.vocal !== "Default" ? b.vocal : "";
+        const meta = [vocalTag, b.tag, ch && `chords: ${ch}`, isLastChorus && "key lift +2"].filter(Boolean).join(" | ");
+        const body = (b.lyrics || "").trim() || "(instrumental)";
+        return `[${b.type}${meta ? ` | ${meta}` : ""}]\n${body}`;
+      }).join("\n\n");
+      $("out-lyrics").value = lyricsOut;
+    }
+
+    async function copy(text, msg) {
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      $("toast").textContent = msg;
+      setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 1600);
+    }
+
+    ["title", "bpm", "key", "style"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        const s = currentSong();
+        s[id] = $(id).value;
+        save();
+      });
+    });
+
+    document.querySelectorAll("[data-add]").forEach(btn => {
+      btn.onclick = () => {
+        const s = currentSong();
+        s.blocks.push(makeBlock(btn.dataset.add));
+        save();
+        renderBlocks();
+      };
+    });
+
+    $("btn-toggle-ai").onclick = () => { state.hideAI = !state.hideAI; save(); syncUI(); };
+    $("mode-a").onclick = () => { state.mode = "A"; save(); syncUI(); };
+    $("mode-b").onclick = () => { state.mode = "B"; save(); syncUI(); };
+
+    $("btn-add-song").onclick = () => {
+      const n = state.songs.length + 1;
+      const id = `song-${Date.now()}`;
+      state.songs.push({
+        id,
+        name: `Lagu ${n} (4)`,
+        title: `Track ${n}`,
+        bpm: "100 BPM",
+        key: "Am",
+        style: currentSong().style,
+        blocks: [makeBlock("Intro"), makeBlock("Verse"), makeBlock("Chorus"), makeBlock("Outro")]
+      });
+      state.activeId = id;
+      save();
+      syncUI();
+    };
+
+    $("btn-dup-song").onclick = () => {
+      const cur = currentSong();
+      const id = `song-${Date.now()}`;
+      const copySong = JSON.parse(JSON.stringify(cur));
+      copySong.id = id;
+      copySong.name = `${cur.title || cur.name} (Copy)`;
+      state.songs.push(copySong);
+      state.activeId = id;
+      save();
+      syncUI();
+    };
+
+    $("btn-del-song").onclick = () => {
+      if (state.songs.length <= 1) return;
+      state.songs = state.songs.filter(s => s.id !== currentSong().id);
+      state.activeId = state.songs[0].id;
+      save();
+      syncUI();
+    };
+
+    $("btn-export").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "beatdrenaline-studio-v2.2.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    $("btn-import").onclick = () => $("file-import").click();
+    $("file-import").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(String(r.result || ""));
+          if (Array.isArray(data.songs) && data.songs.length) {
+            state = { ...defaultState(), ...data };
+            save();
+            syncUI();
+          }
+        } catch (_) {}
+      };
+      r.readAsText(f);
+    };
+
+    $("paste-cancel").onclick = () => { $("paste-modal").classList.remove("open"); pasteTargetIndex = null; };
+    $("paste-save").onclick = () => {
+      if (pasteTargetIndex === null) return;
+      const b = currentSong().blocks[pasteTargetIndex];
+      const text = $("paste-input").value.trim();
+      if (b && text) {
+        b.lyrics = text;
+        b.history = [text, ...b.history.filter(x => x !== text)].slice(0, 3);
+        save();
+        renderBlocks();
+      }
+      $("paste-modal").classList.remove("open");
+      pasteTargetIndex = null;
+    };
+
+    $("copy-style").onclick = () => copy($("out-style").value, "Style tersalin");
+    $("copy-lyrics").onclick = () => copy($("out-lyrics").value, "Lirik tersalin");
+    $("copy-all").onclick = () => copy(`TITLE: ${currentSong().title}\nSTYLE: ${$("out-style").value}\n\n${$("out-lyrics").value}`, "Semua tersalin");
+
+    load();
   </script>
 </body>
 </html>
