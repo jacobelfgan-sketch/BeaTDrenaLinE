@@ -792,6 +792,13 @@
         .replace(/>/g, "&gt;");
     }
 
+    function flashToast(id, msg) {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 1800);
+    }
+
     function defaultState() {
       const blocks = {};
       const items = {};
@@ -992,7 +999,10 @@
       renderGenrePicker("p2");
       renderGenrePicker("p4");
       if (target === "prompt") renderPart5Sheet();
-      if (target === "chord") renderChordGrid();
+      if (target === "chord") {
+        renderChordGrid();
+        renderRecommendationPreview();
+      }
     }
 
     function initTitleCart() {
@@ -1308,6 +1318,7 @@
       $("b-lyrics").value = cur.lyrics;
       saveState();
       renderActiveBlockText();
+      flashToast("toast-lyrics", "Kosakata disisipkan");
     }
 
     function translateBlockLyrics() {
@@ -1318,6 +1329,7 @@
       $("b-trans").value = cur.translation;
       saveState();
       renderActiveBlockText();
+      flashToast("toast-lyrics", "Terjemahan diperbarui");
     }
 
     function initBlocks() {
@@ -1390,6 +1402,7 @@
       $("b-lyrics").value = cur.lyrics;
       saveState();
       renderActiveBlockText();
+      flashToast("toast-lyrics", "Lirik blok dibuat");
     }
 
     function normalizeChordTokens(raw) {
@@ -1455,11 +1468,7 @@
     async function copyText(text, toastId, msg) {
       if (!text) return;
       try { await navigator.clipboard.writeText(text); } catch (_) {}
-      const el = $(toastId);
-      if (el) {
-        el.textContent = msg;
-        setTimeout(() => { el.textContent = ""; }, 1800);
-      }
+      flashToast(toastId, msg);
     }
 
     function makeBlankBlock(b, prev) {
@@ -1501,6 +1510,10 @@
     }
 
     /* ==================== BAGIAN 4: CHORD + 6 VARIASI + NONE ==================== */
+    function isValidChordRootInput(str) {
+      return /^[A-Ga-g][#b]?/.test((str || "").trim());
+    }
+
     function parseRootAndMinor(rawStr) {
       const cleaned = (rawStr || "Am").trim();
       const match = cleaned.match(/^([A-Ga-g][#b]?)(m(?!aj))?/);
@@ -1524,7 +1537,6 @@
       const { semi, isMinor } = parseRootAndMinor(rootStr);
       const n = (off) => NOTE_NAMES_SHARP[(semi + off + 12) % 12];
 
-      // Diatonic Minor & Major intervals (diperbaiki)
       const i = isMinor ? `${n(0)}m` : n(0);
       const iii = isMinor ? n(3) : `${n(4)}m`;
       const iv = isMinor ? `${n(5)}m` : n(5);
@@ -1565,7 +1577,7 @@
       const trans = take(baseTokens.map((c, i) => i % 2 === 0 ? c : transposeChord(c, 1)));
       const chorus = take([...baseTokens.slice(1), ...baseTokens.slice(0, 1)]);
       const chorusFinal = chorus.map(c => transposeChord(c, modSemitones));
-      const outro = take([baseTokens[0], baseTokens[Math.min(1, baseTokens.length - 1)], baseTokens[0], baseTokens[0]]);
+      const outro = take([baseTokens[0], baseTokens[Math.min(1, baseTokens.length - 1)]]);
 
       return {
         "Intro": { chords: intro.join(" | "), bars: String(barsCount), rounds: "2" },
@@ -1672,7 +1684,13 @@
       const typeLabel = quickTypeIndex === -1 ? NONE : CHORD_TYPES_34[quickTypeIndex];
       const sym = buildChordSymbol(rootLabel, typeLabel);
       const el = $("ce-combo-preview");
-      if (el) el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${rootLabel} • ${typeLabel}) — klik <em>Sisipkan</em> untuk masuk`;
+      if (el) {
+        if (sym === NONE) {
+          el.innerHTML = `Kombinasi aktif: <strong>None</strong> (akan mengatur target blok menjadi None jika klik <em>Sisipkan</em>)`;
+        } else {
+          el.innerHTML = `Kombinasi aktif: <strong>${sym}</strong> (${rootLabel} • ${typeLabel}) — klik <em>Sisipkan</em> untuk masuk`;
+        }
+      }
       return sym;
     }
 
@@ -1922,7 +1940,7 @@
           items[inp.dataset.id].chords = inp.value;
           if (inp.dataset.id === "Intro" && !isNoneChordStr(inp.value)) {
             const firstToken = normalizeChordTokens(inp.value)[0];
-            if (firstToken && $("ce-rec-root")) {
+            if (firstToken && isValidChordRootInput(firstToken) && $("ce-rec-root")) {
               $("ce-rec-root").value = firstToken;
               renderRecommendationPreview();
             }
@@ -1984,13 +2002,12 @@
           const cur = state.blocks[b.id] || {};
           const it = items[b.id] || {};
           const chordTokens = normalizeChordTokens(it.chords);
-          const dedupedChords = chordTokens.filter((c, i) => i === 0 || c !== chordTokens[i - 1]);
           const lyricsLines = (cur.lyrics || "")
             .split(/\r?\n/)
             .map(l => l.trim())
             .filter(Boolean);
 
-          const isChordNone = it.bars === NONE || it.rounds === NONE || dedupedChords.length === 0;
+          const isChordNone = it.bars === NONE || it.rounds === NONE || chordTokens.length === 0;
           const isLyricsNone = lyricsLines.length === 0;
           if (isChordNone && isLyricsNone) return null;
 
@@ -1999,7 +2016,10 @@
             meta.push(`Key: ${rootLabel}`);
             firstActiveDone = true;
           }
-          if (!isChordNone) meta.push(dedupedChords.slice(0, Number(it.bars || 4)).join(" - "));
+          if (!isChordNone) {
+            const limit = Math.min(10, Math.max(2, Number(it.bars || 4)));
+            meta.push(chordTokens.slice(0, limit).join(" - "));
+          }
 
           const header = meta.length ? `[${b.tag} | ${meta.join(", ")}]` : `[${b.tag}]`;
           const body = isLyricsNone ? "(instrumental hook, clean answer)" : lyricsLines.join("\n");
@@ -2038,7 +2058,7 @@
       }
       saveState();
       renderPart5Sheet();
-      $("ce-copy-status").textContent = `Bagian ${partNum} masuk ke Bagian 5`;
+      flashToast("ce-copy-status", `Bagian ${partNum} masuk ke Bagian 5`);
       if (openPrompt) switchTab("prompt");
     }
 
@@ -2077,13 +2097,14 @@
       $("p5-lyrics-box").addEventListener("input", () => {
         state.chordEngine.part5.inbox.p3 = $("p5-lyrics-box").value;
         saveState();
+        $("p5-master-box").value = buildMasterSheetText();
       });
 
       $("btn-rebuild-p5").onclick = () => {
         state.chordEngine.part5.inbox.p3 = buildSunoReadyMergedLyrics();
         saveState();
         renderPart5Sheet();
-        $("ce-copy-status").textContent = "Suno Ready & Master Sheet dirakit ulang!";
+        flashToast("ce-copy-status", "Suno Ready & Master Sheet dirakit ulang!");
       };
 
       $("btn-copy-p5-all").onclick = () => {
@@ -2100,9 +2121,9 @@
       $("btn-copy-p5-lyrics").onclick = () => copyText($("p5-lyrics-box").value, "ce-copy-status", "Suno Ready tersalin!");
       $("btn-copy-p5-master").onclick = () => copyText($("p5-master-box").value, "ce-copy-status", "Master Sheet tersalin!");
 
-      $("btn-clear-p5-title").onclick = () => { state.chordEngine.part5.inbox.p1 = ""; $("p5-title-box").value = ""; saveState(); $("p5-master-box").value = buildMasterSheetText(); $("ce-copy-status").textContent = "Judul dihapus"; };
-      $("btn-clear-p5-style").onclick = () => { state.chordEngine.part5.inbox.p2 = ""; $("p5-style-box").value = ""; saveState(); updatePart5StyleCounter(); $("p5-master-box").value = buildMasterSheetText(); $("ce-copy-status").textContent = "Style dihapus"; };
-      $("btn-clear-p5-lyrics").onclick = () => { state.chordEngine.part5.inbox.p3 = ""; $("p5-lyrics-box").value = ""; saveState(); $("ce-copy-status").textContent = "Lirik dihapus"; };
+      $("btn-clear-p5-title").onclick = () => { state.chordEngine.part5.inbox.p1 = ""; $("p5-title-box").value = ""; saveState(); $("p5-master-box").value = buildMasterSheetText(); flashToast("ce-copy-status", "Judul dihapus"); };
+      $("btn-clear-p5-style").onclick = () => { state.chordEngine.part5.inbox.p2 = ""; $("p5-style-box").value = ""; saveState(); updatePart5StyleCounter(); $("p5-master-box").value = buildMasterSheetText(); flashToast("ce-copy-status", "Style dihapus"); };
+      $("btn-clear-p5-lyrics").onclick = () => { state.chordEngine.part5.inbox.p3 = ""; $("p5-lyrics-box").value = ""; saveState(); $("p5-master-box").value = buildMasterSheetText(); flashToast("ce-copy-status", "Lirik dihapus"); };
 
       renderChordGrid();
       initQuickChordPicker();
@@ -2121,26 +2142,26 @@
     buildStyleOutputs();
     assembleAll17Blocks();
 
-    $("btn-gen-title").onclick = buildTitleTemplate;
+    $("btn-gen-title").onclick = () => { buildTitleTemplate(); flashToast("toast-title", "Template judul diperbarui"); };
     $("btn-send-p1").onclick = () => sendPartTo5(1, true);
     $("btn-copy-title-final").onclick = () => copyText($("t-final").value || NONE, "toast-title", "Judul disalin");
     $("btn-copy-title-tpl").onclick = () => copyText(buildTitleTemplate(), "toast-title", "Blok judul disalin");
     $("btn-reset-title").onclick = resetTitleInstant;
 
-    $("btn-build-style").onclick = () => { buildStyleOutputs(); $("toast-style").textContent = "Style dirakit"; };
+    $("btn-build-style").onclick = () => { buildStyleOutputs(); flashToast("toast-style", "Style dirakit"); };
     $("btn-send-p2").onclick = () => sendPartTo5(2, true);
     $("btn-copy-style-compact").onclick = () => copyText($("out-style-compact").value, "toast-style", "Style Suno disalin");
     $("btn-copy-style-full").onclick = () => copyText($("out-style-full").value, "toast-style", "[MUSIC STYLE] disalin");
     $("out-style-compact").addEventListener("input", updateStyleCounter);
     $("btn-reset-style").onclick = resetStyleInstant;
 
-    $("btn-gen-block-tpl").onclick = renderActiveBlockText;
+    $("btn-gen-block-tpl").onclick = () => { renderActiveBlockText(); flashToast("toast-lyrics", "Aransemen blok dirakit"); };
     $("btn-gen-lyric-lines").onclick = generateBlockLyrics;
     $("btn-translate-top").onclick = translateBlockLyrics;
     $("btn-translate-block").onclick = translateBlockLyrics;
     $("btn-copy-trans").onclick = () => copyText($("b-trans").value, "toast-lyrics", "Terjemahan disalin");
     $("btn-copy-block").onclick = () => copyText(renderActiveBlockText(), "toast-lyrics", "Blok aktif disalin");
-    $("btn-assemble-all").onclick = assembleAll17Blocks;
+    $("btn-assemble-all").onclick = () => { assembleAll17Blocks(); flashToast("toast-lyrics", "17 blok dirakit"); };
     $("btn-send-p3").onclick = () => sendPartTo5(3, true);
     $("btn-copy-all").onclick = () => copyText($("out-all-lyrics").value, "toast-lyrics", "Semua lirik disalin");
     $("btn-reset-active-block").onclick = resetActiveBlockInstant;
