@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v2.9</title>
+  <title>BeaTDrenaLinE Studio v3.0</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -109,6 +109,8 @@
     button.red { background: var(--red); border-color: var(--red); font-weight: 700; }
     button.active-ver { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
     button.form-pill.active { background: var(--cyan); border-color: var(--cyan); color: #051018; font-weight: 700; }
+    button.lift-pill { padding: 4px 8px; font-size: 11px; }
+    button.lift-pill.active { border-color: var(--red); color: #ff8ba3; font-weight: 700; }
     .songs {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -143,6 +145,15 @@
     .chord-hint-btn { font-size: 11px; padding: 3px 7px; border-radius: 999px; color: var(--cyan); border-color: #27445a; }
     .ai-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .ai-bar.hidden { display: none; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .badge.ok { color: var(--ok); border-color: #1c5c33; }
+    .badge.warn { color: var(--warn); border-color: #6b4c14; }
     .warn { font-size: 11px; color: var(--warn); }
     .toast { font-size: 12px; color: var(--ok); min-height: 16px; }
     .sticky { position: sticky; top: 12px; }
@@ -194,8 +205,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>BeaTDrenaLinE Studio v2.9</h1>
-        <div class="sub">Album ALIVE • Key 12-Root Popover • 4 Vocal + 1x Set • 5 Mood AI • Chord 12-Root (4/6/8 Bar + Am Auto-Suggest)</div>
+        <h1>BeaTDrenaLinE Studio v3.0</h1>
+        <div class="sub">Album ALIVE • 12-Root Key &amp; Chord (4/6/8 Bar) • Flat/Slash Transpose • Cek Nyambung • Take B Lift +1/+2/+3</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -231,8 +242,11 @@
           <label>Style Prompt
             <textarea id="style" placeholder="Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs..."></textarea>
           </label>
-          <div class="row">
-            <span class="warn" id="bleed-warn"></span>
+          <div class="row" style="justify-content:space-between;">
+            <div class="row">
+              <span class="badge ok" id="key-sync-badge">Key: OK</span>
+              <span class="warn" id="bleed-warn"></span>
+            </div>
             <span class="sub" id="style-len">0 / 1000</span>
           </div>
         </section>
@@ -261,6 +275,14 @@
             <button id="mode-b">Take B (Lift)</button>
           </div>
         </div>
+        <div class="row" id="lift-row" style="justify-content:space-between; display:none;">
+          <span class="sub">Jarak Lift Chorus Akhir:</span>
+          <div class="row">
+            <button type="button" class="lift-pill" data-lift="1">+1 (½ tone)</button>
+            <button type="button" class="lift-pill" data-lift="2">+2 (1 tone)</button>
+            <button type="button" class="lift-pill" data-lift="3">+3 (1½ tone)</button>
+          </div>
+        </div>
         <div class="row">
           <button id="copy-style" class="primary">Copy Style</button>
           <button id="copy-lyrics" class="ok">Copy Lirik</button>
@@ -286,9 +308,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "BTD_STUDIO_V2_9";
-    const LEGACY_KEYS = ["BTD_STUDIO_V2_8", "BTD_STUDIO_V2_7", "BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
+    const STORAGE_KEY = "BTD_STUDIO_V3_0";
+    const LEGACY_KEYS = ["BTD_STUDIO_V2_9", "BTD_STUDIO_V2_8", "BTD_STUDIO_V2_7", "BTD_STUDIO_V2_6", "BTD_STUDIO_V2_5", "BTD_STUDIO_V2_4", "BTD_STUDIO_V2_3", "BTD_STUDIO_V2_2", "BTD_STUDIO_V2_1", "BTD_STUDIO_V2", "BTD_STUDIO_V1"];
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const FLAT_TO_SHARP = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#", Cb: "B", Fb: "E" };
     const VOCALS = [
       "Default",
       "Scott Stapp (Creed)",
@@ -412,17 +435,51 @@
     ];
     const $ = (id) => document.getElementById(id);
 
+    function normalizeNote(n) {
+      if (!n) return "";
+      const key = n.charAt(0).toUpperCase() + n.slice(1);
+      return FLAT_TO_SHARP[key] || (NOTES.includes(key) ? key : "");
+    }
+
     function detectRoot(str, fallback = "A") {
-      const first = (str || "").split("|")[0]?.trim() || "";
-      const m = first.match(/^([A-G]#?)/);
-      return m && NOTES.includes(m[1]) ? m[1] : fallback;
+      const first = (str || "").split("//")[0].split("|")[0]?.trim() || "";
+      const m = first.match(/^([A-Ga-g][#b]?)/);
+      const norm = m ? normalizeNote(m[1]) : "";
+      return norm || fallback;
+    }
+
+    function cleanChordsForSuno(ch) {
+      return (ch || "").split("//")[0].trim();
+    }
+
+    function shiftSingleChord(token, step) {
+      const t = token.trim();
+      if (!t) return t;
+      // Tangani slash chord seperti D/F# atau G/B
+      if (t.includes("/")) {
+        const [main, bass] = t.split("/");
+        return `${shiftSingleChord(main, step)}/${shiftSingleChord(bass, step)}`;
+      }
+      const m = t.match(/^([A-Ga-g][#b]?)(.*)$/);
+      if (!m) return t;
+      const norm = normalizeNote(m[1]);
+      const idx = NOTES.indexOf(norm);
+      if (idx < 0) return t;
+      return NOTES[(idx + step + 12) % 12] + m[2];
+    }
+
+    function shiftChord(ch, step) {
+      if (!step) return ch;
+      const [chordPart, notePart] = (ch || "").split("//");
+      const shifted = chordPart.split("|").map(part => shiftSingleChord(part, step)).join(" | ");
+      return notePart ? `${shifted} //${notePart}` : shifted;
     }
 
     function parseChordInput(chordStr, fallbackRoot = "A") {
-      const raw = (chordStr || "").trim();
+      const raw = cleanChordsForSuno(chordStr);
       const first = raw.split("|")[0]?.trim() || "";
-      const m = first.match(/^([A-G]#?)(.*)$/);
-      const root = m && NOTES.includes(m[1]) ? m[1] : fallbackRoot;
+      const m = first.match(/^([A-Ga-g][#b]?)(.*)$/);
+      const root = (m && normalizeNote(m[1])) || fallbackRoot;
       const qual = (m?.[2] || "").trim();
 
       let kind = "minor";
@@ -433,16 +490,16 @@
       else if (/sus/i.test(qual)) kind = "sus";
       else if (/^m(?!aj)/i.test(qual)) kind = "minor";
 
-      const isSingle = Boolean(first) && !raw.includes("|") && !raw.includes("//");
+      const isSingle = Boolean(first) && !raw.includes("|");
       return { root, kind, isSingle };
     }
 
     function buildBarRecommendations(root, kind, bars = 4) {
-      const i = NOTES.indexOf(root);
+      const i = NOTES.indexOf(normalizeNote(root) || root);
       if (i < 0) return [];
       const noteAt = (semi) => NOTES[(i + semi + 12) % 12];
       const tokens = {
-        "{R}": root,
+        "{R}": NOTES[i],
         "{2}": noteAt(2),
         "{3}": noteAt(3),
         "{4}": noteAt(5),
@@ -494,6 +551,7 @@
       return {
         activeId: "song-a",
         mode: "A",
+        liftSteps: 2,
         hideAI: false,
         trackPrefix: "Track",
         songs: [
@@ -523,7 +581,12 @@
               makeBlock("Outro", { tag: "fade on riff", chords: "Cm | Ab" })
             ]
           },
-          { id: "song-b", title: "Static Pulse", bpm: "104 BPM", key: "Em", style: baseStyle, blocks: blocksFromForm("IVCO") },
+          { id: "song-b", title: "Static Pulse", bpm: "104 BPM", key: "Em", style: baseStyle, blocks: [
+            makeBlock("Intro", { tag: "2x, clean arpeggio -> riff", chords: "Em | C | G | D" }),
+            makeBlock("Verse", { vocal: "Mike Shinoda (Linkin Park)", mood: "Raw", tag: "dry snare, stop-start riffs", chords: "Em | C | G | D" }),
+            makeBlock("Chorus", { vocal: "Scott Stapp (Creed)", mood: "Aggressive", tag: "full drums, open chords", chords: "C | G | D | Em" }),
+            makeBlock("Outro", { tag: "fade on riff", chords: "Em | C" })
+          ]},
           { id: "song-c", title: "Wounds in the Silence", bpm: "100 BPM", key: "Am", style: baseStyle, blocks: blocksFromForm("IVCVCO") },
           { id: "song-d", title: "ALIVE Final", bpm: "102 BPM", key: "Dm", style: baseStyle, blocks: blocksFromForm("IVCBSCO") }
         ]
@@ -790,18 +853,6 @@
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopover(); });
 
-    function shiftChord(ch, step) {
-      if (!step) return ch;
-      return ch.split("|").map(part => {
-        const t = part.trim();
-        const m = t.match(/^([A-G]#?)(.*)$/);
-        if (!m) return t;
-        const i = NOTES.indexOf(m[1]);
-        if (i < 0) return t;
-        return NOTES[(i + step + 12) % 12] + m[2];
-      }).join(" | ");
-    }
-
     function currentSong() {
       return state.songs.find(s => s.id === state.activeId) || state.songs[0];
     }
@@ -829,6 +880,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.songs) && parsed.songs.length) {
             state = { ...defaultState(), ...parsed };
+            state.liftSteps = [1, 2, 3].includes(Number(state.liftSteps)) ? Number(state.liftSteps) : 2;
             state.songs.forEach(s => {
               s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b));
             });
@@ -847,6 +899,10 @@
       $("style").value = s.style || "";
       $("mode-a").className = state.mode === "A" ? "red" : "";
       $("mode-b").className = state.mode === "B" ? "red" : "";
+      $("lift-row").style.display = state.mode === "B" ? "flex" : "none";
+      document.querySelectorAll(".lift-pill").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.lift) === Number(state.liftSteps));
+      });
       $("btn-toggle-ai").textContent = state.hideAI ? "Tampilkan AI" : "Sembunyikan AI";
       renderFormPills();
       renderSongTabs();
@@ -1024,7 +1080,7 @@
           const prompt = [
             `Buatkan/perbaiki lirik untuk blok ${i + 1}. ${b.type} lagu "${s.title}" (${trackLabel(currentIndex())}, ${s.bpm}, Key ${s.key}, Form ${formFromBlocks(s.blocks)}).`,
             `Style: ${s.style}`,
-            `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${b.chords}`,
+            `Vocal: ${b.vocal} | Mood: ${b.mood} | Chords: ${cleanChordsForSuno(b.chords)}`,
             b.lyrics.trim() ? `Draft saat ini:\n${b.lyrics.trim()}` : "Belum ada draft."
           ].join("\n");
           copy(prompt, `Prompt AI ${b.type} tersalin`);
@@ -1053,22 +1109,64 @@
       });
     }
 
+    function updateKeySyncBadge(s) {
+      const badge = $("key-sync-badge");
+      const songRoot = detectRoot(s.key, "");
+      if (!songRoot) {
+        badge.className = "badge warn";
+        badge.textContent = "Key kosong";
+        return;
+      }
+      const keyIdx = NOTES.indexOf(songRoot);
+      const isMinor = /m(?!aj)/i.test(s.key || "");
+      // Derajat diatonis kasar dalam semitone relatif root lagu
+      const allowedOffsets = isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+      const allowed = new Set(allowedOffsets.map(o => NOTES[(keyIdx + o) % 12]));
+
+      const checkBlocks = s.blocks.filter(b => ["Intro", "Verse", "Chorus"].includes(b.type));
+      let mismatches = [];
+      checkBlocks.forEach(b => {
+        const clean = cleanChordsForSuno(b.chords);
+        clean.split("|").forEach(tok => {
+          const base = tok.trim().split("/")[0];
+          const m = base.match(/^([A-Ga-g][#b]?)/);
+          if (m) {
+            const norm = normalizeNote(m[1]);
+            if (norm && !allowed.has(norm)) mismatches.push(`${b.type}:${base}`);
+          }
+        });
+      });
+
+      if (mismatches.length === 0) {
+        badge.className = "badge ok";
+        badge.textContent = `Key ${s.key}: Nyambung ✓`;
+      } else {
+        badge.className = "badge warn";
+        badge.textContent = `Cek Key (${mismatches[0]}) ⚠`;
+        badge.title = `Akor di luar keluarga ${s.key}: ${[...new Set(mismatches)].join(", ")}`;
+      }
+    }
+
     function renderOut() {
       const s = currentSong();
+      updateKeySyncBadge(s);
+
       const styleBase = [s.style.trim(), s.bpm.trim(), s.key && `Key ${s.key.trim()}`].filter(Boolean).join(", ");
       const styleFinal = (state.mode === "B" ? `${styleBase}, explosive final lift, wider stereo` : styleBase).slice(0, 1000);
       $("out-style").value = styleFinal;
       $("style-len").textContent = `${styleFinal.length} / 1000`;
 
       const hitBleed = /\b(humming|hum|whisper|dj|scratch)\b/i.test(s.style);
-      $("bleed-warn").textContent = hitBleed ? "Peringatan: ada kata vokal/efek khusus di Style — bisa bocor ke vokal utama." : "";
+      $("bleed-warn").textContent = hitBleed ? "Ada kata vokal/efek di Style — hati-hati bocor ke vokal utama." : "";
 
       const lastChorusIdx = s.blocks.map(x => x.type).lastIndexOf("Chorus");
+      const liftSteps = Number(state.liftSteps) || 2;
       const lyricsOut = s.blocks.map((b, i) => {
         const isLastChorus = state.mode === "B" && b.type === "Chorus" && i === lastChorusIdx;
-        const ch = isLastChorus ? shiftChord(b.chords, 2) : b.chords;
+        const cleanCh = cleanChordsForSuno(b.chords);
+        const ch = isLastChorus ? shiftChord(cleanCh, liftSteps) : cleanCh;
         const vocalTag = b.type !== "Solo" && b.vocal && b.vocal !== "Default" ? b.vocal : "";
-        const meta = [vocalTag, b.tag, ch && `chords: ${ch}`, isLastChorus && "key lift +2"].filter(Boolean).join(" | ");
+        const meta = [vocalTag, b.tag, ch && `chords: ${ch}`, isLastChorus && `key lift +${liftSteps}`].filter(Boolean).join(" | ");
         const body = (b.lyrics || "").trim() || (b.type === "Solo" ? "(guitar solo / instrumental)" : "(instrumental)");
         return `[${b.type}${meta ? ` | ${meta}` : ""}]\n${body}`;
       }).join("\n\n");
@@ -1118,6 +1216,14 @@
     $("btn-toggle-ai").onclick = () => { state.hideAI = !state.hideAI; save(); syncUI(); };
     $("mode-a").onclick = () => { state.mode = "A"; save(); syncUI(); };
     $("mode-b").onclick = () => { state.mode = "B"; save(); syncUI(); };
+    document.querySelectorAll(".lift-pill").forEach(btn => {
+      btn.onclick = () => {
+        state.liftSteps = Number(btn.dataset.lift);
+        save();
+        syncUI();
+        toastMsg(`Take B lift: +${state.liftSteps} semitone`);
+      };
+    });
 
     $("btn-add-song").onclick = () => {
       const n = state.songs.length + 1;
@@ -1160,7 +1266,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beatdrenaline-studio-v2.9.json";
+      a.download = "beatdrenaline-studio-v3.0.json";
       a.click();
       URL.revokeObjectURL(url);
     };
