@@ -189,6 +189,18 @@
   </header>
 
   <main class="wrap">
+    <section class="card" id="track-manager">
+      <div class="block-head">
+        <h2 style="margin:0;">Track List (<span id="track-count">0</span>)</h2>
+        <div class="row">
+          <button type="button" id="btn-add-track" class="primary">+ Track</button>
+          <button type="button" id="btn-dup-track">Duplikat Track</button>
+          <button type="button" id="btn-del-track" class="danger">Hapus Track</button>
+        </div>
+      </div>
+      <div id="track-tabs" class="chips"></div>
+    </section>
+
     <section class="card">
       <h2>Track & Form DNA</h2>
       <div class="grid-2">
@@ -391,19 +403,35 @@
       };
     }
 
-    function defaultState() {
+    function snapshotTrack(src = {}) {
       return {
+        id: src.id || ("trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5)),
+        title: src.title ?? "",
+        bpm: src.bpm ?? 110,
+        key: src.key ?? "A",
+        mode: src.mode ?? "Minor",
+        form: src.form ?? "IVCBSCO",
+        take: src.take ?? "A",
+        stylePrompt: src.stylePrompt ?? DEFAULT_PRESETS[0].style,
+        activePresetId: src.activePresetId ?? DEFAULT_PRESETS[0].id,
+        blocks: Array.isArray(src.blocks) && src.blocks.length
+          ? src.blocks.map(b => ({ ...b }))
+          : formToTypes(src.form || "IVCBSCO").map((t, i) => makeBlock(t, i, false))
+      };
+    }
+
+    function defaultState() {
+      const first = snapshotTrack({
+        id: "trk-1",
         title: "Brand New Day",
-        bpm: 110,
-        key: "A",
-        mode: "Minor",
-        form: "IVCBSCO",
-        take: "A",
-        stylePrompt: DEFAULT_PRESETS[0].style,
-        activePresetId: DEFAULT_PRESETS[0].id,
-        customPresets: DEFAULT_PRESETS.map(p => ({ ...p })),
-        customVocals: [],
         blocks: formToTypes("IVCBSCO").map((t, i) => makeBlock(t, i, false))
+      });
+      return {
+        ...first,
+        activeTrackId: first.id,
+        tracks: [first],
+        customPresets: DEFAULT_PRESETS.map(p => ({ ...p })),
+        customVocals: []
       };
     }
 
@@ -413,12 +441,19 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
+        const rawTracks = Array.isArray(parsed.tracks) && parsed.tracks.length
+          ? parsed.tracks.map(t => snapshotTrack(t))
+          : [snapshotTrack({ ...base, ...parsed, id: parsed.activeTrackId || "trk-1" })];
+        const activeTrack = rawTracks.find(t => t.id === parsed.activeTrackId) || rawTracks[0];
         return {
           ...base,
           ...parsed,
+          ...activeTrack,
+          activeTrackId: activeTrack.id,
+          tracks: rawTracks,
           customPresets: Array.isArray(parsed.customPresets) && parsed.customPresets.length ? parsed.customPresets : base.customPresets,
           customVocals: Array.isArray(parsed.customVocals) ? parsed.customVocals : [],
-          blocks: Array.isArray(parsed.blocks) && parsed.blocks.length ? parsed.blocks : base.blocks
+          blocks: activeTrack.blocks.map(b => ({ ...b }))
         };
       } catch {
         return defaultState();
@@ -426,7 +461,22 @@
     }
 
     let state = loadState();
-    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    let isSyncing = false;
+
+    function syncActiveTrackToList() {
+      state.tracks = state.tracks || [];
+      const snap = snapshotTrack({ ...state, id: state.activeTrackId || "trk-1" });
+      state.activeTrackId = snap.id;
+      const idx = state.tracks.findIndex(t => t.id === snap.id);
+      if (idx === -1) state.tracks.push(snap);
+      else state.tracks[idx] = snap;
+    }
+
+    function save() {
+      syncActiveTrackToList();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderTracks();
+    }
 
     function toastMsg(msg) {
       const t = $("toast");
@@ -534,6 +584,39 @@
         `Draft:\n${(b.lyrics || "").trim()}`,
         `Perbaiki/perkuat lirik blok ini dengan sahutan ( ... ) yang konsisten.`
       ].join("\n");
+    }
+
+    function renderTracks() {
+      const tracks = state.tracks || [];
+      $("track-count").textContent = tracks.length;
+      const box = $("track-tabs");
+      box.innerHTML = "";
+      tracks.forEach((t, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (t.id === state.activeTrackId ? " active" : "");
+        btn.textContent = `${i + 1}. ${t.title || "(Tanpa Judul)"}`;
+        btn.onclick = () => switchTrack(t.id);
+        box.appendChild(btn);
+      });
+    }
+
+    function switchTrack(id) {
+      syncActiveTrackToList();
+      const target = (state.tracks || []).find(t => t.id === id);
+      if (!target) return;
+      state.activeTrackId = target.id;
+      state.title = target.title;
+      state.bpm = target.bpm;
+      state.key = target.key;
+      state.mode = target.mode;
+      state.form = target.form;
+      state.take = target.take;
+      state.stylePrompt = target.stylePrompt;
+      state.activePresetId = target.activePresetId;
+      state.blocks = target.blocks.map(b => ({ ...b }));
+      save();
+      syncUI();
     }
 
     function renderPresets() {
@@ -691,7 +774,7 @@
           const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default");
           b.vocal = pick(pool.length ? pool : vocals);
           b.mood = pick(MOODS.filter(Boolean));
-          b.tag = pick(tagOptions.filter(Boolean));
+          b.tag = pick((TAG_PRESETS[b.type] || TAG_PRESETS.Verse).filter(Boolean));
           save(); renderBlocks(); renderOutput(); toastMsg(`Random ${b.type}`);
         };
 
@@ -724,6 +807,7 @@
     }
 
     function syncUI() {
+      isSyncing = true;
       $("track-title").value = state.title ?? "";
       const bpmSel = $("track-bpm");
       const opts = BPM_PRESETS.includes(Number(state.bpm)) ? BPM_PRESETS : [...BPM_PRESETS, Number(state.bpm)].sort((a,b) => a-b);
@@ -736,16 +820,58 @@
       $("preset-name").value = active ? active.name : "";
       $("take-a").classList.toggle("active", state.take === "A");
       $("take-b").classList.toggle("active", state.take === "B");
-      renderPresets(); renderBlocks(); renderOutput();
+      renderTracks(); renderPresets(); renderBlocks(); renderOutput();
+      isSyncing = false;
     }
 
-    $("track-title").oninput = e => { state.title = e.target.value; save(); };
-    $("track-bpm").onchange = e => { state.bpm = Number(e.target.value) || 110; save(); };
+    $("btn-add-track").onclick = () => {
+      syncActiveTrackToList();
+      const n = (state.tracks || []).length + 1;
+      const fresh = snapshotTrack({
+        id: "trk-" + Date.now(),
+        title: `Track ${n}`,
+        bpm: state.bpm,
+        key: state.key,
+        mode: state.mode,
+        form: state.form,
+        take: state.take,
+        stylePrompt: state.stylePrompt,
+        activePresetId: state.activePresetId,
+        blocks: formToTypes(state.form).map((t, i) => makeBlock(t, i, true))
+      });
+      state.tracks.push(fresh);
+      switchTrack(fresh.id);
+      toastMsg(`Track ${n} ditambahkan`);
+    };
+
+    $("btn-dup-track").onclick = () => {
+      syncActiveTrackToList();
+      const copy = snapshotTrack({
+        ...state,
+        id: "trk-" + Date.now(),
+        title: `${state.title || "Track"} (Copy)`
+      });
+      state.tracks.push(copy);
+      switchTrack(copy.id);
+      toastMsg("Track diduplikat");
+    };
+
+    $("btn-del-track").onclick = () => {
+      if ((state.tracks || []).length <= 1) return toastMsg("Minimal 1 track");
+      state.tracks = state.tracks.filter(t => t.id !== state.activeTrackId);
+      const next = state.tracks[0];
+      state.activeTrackId = next.id;
+      switchTrack(next.id);
+      toastMsg("Track dihapus");
+    };
+
+    $("track-title").oninput = e => { if (isSyncing) return; state.title = e.target.value; save(); };
+    $("track-bpm").onchange = e => { if (isSyncing) return; state.bpm = Number(e.target.value) || 110; save(); };
     $("bpm-minus").onclick = () => { state.bpm = Math.max(60, (Number(state.bpm) || 110) - 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
     $("bpm-plus").onclick = () => { state.bpm = Math.min(200, (Number(state.bpm) || 110) + 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
-    $("track-key").onchange = e => { state.key = e.target.value; save(); };
-    $("track-mode").onchange = e => { state.mode = e.target.value; save(); renderBlocks(); renderOutput(); };
-    $("track-form").onchange = e => { state.form = e.target.value; save(); };
+    $("track-key").onchange = e => { if (isSyncing) return; state.key = e.target.value; save(); };
+    $("track-mode").onchange = e => { if (isSyncing) return; state.mode = e.target.value; save(); renderBlocks(); renderOutput(); };
+    $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); };
 
     $("btn-build-form").onclick = () => {
       state.blocks = formToTypes(state.form).map((t, i) => makeBlock(t, i, false));
@@ -812,7 +938,7 @@
       toastMsg("Hasil AI diterapkan");
     };
 
-    $("style-prompt").oninput = e => { state.stylePrompt = e.target.value; save(); renderOutput(); };
+    $("style-prompt").oninput = e => { if (isSyncing) return; state.stylePrompt = e.target.value; save(); renderOutput(); };
     $("btn-new-preset").onclick = () => {
       $("preset-name").value = "";
       $("style-prompt").value = "";
@@ -868,6 +994,7 @@
     $("btn-copy-lyrics").onclick = () => { navigator.clipboard?.writeText($("out-lyrics").value); toastMsg("Lyrics disalin"); };
 
     $("btn-export").onclick = () => {
+      syncActiveTrackToList();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -882,7 +1009,20 @@
         const base = defaultState();
         const mergedVocals = [...new Set([...(state.customVocals || []), ...(data.customVocals || [])])];
         const mergedPresets = data.customPresets?.length ? data.customPresets : state.customPresets;
-        state = { ...base, ...data, customVocals: mergedVocals, customPresets: mergedPresets };
+        const importedTracks = Array.isArray(data.tracks) && data.tracks.length
+          ? data.tracks.map(t => snapshotTrack(t))
+          : [snapshotTrack({ ...base, ...data, id: data.activeTrackId || "trk-1" })];
+        const activeTrack = importedTracks.find(t => t.id === data.activeTrackId) || importedTracks[0];
+        state = {
+          ...base,
+          ...data,
+          ...activeTrack,
+          activeTrackId: activeTrack.id,
+          tracks: importedTracks,
+          customVocals: mergedVocals,
+          customPresets: mergedPresets,
+          blocks: activeTrack.blocks.map(b => ({ ...b }))
+        };
         save(); syncUI(); toastMsg("JSON di-import");
       } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
@@ -894,7 +1034,7 @@
       save();
       renderBlocks();
       renderOutput();
-      toastMsg("Panel Blocks dikosongkan (Style & Vocal aman)");
+      toastMsg("Panel Blocks dikosongkan (Track, Style & Vocal aman)");
     };
 
     syncUI();
