@@ -173,7 +173,7 @@
       color: var(--text);
       cursor: pointer;
     }
-    .tag-opt:hover { border-color: var(--accent); background: #0369a1; color: #fff; }
+    .tag-opt:hover, .tag-opt.active { border-color: var(--accent); background: #0369a1; color: #fff; }
     .block-paste {
       display: none;
       margin-top: 4px;
@@ -419,6 +419,9 @@
     const MOODS = ["", "Dark", "Raw", "Aggressive", "Emotional", "Defiant"];
     const BASE_VOCALS = [
       "Default",
+      "Mike Shinoda-style rhythmic rap",
+      "Low relaxed Scott Stapp-style baritone",
+      "Chester-style raspy high baritone belt",
       "Scott Stapp (Creed)",
       "Mike Shinoda (Linkin Park)",
       "Fred Durst (Limp Bizkit)",
@@ -430,40 +433,116 @@
       "Straight Baritone Belt (No Runs)"
     ];
 
+    const VOCAL_ID = "Mike Shinoda-style rhythmic rap, low relaxed Scott Stapp-style baritone, Chester-style raspy high baritone belt, minimal vibrato, no vocal runs";
+    const ARR_ID = "stop-start overdrive riffs, clean add9 guitar accents, intricate drum fills, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals, Key Am";
+
     const DEFAULT_PRESETS = [
       {
         id: "preset-1",
-        name: "Dual Contrast Anti-Melisma",
-        style: "Dual Vocal Contrast, Call-and-Response Vocals, Tight Rhythmic Rap Verses, Straight Gritty Baritone Belt Chorus, Raspy Fry Scream Accents, No Vocal Runs, No Melisma, Minimal Vibrato, Solo Drum Intro Showcase, Intricate Drum Fills, Catchy Clean Guitar Plucked Hook With Delay, Stop-Start Overdrive Distortion Pre-Chorus, Clean Add9 Guitar Accents, Instrumental DJ Turntable Effects Only, No DJ Vocals"
+        name: "BeaTDrenaline Master (ALIVE)",
+        style: `${VOCAL_ID}, ${ARR_ID}, Dual Vocal Contrast, Call-and-Response Vocals, No Vocal Runs, No Melisma, Minimal Vibrato`
       },
       {
         id: "preset-2",
         name: "Nu-Metal DJ Scratch",
-        style: "Nu-Metal Rap-Rock, Tight Rhythmic Rap, Heavy Baritone Chorus, Turntable Scratch Accents, Dry Snare, Stop-Start Riffing, Minimal Vibrato, No Melisma, No DJ Vocals"
+        style: `Nu-Metal Rap-Rock, ${VOCAL_ID}, ${ARR_ID}, Dry Snare, No DJ Vocals`
       },
       {
         id: "preset-3",
         name: "Post-Grunge Tension Lift",
-        style: "Post-Grunge Alt-Rock, Gritty Baritone Tension Lift, Sustained Chest Belt, Clean Add9 Guitar Accents, Dynamic Drum Fills, Straight Pitch, No Vocal Runs"
+        style: `Post-Grunge Alt-Rock, low relaxed Scott Stapp-style baritone, Chester-style raspy high baritone belt, clean add9 guitar accents, intricate drum fills, minimal vibrato, no vocal runs`
       }
     ];
 
-    const ONE_CLICK_PRESETS = {
-      Intro:  { vocal: "Default", mood: "Dark", tag: "2x, clean arpeggio -> riff", tag2: "start-stop drive distorsi guitar" },
-      Verse:  { vocal: "Call & Response (Mike -> Scott)", mood: "Raw", tag: "dry snare, stop-start riffs", tag2: "start-stop drive distorsi guitar" },
-      Chorus: { vocal: "Straight Baritone Belt (No Runs)", mood: "Aggressive", tag: "straight gritty baritone belt, no melisma, full drums", tag2: "" },
-      Bridge: { vocal: "Tension Lift Bariton Gritty", mood: "Emotional", tag: "gritty baritone tension lift, sustained chest belt, no melisma", tag2: "start-stop drive distorsi guitar" },
-      Solo:   { vocal: "Default", mood: "Dark", tag: "guitar lead, melodic bend, tight drums", tag2: "start-stop drive distorsi guitar" },
-      Outro:  { vocal: "Fred Durst (Limp Bizkit)", mood: "Defiant", tag: "fade on riff", tag2: "start-stop drive distorsi guitar" }
+    const TAG_1_PRESETS = {
+      Intro: [
+        "",
+        `2x, clean arpeggio -> riff, minimal vibrato, no vocal runs`,
+        `solo drum intro showcase, tight snare, no vocal runs`,
+        `clean guitar hook, delayed pulse, minimal vibrato`,
+        `low relaxed Scott Stapp-style baritone cue, no vocal runs`
+      ],
+      Verse: [
+        "",
+        `Mike Shinoda-style rhythmic rap, muted palm chugs, no vocal runs`,
+        `call-and-response, dry rap answers, low relaxed Scott Stapp-style baritone`,
+        `half-time rap groove, spacious phrasing, minimal vibrato`,
+        `Mike Shinoda-style rhythmic rap, minimal vibrato, no vocal runs`
+      ],
+      Chorus: [
+        "",
+        `Chester-style raspy high baritone belt, minimal vibrato, no vocal runs`,
+        `straight gritty baritone belt, no melisma, minimal vibrato`,
+        `anthem chest belt, steady pitch, no vocal runs`,
+        `gritty baritone belt, tight backing chant, minimal vibrato`
+      ],
+      Bridge: [
+        "",
+        `Chester-style raspy high baritone belt, sustained chest belt, no vocal runs`,
+        `gritty baritone tension lift, sustained chest belt, no melisma`,
+        `raspy fry scream climax, tight drum cutoff, no vocal runs`,
+        `call-and-response buildup, snare roll, minimal vibrato`
+      ],
+      Solo: [
+        "",
+        `guitar lead, melodic bend, tight drums, no vocal runs`,
+        `melodic solo, clean delay tail, minimal vibrato`,
+        `low relaxed Scott Stapp-style baritone accents, no vocal runs`
+      ],
+      Outro: [
+        "",
+        `fade on riff, minimal vibrato, no vocal runs`,
+        `hard stop on final chord, no vocal runs`,
+        `Chester-style raspy high baritone belt cutoff, no vocal runs`
+      ]
     };
 
-    const TAG_PRESETS = {
-      Intro:  ["", "2x, clean arpeggio -> riff", "start-stop drive distorsi guitar", "solo drum intro showcase, tight snare", "dj turntable scratch riser", "clean guitar hook, delayed pulse"],
-      Verse:  ["", "call-and-response, dry rap answers, gritty baritone", "start-stop drive distorsi guitar", "dry snare, stop-start riffs", "tight rhythmic rap, muted palm chugs", "half-time rap groove, spacious phrasing"],
-      Chorus: ["", "straight gritty baritone belt, no melisma, minimal vibrato", "start-stop drive distorsi guitar", "full drums, open chords, hard cutoff", "anthem chest belt, steady pitch", "gritty baritone belt, tight backing chant"],
-      Bridge: ["", "gritty baritone tension lift, sustained chest belt, no melisma", "start-stop drive distorsi guitar", "raspy fry scream climax, tight drum cutoff", "tension drop, half-time drums", "call-and-response buildup, snare roll"],
-      Solo:   ["", "guitar lead, melodic bend, tight drums", "start-stop drive distorsi guitar", "turntable scratch accents, octave riff", "melodic solo, clean delay tail"],
-      Outro:  ["", "fade on riff", "start-stop drive distorsi guitar", "hard stop on final chord", "sustained feedback, drum cutoff"]
+    const TAG_2_PRESETS = {
+      Intro: [
+        "",
+        `stop-start overdrive riffs, clean add9 guitar accents, instrumental DJ turntable scratches only, no DJ vocals, Key Am`,
+        `dj turntable scratch riser, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals`,
+        `intricate drum fills, clean add9 guitar accents, Key Am`
+      ],
+      Verse: [
+        "",
+        `stop-start overdrive riffs, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals, Key Am`,
+        `dry snare, stop-start riffs, intricate drum fills, Key Am`,
+        `clean add9 guitar accents, punchy low-end, no DJ vocals`
+      ],
+      Chorus: [
+        "",
+        `stop-start overdrive riffs, intricate drum fills, punchy low-end, Key Am`,
+        `full drums, open chords, hard cutoff, stop-start overdrive riffs`,
+        `intricate drum fills, instrumental DJ turntable scratches only, no DJ vocals, Key Am`
+      ],
+      Bridge: [
+        "",
+        `tension drop, half-time drums, stop-start overdrive riffs, Key Am`,
+        `stop-start overdrive riffs, intricate drum fills, punchy low-end`,
+        `clean add9 guitar accents, instrumental DJ turntable scratches only, no DJ vocals, Key Am`
+      ],
+      Solo: [
+        "",
+        `turntable scratch accents, octave riff, stop-start overdrive riffs, Key Am`,
+        `stop-start overdrive riffs, intricate drum fills, punchy low-end`,
+        `instrumental DJ turntable scratches only, no DJ vocals, Key Am`
+      ],
+      Outro: [
+        "",
+        `sustained feedback, drum cutoff, stop-start overdrive riffs, Key Am`,
+        `stop-start overdrive riffs, instrumental DJ turntable scratches only, no DJ vocals, Key Am`,
+        `intricate drum fills, punchy low-end, hard stop`
+      ]
+    };
+
+    const ONE_CLICK_PRESETS = {
+      Intro:  { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Intro[1], tag2: TAG_2_PRESETS.Intro[1] },
+      Verse:  { vocal: "Mike Shinoda-style rhythmic rap", mood: "Raw", tag: TAG_1_PRESETS.Verse[1], tag2: TAG_2_PRESETS.Verse[1] },
+      Chorus: { vocal: "Chester-style raspy high baritone belt", mood: "Aggressive", tag: TAG_1_PRESETS.Chorus[1], tag2: TAG_2_PRESETS.Chorus[1] },
+      Bridge: { vocal: "Chester-style raspy high baritone belt", mood: "Emotional", tag: TAG_1_PRESETS.Bridge[1], tag2: TAG_2_PRESETS.Bridge[1] },
+      Solo:   { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Solo[1], tag2: TAG_2_PRESETS.Solo[1] },
+      Outro:  { vocal: "Low relaxed Scott Stapp-style baritone", mood: "Defiant", tag: TAG_1_PRESETS.Outro[1], tag2: TAG_2_PRESETS.Outro[1] }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -483,17 +562,17 @@
       const p = ONE_CLICK_PRESETS[type] || ONE_CLICK_PRESETS.Verse;
       const defaultChords = {
         Intro: "Am | F | C | G",
-        Verse: "A#m | G | C# | A",
-        Chorus: "A5 | F#5 | C5 | G#5",
-        Bridge: "Am | F# | C | G#",
-        Solo: "Am | G# | F# | G# | Dm | C | F# | E",
-        Outro: "A5 | F#5 | C5 | G#5"
+        Verse: "Am | F | C | G",
+        Chorus: "Am | F | C | G",
+        Bridge: "Am | F | Dm | E",
+        Solo: "Am | G | F | G | Dm | C | F | E",
+        Outro: "Am | F | C | Am"
       };
       const defaultLyrics = {
-        Intro: "(instrumental / drum intro & clean guitar hook)",
-        Verse: "Heavy in the wire, counting every scar (hold the line)\nClocking every heartbeat, wondering who we are (never fold)",
-        Chorus: "Brand new day, rip the chains apart (rip it down)\nStand on the edge with a hammer in my heart (hold the ground)",
-        Bridge: "Every scar is pulling tighter in the dark (hold it)\nStill a bariton waiting for the spark (NO MORE)",
+        Intro: "(instrumental / drum intro & clean add9 guitar hook)",
+        Verse: "Heavy in the wire, counting every scar\nClocking every heartbeat, locked in the dark",
+        Chorus: "Brand new day, rip the chains apart\nStand on the edge with a hammer in my heart",
+        Bridge: "Every scar is pulling tighter in the dark\nStill a baritone waiting for the spark",
         Solo: "(instrumental / guitar lead, melodic bend, tight drums)",
         Outro: "Brand new day, burning down the page."
       };
@@ -687,9 +766,9 @@
     }
 
     function vocalCue(vocal) {
-      if (vocal === "Call & Response (Mike -> Scott)") return "call-and-response, dry rap lead, gritty baritone answers";
-      if (vocal === "Call & Response (Scott -> Mike)") return "call-and-response, baritone lead, tight rap answers";
-      if (vocal === "Chester Fry Scream (Climax)") return "raspy fry scream climax, gritty chest edge";
+      if (vocal === "Call & Response (Mike -> Scott)") return "call-and-response, dry rap lead, gritty baritone answers, no vocal runs";
+      if (vocal === "Call & Response (Scott -> Mike)") return "call-and-response, baritone lead, tight rap answers, no vocal runs";
+      if (vocal === "Chester Fry Scream (Climax)") return "raspy fry scream climax, gritty chest edge, no vocal runs";
       if (vocal === "Tension Lift Bariton Gritty") return "gritty baritone tension lift, sustained chest belt, no melisma";
       if (vocal === "Straight Baritone Belt (No Runs)") return "straight gritty baritone belt, steady pitch, no melisma";
       return vocal;
@@ -698,15 +777,11 @@
     function vocalPromptRule(vocal) {
       const v = String(vocal || "Default");
       if (/call\s*&\s*response|sahutan|call/i.test(v)) {
-        return `Buat/perbaiki lirik blok ini dengan sahutan ( ... ) pendek yang konsisten sesuai arah ${v} (kontras rap vs vokal utama).`;
+        return `Buat/perbaiki lirik blok ini dengan sahutan ( ... ) pendek yang konsisten sesuai arah ${v} (kontras rap vs vokal utama), tanpa melisma/runs.`;
       }
-      if (/mike shinoda/i.test(v)) return "Buat/perbaiki lirik blok ini dengan gaya rhythmic rap rapat, artikulasi tajam, tanpa sahutan ( ... ) berlebih.";
-      if (/fred durst/i.test(v)) return "Buat/perbaiki lirik blok ini dengan gaya rap-rock swagger, punchline pendek, tanpa sahutan ( ... ).";
-      if (/anne-marie/i.test(v)) return "Buat/perbaiki lirik blok ini dengan hook pop yang ringan dan catchy, tanpa sahutan ( ... ).";
-      if (/chester|fry scream/i.test(v)) return "Buat/perbaiki lirik blok ini untuk klimaks fry scream yang mentah dan padat, tanpa sahutan ( ... ).";
-      if (/tension lift/i.test(v)) return "Buat/perbaiki lirik blok ini dengan eskalasi emosi menuju lift baritone yang kuat, tanpa sahutan ( ... ).";
-      if (/straight baritone/i.test(v)) return "Buat/perbaiki lirik blok ini dengan frasa lugas untuk chest belt steady pitch (no melisma, no runs), tanpa sahutan ( ... ).";
-      if (/scott stapp/i.test(v)) return "Buat/perbaiki lirik blok ini dengan nuansa gritty baritone emosional khas post-grunge, tanpa sahutan ( ... ).";
+      if (/mike shinoda|rhythmic rap/i.test(v)) return "Buat/perbaiki lirik blok ini dengan gaya rhythmic rap rapat, artikulasi tajam, tanpa sahutan ( ... ) berlebih.";
+      if (/chester|fry scream|high baritone belt/i.test(v)) return "Buat/perbaiki lirik blok ini untuk klimaks fry scream / belt tinggi yang mentah dan padat, tanpa sahutan ( ... ).";
+      if (/scott stapp|baritone/i.test(v)) return "Buat/perbaiki lirik blok ini dengan nuansa baritone rendah yang santai & ber-grit, tanpa sahutan ( ... ).";
       return "Buat/perbaiki lirik blok ini sesuai mood, chord, dan tag yang aktif tanpa memaksa sahutan ( ... ).";
     }
 
@@ -816,7 +891,17 @@
     }
 
     function mergedBlockTags(b) {
-      return [b.tag, b.tag2].map(x => (x || "").trim()).filter(Boolean).join(", ");
+      const seen = new Set();
+      return [b.tag, b.tag2]
+        .map(x => (x || "").trim())
+        .filter(Boolean)
+        .filter(t => {
+          const k = t.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .join(", ");
     }
 
     function buildBlockPrompt(b, i) {
@@ -890,9 +975,12 @@
         el.className = "block" + (b.collapsed ? " collapsed" : "");
         const vocalOpts = vocals.map(v => `<option value="${v.replace(/"/g, "&quot;")}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
         const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m === "" ? "— Kosong —" : m}</option>`).join("");
-        const tagOptions = TAG_PRESETS[b.type] || TAG_PRESETS.Verse;
-        const tagButtons1 = tagOptions.map(t => `<button type="button" class="tag-opt" data-tag="${t.replace(/"/g, "&quot;")}">${t === "" ? "— Kosong —" : t}</button>`).join("");
-        const tagButtons2 = tagOptions.map(t => `<button type="button" class="tag-opt" data-tag2="${t.replace(/"/g, "&quot;")}">${t === "" ? "— Kosong —" : t}</button>`).join("");
+        const tag1Opts = TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse;
+        const tag2Opts = TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse;
+        const cur1 = (b.tag || "").trim().toLowerCase();
+        const cur2 = (b.tag2 || "").trim().toLowerCase();
+        const tagButtons1 = tag1Opts.map(t => `<button type="button" class="tag-opt${t.toLowerCase() === cur1 ? " active" : ""}" data-tag="${t.replace(/"/g, "&quot;")}">${t === "" ? "— Kosong —" : t}</button>`).join("");
+        const tagButtons2 = tag2Opts.map(t => `<button type="button" class="tag-opt${t.toLowerCase() === cur2 ? " active" : ""}" data-tag2="${t.replace(/"/g, "&quot;")}">${t === "" ? "— Kosong —" : t}</button>`).join("");
         const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key || "A") === k ? "selected" : ""}>${k}</option>`).join("");
         const varOpts = CHORD_VARS.map(v => `<option value="${v}" ${(b.chordVar ?? "") === v ? "selected" : ""}>${v === "" ? "— Campuran —" : v}</option>`).join("");
         const barOpts = BAR_COUNTS.map(n => `<option value="${n}" ${Number(b.bars ?? 0) === n ? "selected" : ""}>${n === 0 ? "— Kosong —" : `${n} Bar`}</option>`).join("");
@@ -927,11 +1015,11 @@
             <div class="grid-2">
               <label>Vocal Mode <select data-field="vocal">${vocalOpts}</select></label>
               <label>Mood AI <select data-field="mood">${moodOpts}</select></label>
-              <label>Tag 1 / Mood (klik untuk pilih)
+              <label>Tag 1 — Vocal (klik untuk pilih)
                 <input data-field="tag" type="text" value="${(b.tag || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
                 <div class="tag-picker" data-picker="1">${tagButtons1}</div>
               </label>
-              <label>Tag 2 / Mood (klik untuk pilih)
+              <label>Tag 2 — Aransemen (klik untuk pilih)
                 <input data-field="tag2" type="text" value="${(b.tag2 || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
                 <div class="tag-picker" data-picker="2">${tagButtons2}</div>
               </label>
@@ -988,10 +1076,10 @@
         wirePicker(tagInput2, picker2);
 
         picker1.querySelectorAll(".tag-opt").forEach(btn => btn.addEventListener("click", () => {
-          b.tag = btn.dataset.tag; tagInput1.value = b.tag; picker1.classList.remove("open"); save(); renderOutput();
+          b.tag = btn.dataset.tag; tagInput1.value = b.tag; picker1.classList.remove("open"); save(); renderBlocks(); renderOutput();
         }));
         picker2.querySelectorAll(".tag-opt").forEach(btn => btn.addEventListener("click", () => {
-          b.tag2 = btn.dataset.tag2; tagInput2.value = b.tag2; picker2.classList.remove("open"); save(); renderOutput();
+          b.tag2 = btn.dataset.tag2; tagInput2.value = b.tag2; picker2.classList.remove("open"); save(); renderBlocks(); renderOutput();
         }));
 
         el.querySelectorAll("[data-field]").forEach(inp => inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => {
@@ -1030,8 +1118,9 @@
         el.querySelector('[data-act="random-set"]').onclick = () => {
           const pick = arr => arr[Math.floor(Math.random() * arr.length)];
           const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default");
-          const nonEmptyTags = tagOptions.filter(Boolean);
-          b.vocal = pick(pool.length ? pool : vocals); b.mood = pick(MOODS.filter(Boolean)); b.tag = pick(nonEmptyTags); b.tag2 = Math.random() > 0.4 ? pick(nonEmptyTags) : "";
+          const nonEmpty1 = tag1Opts.filter(Boolean);
+          const nonEmpty2 = tag2Opts.filter(Boolean);
+          b.vocal = pick(pool.length ? pool : vocals); b.mood = pick(MOODS.filter(Boolean)); b.tag = pick(nonEmpty1); b.tag2 = pick(nonEmpty2);
           save(); renderBlocks(); renderOutput();
         };
         el.querySelector('[data-act="up"]').onclick = () => { if (i > 0) { pushUndo("Geser blok ↑"); [state.blocks[i-1], state.blocks[i]] = [state.blocks[i], state.blocks[i-1]]; save(); renderBlocks(); renderOutput(); } };
@@ -1059,6 +1148,11 @@
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest('[data-field="tag"]') && !e.target.closest('[data-field="tag2"]') && !e.target.closest("[data-picker]")) {
+        document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open"));
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
         document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open"));
       }
     });
@@ -1126,7 +1220,12 @@
     $("btn-build-form").onclick = () => { const formToBuild = state.form || "IVCBSCO"; state.blocks = formToTypes(formToBuild).map((t, i) => makeBlock(t, i, false)); save(); renderBlocks(); renderOutput(); };
     $("btn-random-all").onclick = () => {
       const vocals = allVocals(); const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-      state.blocks.forEach(b => { const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default"); const nonEmptyTags = (TAG_PRESETS[b.type] || TAG_PRESETS.Verse).filter(Boolean); b.vocal = pick(pool.length ? pool : vocals); b.mood = pick(MOODS.filter(Boolean)); b.tag = pick(nonEmptyTags); b.tag2 = Math.random() > 0.4 ? pick(nonEmptyTags) : ""; });
+      state.blocks.forEach(b => {
+        const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default");
+        const nonEmpty1 = (TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse).filter(Boolean);
+        const nonEmpty2 = (TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse).filter(Boolean);
+        b.vocal = pick(pool.length ? pool : vocals); b.mood = pick(MOODS.filter(Boolean)); b.tag = pick(nonEmpty1); b.tag2 = pick(nonEmpty2);
+      });
       save(); renderBlocks(); renderOutput();
     };
 
