@@ -165,6 +165,13 @@
       display: grid;
       gap: 6px;
     }
+    .chord-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      justify-content: space-between;
+    }
     .rec-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -427,6 +434,7 @@
         chordRoot: "A",
         chordVar: empty ? "" : (type === "Chorus" ? "5" : "m"),
         bars: empty ? 0 : (type === "Solo" ? 8 : 4),
+        chordRot: 0,
         chords: empty ? "" : (defaultChords[type] || "Am | F | C | G"),
         lyrics: empty ? "" : (defaultLyrics[type] || "")
       };
@@ -444,7 +452,7 @@
         stylePrompt: src.stylePrompt ?? DEFAULT_PRESETS[0].style,
         activePresetId: src.activePresetId ?? DEFAULT_PRESETS[0].id,
         blocks: Array.isArray(src.blocks) && src.blocks.length
-          ? src.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "" }))
+          ? src.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }))
           : formToTypes(src.form || "IVCBSCO").map((t, i) => makeBlock(t, i, false))
       };
     }
@@ -482,7 +490,7 @@
           tracks: rawTracks,
           customPresets: Array.isArray(parsed.customPresets) && parsed.customPresets.length ? parsed.customPresets : base.customPresets,
           customVocals: Array.isArray(parsed.customVocals) ? parsed.customVocals : [],
-          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "" }))
+          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }))
         };
       } catch {
         return defaultState();
@@ -543,17 +551,34 @@
       });
     }
 
+    function rotateChordString(text, delta) {
+      const parts = (text || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (parts.length <= 1) return text;
+      const n = parts.length;
+      const shift = ((delta % n) + n) % n;
+      const rotated = [...parts.slice(n - shift), ...parts.slice(0, n - shift)];
+      return rotated.join(" | ");
+    }
+
+    function rotateArray(arr, delta) {
+      const n = arr.length;
+      if (n <= 1) return arr;
+      const shift = ((delta % n) + n) % n;
+      return [...arr.slice(n - shift), ...arr.slice(0, n - shift)];
+    }
+
     function fmtChord(root, v, fallback = "m") {
       const suffix = v || fallback;
       if (suffix === "maj") return root;
       return `${root}${suffix}`;
     }
 
-    function getChordRecommendations(root, mode, v, bars) {
+    function getChordRecommendations(root, mode, v, bars, rot = 0) {
       const count = Number(bars) || 4;
       const idx = KEYS.indexOf(root || "A");
       const n = (step) => KEYS[(idx + step + 120) % 12];
-      const isMaj = mode === "Major";
+      const majorVars = new Set(["maj", "maj7", "add9", "sus2", "sus4"]);
+      const isMaj = mode === "Major" || majorVars.has(v);
 
       const sets4 = isMaj
         ? [
@@ -598,10 +623,15 @@
           ];
 
       const bank = count === 8 ? sets8 : count === 6 ? sets6 : sets4;
-      return bank.map(item => ({
-        label: item.label,
-        chords: item.steps.map(s => fmtChord(n(s), v, isMaj ? "maj" : "m")).join(" | ")
-      }));
+      return bank.map(item => {
+        const steps = rotateArray(item.steps, rot);
+        const labelTokens = rotateArray(item.label.split(" - "), rot);
+        const label = labelTokens.length === item.steps.length ? labelTokens.join(" - ") : `${item.label} (rot ${rot})`;
+        return {
+          label,
+          chords: steps.map(s => fmtChord(n(s), v, isMaj ? "maj" : "m")).join(" | ")
+        };
+      });
     }
 
     function mergedBlockTags(b) {
@@ -649,7 +679,7 @@
       state.take = target.take;
       state.stylePrompt = target.stylePrompt;
       state.activePresetId = target.activePresetId;
-      state.blocks = target.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "" }));
+      state.blocks = target.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }));
       save();
       syncUI();
     }
@@ -690,7 +720,9 @@
         const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key || "A") === k ? "selected" : ""}>${k}</option>`).join("");
         const varOpts = CHORD_VARS.map(v => `<option value="${v}" ${(b.chordVar ?? "") === v ? "selected" : ""}>${v === "" ? "— Kosong —" : v}</option>`).join("");
         const barOpts = BAR_COUNTS.map(n => `<option value="${n}" ${Number(b.bars ?? 0) === n ? "selected" : ""}>${n === 0 ? "— Kosong —" : `${n} Bar`}</option>`).join("");
-        const recs = getChordRecommendations(b.chordRoot || state.key || "A", state.mode || "Minor", b.chordVar || "", b.bars || 4);
+        const effectiveBars = Number(b.bars) || 4;
+        const rot = Number(b.chordRot) || 0;
+        const recs = getChordRecommendations(b.chordRoot || state.key || "A", state.mode || "Minor", b.chordVar || "", effectiveBars, rot);
         const recButtons = recs.map(r => `<button type="button" class="rec-btn" data-rec="${r.chords.replace(/"/g, "&quot;")}"><strong>${r.label}</strong><br><span class="mono">${r.chords}</span></button>`).join("");
 
         el.innerHTML = `
@@ -724,7 +756,7 @@
               <input data-field="tag2" type="text" value="${(b.tag2 || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
               <div class="tag-picker" data-picker="2">${tagButtons2}</div>
             </label>
-            <label>Chords (${b.bars || 0} Bar)
+            <label>Chords (${b.bars ? `${b.bars} Bar` : "Ref 4 Bar"})
               <input data-field="chords" type="text" value="${(b.chords || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" />
             </label>
           </div>
@@ -733,6 +765,14 @@
               <label>Root <select data-c="root">${rootOpts}</select></label>
               <label>Variasi <select data-c="var">${varOpts}</select></label>
               <label>Jumlah Bar <select data-c="bars">${barOpts}</select></label>
+            </div>
+            <div class="chord-tools">
+              <span class="mono" style="color:var(--muted);">Putaran Chord (${effectiveBars} bar${rot ? `, rot ${rot}` : ""})</span>
+              <div class="row">
+                <button type="button" data-c-act="rot-left">Putar ↺</button>
+                <button type="button" data-c-act="rot-right">Putar ↻</button>
+                <button type="button" data-c-act="semi-up">+1 Nada</button>
+              </div>
             </div>
             <div class="rec-grid">${recButtons}</div>
           </div>
@@ -756,15 +796,15 @@
         const tagInput2 = el.querySelector('[data-field="tag2"]');
         const picker2 = el.querySelector('[data-picker="2"]');
 
-        const wirePicker = (inp, picker, field) => {
+        const wirePicker = (inp, picker) => {
           inp.addEventListener("focus", () => {
             document.querySelectorAll(".tag-picker.open").forEach(p => { if (p !== picker) p.classList.remove("open"); });
             picker.classList.add("open");
           });
           inp.addEventListener("click", () => picker.classList.add("open"));
         };
-        wirePicker(tagInput1, picker1, "tag");
-        wirePicker(tagInput2, picker2, "tag2");
+        wirePicker(tagInput1, picker1);
+        wirePicker(tagInput2, picker2);
 
         picker1.querySelectorAll(".tag-opt").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -795,6 +835,27 @@
         el.querySelector('[data-c="root"]').onchange = e => { b.chordRoot = e.target.value; save(); renderBlocks(); };
         el.querySelector('[data-c="var"]').onchange = e => { b.chordVar = e.target.value; save(); renderBlocks(); };
         el.querySelector('[data-c="bars"]').onchange = e => { b.bars = Number(e.target.value) || 0; save(); renderBlocks(); };
+
+        el.querySelector('[data-c-act="rot-left"]').onclick = () => {
+          b.chordRot = ((Number(b.chordRot) || 0) - 1 + 8) % 8;
+          if (b.chords) b.chords = rotateChordString(b.chords, -1);
+          save(); renderBlocks(); renderOutput();
+          toastMsg("Putaran chord ↺");
+        };
+        el.querySelector('[data-c-act="rot-right"]').onclick = () => {
+          b.chordRot = ((Number(b.chordRot) || 0) + 1) % 8;
+          if (b.chords) b.chords = rotateChordString(b.chords, 1);
+          save(); renderBlocks(); renderOutput();
+          toastMsg("Putaran chord ↻");
+        };
+        el.querySelector('[data-c-act="semi-up"]').onclick = () => {
+          const curIdx = KEYS.indexOf(b.chordRoot || state.key || "A");
+          b.chordRoot = KEYS[(curIdx + 1) % 12];
+          if (b.chords) b.chords = shiftChordText(b.chords, 1);
+          save(); renderBlocks(); renderOutput();
+          toastMsg(`Chord naik ke ${b.chordRoot}`);
+        };
+
         el.querySelectorAll(".rec-btn").forEach(btn => {
           btn.onclick = () => {
             b.chords = btn.dataset.rec;
@@ -1109,7 +1170,7 @@
           tracks: importedTracks,
           customVocals: mergedVocals,
           customPresets: mergedPresets,
-          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "" }))
+          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }))
         };
         save(); syncUI(); toastMsg("JSON di-import");
       } catch { toastMsg("JSON tidak valid"); }
