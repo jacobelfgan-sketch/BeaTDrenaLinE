@@ -556,6 +556,35 @@
       return vocal;
     }
 
+    function vocalPromptRule(vocal) {
+      const v = String(vocal || "Default");
+      if (/call\s*&\s*response|sahutan|call/i.test(v)) {
+        return `Buat/perbaiki lirik blok ini dengan sahutan ( ... ) pendek yang konsisten sesuai arah ${v} (kontras rap vs vokal utama).`;
+      }
+      if (/mike shinoda/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini dengan gaya rhythmic rap rapat, artikulasi tajam, tanpa sahutan ( ... ) berlebih.";
+      }
+      if (/fred durst/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini dengan gaya rap-rock swagger, punchline pendek, tanpa sahutan ( ... ).";
+      }
+      if (/anne-marie/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini dengan hook pop yang ringan dan catchy, tanpa sahutan ( ... ).";
+      }
+      if (/chester|fry scream/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini untuk klimaks fry scream yang mentah dan padat, tanpa sahutan ( ... ).";
+      }
+      if (/tension lift/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini dengan eskalasi emosi menuju lift baritone yang kuat, tanpa sahutan ( ... ).";
+      }
+      if (/straight baritone/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini dengan frasa lugas untuk chest belt steady pitch (no melisma, no runs), tanpa sahutan ( ... ).";
+      }
+      if (/scott stapp/i.test(v)) {
+        return "Buat/perbaiki lirik blok ini dengan nuansa gritty baritone emosional khas post-grunge, tanpa sahutan ( ... ).";
+      }
+      return "Buat/perbaiki lirik blok ini sesuai mood, chord, dan tag yang aktif tanpa memaksa sahutan ( ... ).";
+    }
+
     function shiftChordText(text, semitones) {
       return text.replace(/\b([A-G][#b]?)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?\b/g, (_, root, suffix = "") => {
         const norm = { Db:"C#", Eb:"D#", Gb:"F#", Ab:"G#", Bb:"A#" }[root] || root;
@@ -706,12 +735,13 @@
       const bpmText = state.bpm ? `${state.bpm} BPM` : "BPM kosong";
       const loop = Number(b.chordLoop) || 1;
       const chordMeta = `${b.bars || 0} bar${loop > 1 ? `, ${loop}x loop` : ""}`;
+      const draftText = (b.lyrics || "").trim() || "(kosong)";
       return [
         `Track: "${state.title || "(kosong)"}" | ${bpmText} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"}`,
         `Blok #${i + 1} [${b.type} | ${meta}]`,
         `Chords (${chordMeta}): ${b.chords || "-"}`,
-        `Draft:\n${(b.lyrics || "").trim()}`,
-        `Perbaiki/perkuat lirik blok ini dengan sahutan ( ... ) yang konsisten.`
+        `Draft:\n${draftText}`,
+        vocalPromptRule(b.vocal)
       ].join("\n");
     }
 
@@ -1142,14 +1172,17 @@
 
     $("btn-copy-prompt-ai").onclick = () => {
       const bpmText = state.bpm ? `${state.bpm} BPM` : "BPM kosong";
+      const blockRules = state.blocks
+        .map((b, i) => `${i + 1}. ${b.type} (${b.vocal}, ${b.mood || "kosong"}, Tags: ${mergedBlockTags(b) || "kosong"}, ${b.bars || 0} bar, ${Number(b.chordLoop) || 1}x loop, Chords: ${b.chords || "kosong"}) -> ${vocalPromptRule(b.vocal)}`)
+        .join("\n");
       const prompt = [
         `Track: "${state.title || "(kosong)"}" | ${bpmText} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"}`,
         `Style: ${$("out-style").value}`,
-        `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood || "kosong"}, Tags: ${mergedBlockTags(b) || "kosong"}, ${b.bars || 0} bar, ${Number(b.chordLoop) || 1}x loop, Chords: ${b.chords || "kosong"})`).join(" | ")}`,
-        `Perbaiki/lengkapi lirik per blok dengan tag [Intro]/[Verse]/[Chorus]/[Bridge]/[Solo]/[Outro] dan sahutan ( ... ) yang konsisten.`
+        `Blocks:\n${blockRules}`,
+        `Keluarkan hasil per blok dengan tag [Intro]/[Verse]/[Chorus]/[Bridge]/[Solo]/[Outro] siap paste.`
       ].join("\n");
       navigator.clipboard?.writeText(prompt);
-      toastMsg("Prompt AI disalin");
+      toastMsg("Prompt AI + aturan vokal disalin");
     };
 
     $("btn-toggle-paste-ai").onclick = () => {
