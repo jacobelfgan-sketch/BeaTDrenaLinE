@@ -52,7 +52,7 @@
     }
     .card h2 { margin: 0 0 8px; font-size: 13.5px; color: var(--accent); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 6px; }
     .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; align-items: start; }
     @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
     label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
@@ -434,6 +434,7 @@
         chordRoot: "A",
         chordVar: empty ? "" : (type === "Chorus" ? "5" : "m"),
         bars: empty ? 0 : (type === "Solo" ? 8 : 4),
+        chordLoop: 1,
         chordRot: 0,
         chords: empty ? "" : (defaultChords[type] || "Am | F | C | G"),
         lyrics: empty ? "" : (defaultLyrics[type] || "")
@@ -452,7 +453,7 @@
         stylePrompt: src.stylePrompt ?? DEFAULT_PRESETS[0].style,
         activePresetId: src.activePresetId ?? DEFAULT_PRESETS[0].id,
         blocks: Array.isArray(src.blocks) && src.blocks.length
-          ? src.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }))
+          ? src.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1 }))
           : formToTypes(src.form || "IVCBSCO").map((t, i) => makeBlock(t, i, false))
       };
     }
@@ -490,7 +491,7 @@
           tracks: rawTracks,
           customPresets: Array.isArray(parsed.customPresets) && parsed.customPresets.length ? parsed.customPresets : base.customPresets,
           customVocals: Array.isArray(parsed.customVocals) ? parsed.customVocals : [],
-          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }))
+          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1 }))
         };
       } catch {
         return defaultState();
@@ -642,10 +643,12 @@
       const tags = mergedBlockTags(b);
       const meta = [b.mood, vocalCue(b.vocal), tags].filter(Boolean).join(" | ");
       const bpmText = state.bpm ? `${state.bpm} BPM` : "BPM kosong";
+      const loop = Number(b.chordLoop) || 1;
+      const chordMeta = `${b.bars || 0} bar${loop > 1 ? `, ${loop}x loop` : ""}`;
       return [
         `Track: "${state.title || "(kosong)"}" | ${bpmText} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"}`,
         `Blok #${i + 1} [${b.type} | ${meta}]`,
-        `Chords (${b.bars || 0} bar): ${b.chords || "-"}`,
+        `Chords (${chordMeta}): ${b.chords || "-"}`,
         `Draft:\n${(b.lyrics || "").trim()}`,
         `Perbaiki/perkuat lirik blok ini dengan sahutan ( ... ) yang konsisten.`
       ].join("\n");
@@ -679,7 +682,7 @@
       state.take = target.take;
       state.stylePrompt = target.stylePrompt;
       state.activePresetId = target.activePresetId;
-      state.blocks = target.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }));
+      state.blocks = target.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1 }));
       save();
       syncUI();
     }
@@ -720,6 +723,8 @@
         const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key || "A") === k ? "selected" : ""}>${k}</option>`).join("");
         const varOpts = CHORD_VARS.map(v => `<option value="${v}" ${(b.chordVar ?? "") === v ? "selected" : ""}>${v === "" ? "— Kosong —" : v}</option>`).join("");
         const barOpts = BAR_COUNTS.map(n => `<option value="${n}" ${Number(b.bars ?? 0) === n ? "selected" : ""}>${n === 0 ? "— Kosong —" : `${n} Bar`}</option>`).join("");
+        const loop = Number(b.chordLoop) || 1;
+        const loopOpts = [1, 2, 3, 4].map(n => `<option value="${n}" ${loop === n ? "selected" : ""}>${n}x Loop</option>`).join("");
         const effectiveBars = Number(b.bars) || 4;
         const rot = Number(b.chordRot) || 0;
         const recs = getChordRecommendations(b.chordRoot || state.key || "A", state.mode || "Minor", b.chordVar || "", effectiveBars, rot);
@@ -756,7 +761,7 @@
               <input data-field="tag2" type="text" value="${(b.tag2 || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
               <div class="tag-picker" data-picker="2">${tagButtons2}</div>
             </label>
-            <label>Chords (${b.bars ? `${b.bars} Bar` : "Ref 4 Bar"})
+            <label>Chords (${b.bars ? `${b.bars} Bar` : "Ref 4 Bar"}${loop > 1 ? `, ${loop}x` : ""})
               <input data-field="chords" type="text" value="${(b.chords || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" />
             </label>
           </div>
@@ -765,9 +770,10 @@
               <label>Root <select data-c="root">${rootOpts}</select></label>
               <label>Variasi <select data-c="var">${varOpts}</select></label>
               <label>Jumlah Bar <select data-c="bars">${barOpts}</select></label>
+              <label>Loop <select data-c="loop">${loopOpts}</select></label>
             </div>
             <div class="chord-tools">
-              <span class="mono" style="color:var(--muted);">Putaran Chord (${effectiveBars} bar${rot ? `, rot ${rot}` : ""})</span>
+              <span class="mono" style="color:var(--muted);">Putaran Chord (${effectiveBars} bar${loop > 1 ? `, ${loop}x` : ""}${rot ? `, rot ${rot}` : ""})</span>
               <div class="row">
                 <button type="button" data-c-act="rot-left">Putar ↺</button>
                 <button type="button" data-c-act="rot-right">Putar ↻</button>
@@ -835,6 +841,11 @@
         el.querySelector('[data-c="root"]').onchange = e => { b.chordRoot = e.target.value; save(); renderBlocks(); };
         el.querySelector('[data-c="var"]').onchange = e => { b.chordVar = e.target.value; save(); renderBlocks(); };
         el.querySelector('[data-c="bars"]').onchange = e => { b.bars = Number(e.target.value) || 0; save(); renderBlocks(); };
+        el.querySelector('[data-c="loop"]').onchange = e => {
+          b.chordLoop = Number(e.target.value) || 1;
+          save(); renderBlocks(); renderOutput();
+          toastMsg(`Loop diset ke ${b.chordLoop}x`);
+        };
 
         el.querySelector('[data-c-act="rot-left"]').onclick = () => {
           b.chordRot = ((Number(b.chordRot) || 0) - 1 + 8) % 8;
@@ -921,7 +932,9 @@
       const lines = state.blocks.map(b => {
         const tags = mergedBlockTags(b);
         const meta = [b.mood, vocalCue(b.vocal), tags].filter(Boolean).join(" | ");
-        const chordLine = b.chords ? `[Chords${b.bars ? ` (${b.bars} bar)` : ""}: ${b.chords}]` : "";
+        const loop = Number(b.chordLoop) || 1;
+        const chordMeta = [b.bars ? `${b.bars} bar` : "", loop > 1 ? `${loop}x` : ""].filter(Boolean).join(", ");
+        const chordLine = b.chords ? `[Chords${chordMeta ? ` (${chordMeta})` : ""}: ${b.chords}]` : "";
         return `[${b.type}${meta ? ` | ${meta}` : ""}]\n${chordLine ? chordLine + "\n" : ""}${(b.lyrics || "").trim()}`.trim();
       });
       $("out-lyrics").value = lines.join("\n\n");
@@ -1055,7 +1068,7 @@
       const prompt = [
         `Track: "${state.title || "(kosong)"}" | ${bpmText} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"}`,
         `Style: ${$("out-style").value}`,
-        `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood || "kosong"}, Tags: ${mergedBlockTags(b) || "kosong"}, ${b.bars || 0} bar, Chords: ${b.chords || "kosong"})`).join(" | ")}`,
+        `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood || "kosong"}, Tags: ${mergedBlockTags(b) || "kosong"}, ${b.bars || 0} bar, ${Number(b.chordLoop) || 1}x loop, Chords: ${b.chords || "kosong"})`).join(" | ")}`,
         `Perbaiki/lengkapi lirik per blok dengan tag [Intro]/[Verse]/[Chorus]/[Bridge]/[Solo]/[Outro] dan sahutan ( ... ) yang konsisten.`
       ].join("\n");
       navigator.clipboard?.writeText(prompt);
@@ -1170,7 +1183,7 @@
           tracks: importedTracks,
           customVocals: mergedVocals,
           customPresets: mergedPresets,
-          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0 }))
+          blocks: activeTrack.blocks.map(b => ({ ...b, tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1 }))
         };
         save(); syncUI(); toastMsg("JSON di-import");
       } catch { toastMsg("JSON tidak valid"); }
