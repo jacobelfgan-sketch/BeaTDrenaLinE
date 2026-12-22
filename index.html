@@ -469,7 +469,19 @@
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const BAR_COUNTS = [0, 4, 6, 8];
-    const MOODS = ["", "Dark", "Raw", "Aggressive", "Emotional", "Defiant"];
+    const MOOD_OPTIONS = [
+      { value: "", label: "— Kosong —" },
+      { value: "Dark", label: "Dark — Gelap, berat, menegangkan" },
+      { value: "Raw", label: "Raw — Mentah, apa adanya, tanpa polesan" },
+      { value: "Aggressive", label: "Aggressive — Keras, menekan, menyerang" },
+      { value: "Emotional", label: "Emotional — Rentan, menyentuh perasaan" },
+      { value: "Defiant", label: "Defiant — Menantang, keras kepala/melawan" },
+      { value: "Triumphant", label: "Triumphant — Menang, megah (klimaks Take B)" },
+      { value: "Cathartic", label: "Cathartic — Lega, lepas dari beban" },
+      { value: "Uplifting", label: "Uplifting — Terang, mendorong semangat" },
+      { value: "Hopeful", label: "Hopeful — Hangat, terbuka, arah ke depan" }
+    ];
+    const MOODS = MOOD_OPTIONS.map(m => m.value);
     const BASE_VOCALS = [
       "Default",
       "Mike Shinoda-style rhythmic rap",
@@ -714,7 +726,7 @@
         const el = document.createElement("div");
         el.className = "block" + (b.collapsed ? " collapsed" : "");
         const vocalOpts = vocals.map(v => `<option value="${v.replace(/"/g, "&quot;")}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
-        const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m === "" ? "— Kosong —" : m}</option>`).join("");
+        const moodOpts = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${b.mood === m.value ? "selected" : ""}>${m.label}</option>`).join("");
         const tag1Opts = TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse;
         const tag2Opts = TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse;
         const cur1 = (b.tag || "").trim().toLowerCase();
@@ -754,7 +766,7 @@
           <div class="block-body">
             <div class="grid-2">
               <label>Vocal Mode <select data-field="vocal">${vocalOpts}</select></label>
-              <label>Mood AI <select data-field="mood">${moodOpts}</select></label>
+              <label>Mood AI (output Inggris saja) <select data-field="mood">${moodOpts}</select></label>
               <label>Tag 1 — Vocal (klik untuk pilih)
                 <input data-field="tag" type="text" value="${(b.tag || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
                 <div class="tag-picker" data-picker="1">${tagButtons1}</div>
