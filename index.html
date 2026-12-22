@@ -435,6 +435,7 @@
 
     const VOCAL_ID = "Mike Shinoda-style rhythmic rap, low relaxed Scott Stapp-style baritone, Chester-style raspy high baritone belt, minimal vibrato, no vocal runs";
     const ARR_ID = "stop-start overdrive riffs, clean add9 guitar accents, intricate drum fills, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals, Key Am";
+    const VERSE_BRIDGE_VOCAL_TAG = "low relaxed scott stap, mid baritone style baritone accent, novocal runs";
 
     const DEFAULT_PRESETS = [
       {
@@ -457,43 +458,43 @@
     const TAG_1_PRESETS = {
       Intro: [
         "",
-        `2x, clean arpeggio -> riff, minimal vibrato, no vocal runs`,
-        `solo drum intro showcase, tight snare, no vocal runs`,
-        `clean guitar hook, delayed pulse, minimal vibrato`,
-        `low relaxed Scott Stapp-style baritone cue, no vocal runs`
+        "2x, clean arpeggio -> riff, minimal vibrato, no vocal runs",
+        "solo drum intro showcase, tight snare, no vocal runs",
+        "clean guitar hook, delayed pulse, minimal vibrato",
+        "low relaxed Scott Stapp-style baritone cue, no vocal runs"
       ],
       Verse: [
         "",
-        `Mike Shinoda-style rhythmic rap, muted palm chugs, no vocal runs`,
-        `call-and-response, dry rap answers, low relaxed Scott Stapp-style baritone`,
-        `half-time rap groove, spacious phrasing, minimal vibrato`,
-        `Mike Shinoda-style rhythmic rap, minimal vibrato, no vocal runs`
+        `Mike Shinoda-style rhythmic rap, muted palm chugs, ${VERSE_BRIDGE_VOCAL_TAG}`,
+        `call-and-response, dry rap answers, ${VERSE_BRIDGE_VOCAL_TAG}`,
+        `half-time rap groove, spacious phrasing, ${VERSE_BRIDGE_VOCAL_TAG}`,
+        `Mike Shinoda-style rhythmic rap, ${VERSE_BRIDGE_VOCAL_TAG}`
       ],
       Chorus: [
         "",
-        `Chester-style raspy high baritone belt, minimal vibrato, no vocal runs`,
-        `straight gritty baritone belt, no melisma, minimal vibrato`,
-        `anthem chest belt, steady pitch, no vocal runs`,
-        `gritty baritone belt, tight backing chant, minimal vibrato`
+        "Chester-style raspy high baritone belt, minimal vibrato, no vocal runs",
+        "straight gritty baritone belt, no melisma, minimal vibrato",
+        "anthem chest belt, steady pitch, no vocal runs",
+        "gritty baritone belt, tight backing chant, minimal vibrato"
       ],
       Bridge: [
         "",
-        `Chester-style raspy high baritone belt, sustained chest belt, no vocal runs`,
-        `gritty baritone tension lift, sustained chest belt, no melisma`,
-        `raspy fry scream climax, tight drum cutoff, no vocal runs`,
-        `call-and-response buildup, snare roll, minimal vibrato`
+        `Chester-style raspy high baritone belt, sustained chest belt, ${VERSE_BRIDGE_VOCAL_TAG}`,
+        `gritty baritone tension lift, sustained chest belt, ${VERSE_BRIDGE_VOCAL_TAG}`,
+        `raspy fry scream climax, tight drum cutoff, ${VERSE_BRIDGE_VOCAL_TAG}`,
+        `call-and-response buildup, snare roll, ${VERSE_BRIDGE_VOCAL_TAG}`
       ],
       Solo: [
         "",
-        `guitar lead, melodic bend, tight drums, no vocal runs`,
-        `melodic solo, clean delay tail, minimal vibrato`,
-        `low relaxed Scott Stapp-style baritone accents, no vocal runs`
+        "guitar lead, melodic bend, tight drums, no vocal runs",
+        "melodic solo, clean delay tail, minimal vibrato",
+        "low relaxed Scott Stapp-style baritone accents, no vocal runs"
       ],
       Outro: [
         "",
-        `fade on riff, minimal vibrato, no vocal runs`,
-        `hard stop on final chord, no vocal runs`,
-        `Chester-style raspy high baritone belt cutoff, no vocal runs`
+        "fade on riff, minimal vibrato, no vocal runs",
+        "hard stop on final chord, no vocal runs",
+        "Chester-style raspy high baritone belt cutoff, no vocal runs"
       ]
     };
 
@@ -555,7 +556,7 @@
         IVCBSCO: ["Intro", "Verse", "Chorus", "Bridge", "Solo", "Chorus", "Outro"],
         IVCVCBCO: ["Intro", "Verse", "Chorus", "Verse", "Chorus", "Bridge", "Chorus", "Outro"]
       };
-      return map[form] || map.IVCBSCO;
+      return map[form] || ["Intro", "Verse", "Chorus", "Outro"];
     }
 
     function makeBlock(type, idx, empty = false) {
@@ -1199,10 +1200,11 @@
     $("btn-add-track").onclick = () => {
       syncActiveTrackToList();
       const n = (state.tracks || []).length + 1;
+      const selectedForm = $("track-form").value || state.form || "IVCVCO";
       const fresh = snapshotTrack({
         id: "trk-" + Date.now(), title: `Track ${n}`, bpm: state.bpm, key: state.key, mode: state.mode,
-        form: state.form || "IVCBSCO", take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId,
-        blocks: formToTypes(state.form || "IVCBSCO").map((t, i) => makeBlock(t, i, true))
+        form: selectedForm, take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId,
+        blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, true))
       });
       state.tracks.push(fresh); switchTrack(fresh.id);
     };
@@ -1217,7 +1219,14 @@
     $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); };
 
     $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.key = ""; state.form = ""; save(); syncUI(); };
-    $("btn-build-form").onclick = () => { const formToBuild = state.form || "IVCBSCO"; state.blocks = formToTypes(formToBuild).map((t, i) => makeBlock(t, i, false)); save(); renderBlocks(); renderOutput(); };
+    $("btn-build-form").onclick = () => {
+      pushUndo("Bangun Blok");
+      const formToBuild = $("track-form").value || state.form || "IVCVCO";
+      state.form = formToBuild;
+      state.blocks = formToTypes(formToBuild).map((t, i) => makeBlock(t, i, false));
+      save(); renderBlocks(); renderOutput();
+      toastMsg(`Form ${formToBuild} dibuat`);
+    };
     $("btn-random-all").onclick = () => {
       const vocals = allVocals(); const pick = arr => arr[Math.floor(Math.random() * arr.length)];
       state.blocks.forEach(b => {
@@ -1289,7 +1298,7 @@
       } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
     };
-    $("btn-reset").onclick = () => { pushUndo("Reset blocks"); $("paste-ai-panel").style.display = "none"; $("paste-ai-input").value = ""; state.blocks = formToTypes(state.form || "IVCBSCO").map((t, i) => makeBlock(t, i, true)); save(); renderBlocks(); renderOutput(); };
+    $("btn-reset").onclick = () => { pushUndo("Reset blocks"); $("paste-ai-panel").style.display = "none"; $("paste-ai-input").value = ""; state.blocks = formToTypes($("track-form").value || state.form || "IVCVCO").map((t, i) => makeBlock(t, i, true)); save(); renderBlocks(); renderOutput(); };
 
     $("btn-undo").onclick = doUndo;
     updateUndoBtn();
