@@ -30,7 +30,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 14, 20, 0.95);
+      background: rgba(11, 14, 20, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
@@ -43,7 +43,7 @@
     .brand { font-weight: 800; font-size: 14px; letter-spacing: 0.3px; }
     .brand span { color: var(--accent); }
     .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .wrap { max-width: 1260px; margin: 10px auto; padding: 0 10px 44px; display: grid; gap: 10px; }
+    .wrap { max-width: 1280px; margin: 10px auto; padding: 0 10px 48px; display: grid; gap: 10px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -52,6 +52,7 @@
     }
     .card h2 { margin: 0 0 8px; font-size: 13.5px; color: var(--accent); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
     .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; align-items: start; }
     @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
     label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
@@ -93,7 +94,6 @@
     }
     .chip.active { background: #0369a1; border-color: var(--accent); color: #fff; }
     .block {
-      position: relative;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -136,6 +136,14 @@
       border-radius: 7px;
     }
     .block-paste.open { display: block; }
+    .chord-builder {
+      padding: 7px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      display: grid;
+      gap: 6px;
+    }
     .toast {
       position: fixed;
       right: 12px;
@@ -180,7 +188,18 @@
             <button type="button" id="bpm-plus">+5</button>
           </div>
         </label>
-        <label>Key <select id="track-key"></select></label>
+        <label>Key Root & Mode (Minor / Major)
+          <div class="row" style="flex-nowrap: nowrap;">
+            <select id="track-key" style="flex:1;"></select>
+            <select id="track-mode" style="flex:1.2;">
+              <option value="Minor">Minor (m)</option>
+              <option value="Major">Major</option>
+              <option value="Dorian">Dorian</option>
+              <option value="Phrygian">Phrygian</option>
+              <option value="Mixolydian">Mixolydian</option>
+            </select>
+          </div>
+        </label>
         <label>Form
           <select id="track-form">
             <option value="IVCO">IVCO</option>
@@ -260,9 +279,11 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v31_restore_full";
+    const STORAGE_KEY = "beatdrenaline_studio_v31_complete";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const BPM_PRESETS = [70, 80, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 160, 170];
+    const CHORD_VARS = ["5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
+    const BAR_COUNTS = [4, 6, 8];
     const MOODS = ["Dark", "Raw", "Aggressive", "Emotional", "Defiant"];
     const BASE_VOCALS = [
       "Default",
@@ -305,40 +326,12 @@
     };
 
     const TAG_PRESETS = {
-      Intro:  [
-        "2x, clean arpeggio -> riff",
-        "solo drum intro showcase, tight snare",
-        "dj turntable scratch riser",
-        "clean guitar hook, delayed pulse"
-      ],
-      Verse:  [
-        "call-and-response, dry rap answers, gritty baritone",
-        "dry snare, stop-start riffs",
-        "tight rhythmic rap, muted palm chugs",
-        "half-time rap groove, spacious phrasing"
-      ],
-      Chorus: [
-        "straight gritty baritone belt, no melisma, minimal vibrato",
-        "full drums, open chords, hard cutoff",
-        "anthem chest belt, steady pitch",
-        "gritty baritone belt, tight backing chant"
-      ],
-      Bridge: [
-        "gritty baritone tension lift, sustained chest belt, no melisma",
-        "raspy fry scream climax, tight drum cutoff",
-        "tension drop, half-time drums",
-        "call-and-response buildup, snare roll"
-      ],
-      Solo:   [
-        "guitar lead, melodic bend, tight drums",
-        "turntable scratch accents, octave riff",
-        "melodic solo, clean delay tail"
-      ],
-      Outro:  [
-        "fade on riff",
-        "hard stop on final chord",
-        "sustained feedback, drum cutoff"
-      ]
+      Intro:  ["2x, clean arpeggio -> riff", "solo drum intro showcase, tight snare", "dj turntable scratch riser", "clean guitar hook, delayed pulse"],
+      Verse:  ["call-and-response, dry rap answers, gritty baritone", "dry snare, stop-start riffs", "tight rhythmic rap, muted palm chugs", "half-time rap groove, spacious phrasing"],
+      Chorus: ["straight gritty baritone belt, no melisma, minimal vibrato", "full drums, open chords, hard cutoff", "anthem chest belt, steady pitch", "gritty baritone belt, tight backing chant"],
+      Bridge: ["gritty baritone tension lift, sustained chest belt, no melisma", "raspy fry scream climax, tight drum cutoff", "tension drop, half-time drums", "call-and-response buildup, snare roll"],
+      Solo:   ["guitar lead, melodic bend, tight drums", "turntable scratch accents, octave riff", "melodic solo, clean delay tail"],
+      Outro:  ["fade on riff", "hard stop on final chord", "sustained feedback, drum cutoff"]
     };
 
     const $ = (id) => document.getElementById(id);
@@ -377,6 +370,9 @@
         vocal: p.vocal,
         mood: p.mood,
         tag: p.tag,
+        chordRoot: "A",
+        chordVar: type === "Chorus" ? "5" : "m",
+        bars: type === "Solo" ? 8 : 4,
         chords: defaultChords[type] || "Am | F | C | G",
         lyrics: defaultLyrics[type] || ""
       };
@@ -387,6 +383,7 @@
         title: "Brand New Day",
         bpm: 110,
         key: "A",
+        mode: "Minor",
         form: "IVCBSCO",
         take: "A",
         stylePrompt: DEFAULT_PRESETS[0].style,
@@ -446,7 +443,7 @@
     }
 
     function shiftChordText(text, semitones) {
-      return text.replace(/\b([A-G][#b]?)(m|5|maj7|sus2|sus4|add9)?\b/g, (_, root, suffix = "") => {
+      return text.replace(/\b([A-G][#b]?)(5|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?\b/g, (_, root, suffix = "") => {
         const norm = { Db:"C#", Eb:"D#", Gb:"F#", Ab:"G#", Bb:"A#" }[root] || root;
         const idx = KEYS.indexOf(norm);
         if (idx === -1) return root + suffix;
@@ -454,11 +451,27 @@
       });
     }
 
+    function buildProgression(root, v, bars) {
+      const idx = KEYS.indexOf(root);
+      const n = (step) => KEYS[(idx + step + 120) % 12];
+      const fmt = (r) => {
+        if (v === "5") return `${r}5`;
+        if (v === "m") return `${r}m`;
+        if (v === "maj") return r;
+        return `${r}${v}`;
+      };
+      const pattern = state.mode === "Major"
+        ? [fmt(n(0)), fmt(n(5)), fmt(n(7)), fmt(n(9)), fmt(n(4)), fmt(n(5)), fmt(n(2)), fmt(n(7))]
+        : [fmt(n(0)), fmt(n(8)), fmt(n(3)), fmt(n(11)), fmt(n(5)), fmt(n(3)), fmt(n(8)), fmt(n(4))];
+      return Array.from({ length: Number(bars) || 4 }, (_, i) => pattern[i % pattern.length]).join(" | ");
+    }
+
     function buildBlockPrompt(b, i) {
       const meta = [b.mood, vocalCue(b.vocal), b.tag].filter(Boolean).join(" | ");
       return [
+        `Track: "${state.title}" (${state.key} ${state.mode}, ${state.bpm} BPM)`,
         `Blok #${i + 1} [${b.type} | ${meta}]`,
-        `Chords: ${b.chords || "-"}`,
+        `Chords (${b.bars || 4} bar): ${b.chords || "-"}`,
         `Draft:\n${(b.lyrics || "").trim()}`,
         `Perbaiki/perkuat lirik blok ini dengan sahutan ( ... ) yang konsisten.`
       ].join("\n");
@@ -496,6 +509,9 @@
         const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m}</option>`).join("");
         const tagOptions = TAG_PRESETS[b.type] || TAG_PRESETS.Verse;
         const tagButtons = tagOptions.map(t => `<button type="button" class="tag-opt" data-tag="${t.replace(/"/g, "&quot;")}">${t}</button>`).join("");
+        const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key) === k ? "selected" : ""}>${k}</option>`).join("");
+        const varOpts = CHORD_VARS.map(v => `<option value="${v}" ${(b.chordVar || "m") === v ? "selected" : ""}>${v}</option>`).join("");
+        const barOpts = BAR_COUNTS.map(n => `<option value="${n}" ${Number(b.bars || 4) === n ? "selected" : ""}>${n} Bar</option>`).join("");
 
         el.innerHTML = `
           <div class="block-head">
@@ -503,10 +519,10 @@
               <span class="badge">#${i + 1} ${b.type}</span>
               <button type="button" data-act="preset-1x" class="primary">1x Set</button>
               <button type="button" data-act="random-set">Random Set</button>
-              <button type="button" data-act="copy-ai" class="ok">Copy AI</button>
-              <button type="button" data-act="paste-ai">Paste AI</button>
             </div>
             <div class="row">
+              <button type="button" data-act="copy-ai" class="ok">Copy AI</button>
+              <button type="button" data-act="paste-ai">Paste AI</button>
               <button type="button" data-act="up">↑</button>
               <button type="button" data-act="down">↓</button>
               <button type="button" data-act="dup">Duplikat</button>
@@ -524,9 +540,19 @@
               <input data-field="tag" type="text" value="${(b.tag || "").replace(/"/g, "&quot;")}" autocomplete="off" />
               <div class="tag-picker" data-picker>${tagButtons}</div>
             </label>
-            <label>Chords
+            <label>Chords (${b.bars || 4} Bar)
               <input data-field="chords" type="text" value="${(b.chords || "").replace(/"/g, "&quot;")}" />
             </label>
+          </div>
+          <div class="chord-builder">
+            <div class="grid-3">
+              <label>Root <select data-c="root">${rootOpts}</select></label>
+              <label>Variasi <select data-c="var">${varOpts}</select></label>
+              <label>Jumlah Bar <select data-c="bars">${barOpts}</select></label>
+            </div>
+            <div class="row">
+              <button type="button" data-c="gen" class="primary">Generate Chord</button>
+            </div>
           </div>
           <label>Lyrics
             <textarea data-field="lyrics" rows="3">${b.lyrics || ""}</textarea>
@@ -550,7 +576,6 @@
           picker.classList.add("open");
         });
         tagInput.addEventListener("click", () => picker.classList.add("open"));
-
         picker.querySelectorAll(".tag-opt").forEach(btn => {
           btn.addEventListener("click", () => {
             b.tag = btn.dataset.tag;
@@ -567,6 +592,15 @@
             save(); renderOutput();
           });
         });
+
+        el.querySelector('[data-c="root"]').onchange = e => { b.chordRoot = e.target.value; save(); };
+        el.querySelector('[data-c="var"]').onchange = e => { b.chordVar = e.target.value; save(); };
+        el.querySelector('[data-c="bars"]').onchange = e => { b.bars = Number(e.target.value) || 4; save(); renderBlocks(); };
+        el.querySelector('[data-c="gen"]').onclick = () => {
+          b.chords = buildProgression(b.chordRoot || state.key, b.chordVar || "m", b.bars || 4);
+          save(); renderBlocks(); renderOutput();
+          toastMsg(`Chord ${b.bars || 4} bar dibuat`);
+        };
 
         el.querySelector('[data-act="copy-ai"]').onclick = () => {
           navigator.clipboard?.writeText(buildBlockPrompt(b, i));
@@ -622,7 +656,7 @@
 
       const lines = state.blocks.map(b => {
         const meta = [b.mood, vocalCue(b.vocal), b.tag].filter(Boolean).join(" | ");
-        const chordLine = b.chords ? `[Chords: ${b.chords}]` : "";
+        const chordLine = b.chords ? `[Chords (${b.bars || 4} bar): ${b.chords}]` : "";
         return `[${b.type} | ${meta}]\n${chordLine}\n${(b.lyrics || "").trim()}`.trim();
       });
       $("out-lyrics").value = lines.join("\n\n");
@@ -634,6 +668,7 @@
       const opts = BPM_PRESETS.includes(Number(state.bpm)) ? BPM_PRESETS : [...BPM_PRESETS, Number(state.bpm)].sort((a,b) => a-b);
       bpmSel.innerHTML = opts.map(v => `<option value="${v}" ${Number(state.bpm) === v ? "selected" : ""}>${v} BPM</option>`).join("");
       $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
+      $("track-mode").value = state.mode || "Minor";
       $("track-form").value = state.form;
       $("style-prompt").value = state.stylePrompt;
       const active = state.customPresets.find(p => p.id === state.activePresetId);
@@ -648,6 +683,7 @@
     $("bpm-minus").onclick = () => { state.bpm = Math.max(60, (Number(state.bpm) || 110) - 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
     $("bpm-plus").onclick = () => { state.bpm = Math.min(200, (Number(state.bpm) || 110) + 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
     $("track-key").onchange = e => { state.key = e.target.value; save(); };
+    $("track-mode").onchange = e => { state.mode = e.target.value; save(); renderOutput(); };
     $("track-form").onchange = e => { state.form = e.target.value; save(); };
 
     $("btn-build-form").onclick = () => {
@@ -670,17 +706,20 @@
     function shiftKey(delta) {
       const idx = KEYS.indexOf(state.key);
       state.key = KEYS[(idx + delta + 12) % 12];
-      state.blocks.forEach(b => { b.chords = shiftChordText(b.chords || "", delta); });
-      save(); syncUI(); toastMsg(`Key ${state.key}`);
+      state.blocks.forEach(b => {
+        b.chordRoot = KEYS[(KEYS.indexOf(b.chordRoot || state.key) + delta + 12) % 12];
+        b.chords = shiftChordText(b.chords || "", delta);
+      });
+      save(); syncUI(); toastMsg(`Key ${state.key} ${state.mode}`);
     }
     $("btn-key-down").onclick = () => shiftKey(-1);
     $("btn-key-up").onclick = () => shiftKey(1);
 
     $("btn-copy-prompt-ai").onclick = () => {
       const prompt = [
-        `Track: "${state.title}" | ${state.bpm} BPM | Key ${state.key} | Form ${state.form}`,
+        `Track: "${state.title}" | ${state.bpm} BPM | Key ${state.key} ${state.mode} | Form ${state.form}`,
         `Style: ${$("out-style").value}`,
-        `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood}, Chords: ${b.chords})`).join(" | ")}`,
+        `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood}, ${b.bars || 4} bar, Chords: ${b.chords})`).join(" | ")}`,
         `Perbaiki/lengkapi lirik per blok dengan tag [Intro]/[Verse]/[Chorus]/[Bridge]/[Solo]/[Outro] dan sahutan ( ... ) yang konsisten.`
       ].join("\n");
       navigator.clipboard?.writeText(prompt);
@@ -699,7 +738,7 @@
       if (parts.length > 1) {
         parts.forEach((part, idx) => {
           const headerMatch = part.match(/^\[(Intro|Verse|Chorus|Bridge|Solo|Outro)([^\]]*)\]/i);
-          const body = part.replace(/^\[[^\]]+\]\s*/i, "").replace(/^\[Chords:[^\]]+\]\s*/i, "").trim();
+          const body = part.replace(/^\[[^\]]+\]\s*/i, "").replace(/^\[Chords[^\]]+\]\s*/i, "").trim();
           const target = state.blocks.find(b => headerMatch && b.type.toLowerCase() === headerMatch[1].toLowerCase() && !b._touched) || state.blocks[idx];
           if (target) { target.lyrics = body; target._touched = true; }
         });
@@ -790,12 +829,13 @@
       Object.keys(localStorage).forEach(k => {
         if (k.startsWith("beatdrenaline_")) localStorage.removeItem(k);
       });
+      $("paste-ai-panel").style.display = "none";
       $("paste-ai-input").value = "";
       $("new-vocal-input").value = "";
       state = defaultState();
       save();
       syncUI();
-      toastMsg("Semua di-reset ke default");
+      toastMsg("Semua panel di-reset ke default");
     };
 
     syncUI();
