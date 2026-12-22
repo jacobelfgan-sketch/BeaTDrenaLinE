@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v3.1 (Restore Full)</title>
+  <title>BeaTDrenaLinE Studio v3.1</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -51,11 +51,12 @@
       padding: 10px 12px;
     }
     .card h2 { margin: 0 0 8px; font-size: 13.5px; color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
     .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; align-items: start; }
     @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
     label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
     input, select, textarea {
+      width: 100%;
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -64,7 +65,7 @@
       font-size: 12.5px;
       font-family: inherit;
     }
-    textarea { width: 100%; resize: vertical; min-height: 76px; }
+    textarea { resize: vertical; min-height: 76px; }
     button {
       background: var(--panel-2);
       color: var(--text);
@@ -92,6 +93,7 @@
     }
     .chip.active { background: #0369a1; border-color: var(--accent); color: #fff; }
     .block {
+      position: relative;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -104,17 +106,36 @@
     .badge { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border); color: var(--accent); font-weight: 700; }
     .warn-box { font-size: 11px; color: #fde68a; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); padding: 5px 8px; border-radius: 7px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
-    .popover {
-      position: fixed;
-      z-index: 50;
-      width: min(350px, calc(100vw - 20px));
+    .tag-picker {
+      display: none;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+      padding: 6px;
       background: var(--panel);
       border: 1px solid var(--accent);
-      border-radius: 9px;
-      padding: 10px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.6);
-      display: none;
+      border-radius: 7px;
     }
+    .tag-picker.open { display: flex; }
+    .tag-opt {
+      padding: 3px 7px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .tag-opt:hover { border-color: var(--accent); background: #0369a1; color: #fff; }
+    .block-paste {
+      display: none;
+      margin-top: 4px;
+      padding: 8px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+    }
+    .block-paste.open { display: block; }
     .toast {
       position: fixed;
       right: 12px;
@@ -152,7 +173,13 @@
       <h2>Track & Form DNA</h2>
       <div class="grid-2">
         <label>Judul Lagu <input id="track-title" type="text" /></label>
-        <label>BPM (Ref saja, bukan Style Suno) <input id="track-bpm" type="number" min="50" max="240" /></label>
+        <label>BPM (Ref saja, bukan Style Suno)
+          <div class="row" style="flex-nowrap: nowrap;">
+            <button type="button" id="bpm-minus">-5</button>
+            <select id="track-bpm" style="flex:1;"></select>
+            <button type="button" id="bpm-plus">+5</button>
+          </div>
+        </label>
         <label>Key <select id="track-key"></select></label>
         <label>Form
           <select id="track-form">
@@ -230,12 +257,12 @@
     </div>
   </main>
 
-  <div id="popover" class="popover"></div>
   <div id="toast" class="toast"></div>
 
   <script>
     const STORAGE_KEY = "beatdrenaline_studio_v31_restore_full";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const BPM_PRESETS = [70, 80, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 160, 170];
     const MOODS = ["Dark", "Raw", "Aggressive", "Emotional", "Defiant"];
     const BASE_VOCALS = [
       "Default",
@@ -278,12 +305,40 @@
     };
 
     const TAG_PRESETS = {
-      Intro:  ["2x, clean arpeggio -> riff", "solo drum intro showcase, tight snare", "dj turntable scratch riser"],
-      Verse:  ["call-and-response, dry rap answers, gritty baritone", "dry snare, stop-start riffs", "tight rhythmic rap, muted palm chugs"],
-      Chorus: ["straight gritty baritone belt, no melisma, minimal vibrato", "full drums, open chords, hard cutoff", "anthem chest belt, steady pitch"],
-      Bridge: ["gritty baritone tension lift, sustained chest belt, no melisma", "raspy fry scream climax, tight drum cutoff", "tension drop, half-time drums"],
-      Solo:   ["guitar lead, melodic bend, tight drums", "turntable scratch accents, octave riff"],
-      Outro:  ["fade on riff", "hard stop on final chord", "sustained feedback, drum cutoff"]
+      Intro:  [
+        "2x, clean arpeggio -> riff",
+        "solo drum intro showcase, tight snare",
+        "dj turntable scratch riser",
+        "clean guitar hook, delayed pulse"
+      ],
+      Verse:  [
+        "call-and-response, dry rap answers, gritty baritone",
+        "dry snare, stop-start riffs",
+        "tight rhythmic rap, muted palm chugs",
+        "half-time rap groove, spacious phrasing"
+      ],
+      Chorus: [
+        "straight gritty baritone belt, no melisma, minimal vibrato",
+        "full drums, open chords, hard cutoff",
+        "anthem chest belt, steady pitch",
+        "gritty baritone belt, tight backing chant"
+      ],
+      Bridge: [
+        "gritty baritone tension lift, sustained chest belt, no melisma",
+        "raspy fry scream climax, tight drum cutoff",
+        "tension drop, half-time drums",
+        "call-and-response buildup, snare roll"
+      ],
+      Solo:   [
+        "guitar lead, melodic bend, tight drums",
+        "turntable scratch accents, octave riff",
+        "melodic solo, clean delay tail"
+      ],
+      Outro:  [
+        "fade on riff",
+        "hard stop on final chord",
+        "sustained feedback, drum cutoff"
+      ]
     };
 
     const $ = (id) => document.getElementById(id);
@@ -399,6 +454,16 @@
       });
     }
 
+    function buildBlockPrompt(b, i) {
+      const meta = [b.mood, vocalCue(b.vocal), b.tag].filter(Boolean).join(" | ");
+      return [
+        `Blok #${i + 1} [${b.type} | ${meta}]`,
+        `Chords: ${b.chords || "-"}`,
+        `Draft:\n${(b.lyrics || "").trim()}`,
+        `Perbaiki/perkuat lirik blok ini dengan sahutan ( ... ) yang konsisten.`
+      ].join("\n");
+    }
+
     function renderPresets() {
       const box = $("preset-chips");
       box.innerHTML = "";
@@ -419,33 +484,6 @@
       });
     }
 
-    function openPopover(anchorEl, items, onPick) {
-      const pop = $("popover");
-      const rect = anchorEl.getBoundingClientRect();
-      pop.innerHTML = "";
-      const wrap = document.createElement("div");
-      wrap.className = "chips";
-      items.forEach(item => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip";
-        btn.textContent = item;
-        btn.onclick = () => { onPick(item); pop.style.display = "none"; };
-        wrap.appendChild(btn);
-      });
-      pop.appendChild(wrap);
-      pop.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - 360)) + "px";
-      pop.style.top = Math.min(rect.bottom + 6, window.innerHeight - 210) + "px";
-      pop.style.display = "block";
-    }
-
-    document.addEventListener("click", (e) => {
-      const pop = $("popover");
-      if (pop.style.display === "block" && !pop.contains(e.target) && !e.target.closest("[data-pop]")) {
-        pop.style.display = "none";
-      }
-    });
-
     function renderBlocks() {
       const box = $("blocks-container");
       box.innerHTML = "";
@@ -456,6 +494,8 @@
         el.className = "block";
         const vocalOpts = vocals.map(v => `<option value="${v.replace(/"/g, "&quot;")}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
         const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m}</option>`).join("");
+        const tagOptions = TAG_PRESETS[b.type] || TAG_PRESETS.Verse;
+        const tagButtons = tagOptions.map(t => `<button type="button" class="tag-opt" data-tag="${t.replace(/"/g, "&quot;")}">${t}</button>`).join("");
 
         el.innerHTML = `
           <div class="block-head">
@@ -463,6 +503,8 @@
               <span class="badge">#${i + 1} ${b.type}</span>
               <button type="button" data-act="preset-1x" class="primary">1x Set</button>
               <button type="button" data-act="random-set">Random Set</button>
+              <button type="button" data-act="copy-ai" class="ok">Copy AI</button>
+              <button type="button" data-act="paste-ai">Paste AI</button>
             </div>
             <div class="row">
               <button type="button" data-act="up">↑</button>
@@ -473,22 +515,14 @@
           </div>
           <div class="grid-2">
             <label>Vocal Mode
-              <div class="row">
-                <select data-field="vocal" style="flex:1;">${vocalOpts}</select>
-                <button type="button" data-pop="vocal">?</button>
-              </div>
+              <select data-field="vocal">${vocalOpts}</select>
             </label>
             <label>Mood AI
-              <div class="row">
-                <select data-field="mood" style="flex:1;">${moodOpts}</select>
-                <button type="button" data-pop="mood">?</button>
-              </div>
+              <select data-field="mood">${moodOpts}</select>
             </label>
-            <label>Tag / Mood
-              <div class="row">
-                <input data-field="tag" type="text" value="${(b.tag || "").replace(/"/g, "&quot;")}" style="flex:1;" />
-                <button type="button" data-pop="tag">?</button>
-              </div>
+            <label>Tag / Mood (klik untuk pilih varian)
+              <input data-field="tag" type="text" value="${(b.tag || "").replace(/"/g, "&quot;")}" autocomplete="off" />
+              <div class="tag-picker" data-picker>${tagButtons}</div>
             </label>
             <label>Chords
               <input data-field="chords" type="text" value="${(b.chords || "").replace(/"/g, "&quot;")}" />
@@ -497,8 +531,35 @@
           <label>Lyrics
             <textarea data-field="lyrics" rows="3">${b.lyrics || ""}</textarea>
           </label>
+          <div class="block-paste" data-paste-box>
+            <label>Paste Hasil AI untuk #${i + 1} ${b.type}
+              <textarea data-paste-text rows="3" placeholder="Tempel lirik hasil AI..."></textarea>
+            </label>
+            <div class="row" style="margin-top:5px;">
+              <button type="button" data-paste-apply class="primary">Terapkan</button>
+              <button type="button" data-paste-cancel>Batal</button>
+            </div>
+          </div>
           ${b.type === "Chorus" && state.take === "B" ? `<div class="warn-box">Take B aktif: chorus akhir akan mendapat lift otomatis di Style Final.</div>` : ""}
         `;
+
+        const tagInput = el.querySelector('[data-field="tag"]');
+        const picker = el.querySelector('[data-picker]');
+        tagInput.addEventListener("focus", () => {
+          document.querySelectorAll(".tag-picker.open").forEach(p => { if (p !== picker) p.classList.remove("open"); });
+          picker.classList.add("open");
+        });
+        tagInput.addEventListener("click", () => picker.classList.add("open"));
+
+        picker.querySelectorAll(".tag-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            b.tag = btn.dataset.tag;
+            tagInput.value = b.tag;
+            picker.classList.remove("open");
+            save(); renderOutput();
+            toastMsg("Tag dipilih");
+          });
+        });
 
         el.querySelectorAll("[data-field]").forEach(inp => {
           inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => {
@@ -507,9 +568,22 @@
           });
         });
 
-        el.querySelector('[data-pop="vocal"]').onclick = (e) => openPopover(e.currentTarget, vocals, v => { b.vocal = v; save(); renderBlocks(); renderOutput(); });
-        el.querySelector('[data-pop="mood"]').onclick = (e) => openPopover(e.currentTarget, MOODS, m => { b.mood = m; save(); renderBlocks(); renderOutput(); });
-        el.querySelector('[data-pop="tag"]').onclick = (e) => openPopover(e.currentTarget, TAG_PRESETS[b.type] || TAG_PRESETS.Verse, t => { b.tag = t; save(); renderBlocks(); renderOutput(); });
+        el.querySelector('[data-act="copy-ai"]').onclick = () => {
+          navigator.clipboard?.writeText(buildBlockPrompt(b, i));
+          toastMsg(`Copy AI #${i + 1} ${b.type}`);
+        };
+
+        const pasteBox = el.querySelector("[data-paste-box]");
+        el.querySelector('[data-act="paste-ai"]').onclick = () => pasteBox.classList.toggle("open");
+        el.querySelector("[data-paste-cancel]").onclick = () => pasteBox.classList.remove("open");
+        el.querySelector("[data-paste-apply]").onclick = () => {
+          const txt = (el.querySelector("[data-paste-text]").value || "").trim();
+          if (!txt) return;
+          b.lyrics = txt.replace(/^\[[^\]]+\]\s*/i, "").replace(/^\[Chords:[^\]]+\]\s*/i, "").trim();
+          pasteBox.classList.remove("open");
+          save(); renderBlocks(); renderOutput();
+          toastMsg(`Paste AI diterapkan ke #${i + 1} ${b.type}`);
+        };
 
         el.querySelector('[data-act="preset-1x"]').onclick = () => {
           const p = ONE_CLICK_PRESETS[b.type] || ONE_CLICK_PRESETS.Verse;
@@ -522,7 +596,7 @@
           const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default");
           b.vocal = pick(pool.length ? pool : vocals);
           b.mood = pick(MOODS);
-          b.tag = pick(TAG_PRESETS[b.type] || TAG_PRESETS.Verse);
+          b.tag = pick(tagOptions);
           save(); renderBlocks(); renderOutput(); toastMsg(`Random ${b.type}`);
         };
 
@@ -534,6 +608,12 @@
         box.appendChild(el);
       });
     }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest('[data-field="tag"]') && !e.target.closest("[data-picker]")) {
+        document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open"));
+      }
+    });
 
     function renderOutput() {
       const baseStyle = (state.stylePrompt || DEFAULT_PRESETS[0].style).replace(/\b\d+\s*bpm\b/gi, "").trim();
@@ -550,7 +630,9 @@
 
     function syncUI() {
       $("track-title").value = state.title;
-      $("track-bpm").value = state.bpm;
+      const bpmSel = $("track-bpm");
+      const opts = BPM_PRESETS.includes(Number(state.bpm)) ? BPM_PRESETS : [...BPM_PRESETS, Number(state.bpm)].sort((a,b) => a-b);
+      bpmSel.innerHTML = opts.map(v => `<option value="${v}" ${Number(state.bpm) === v ? "selected" : ""}>${v} BPM</option>`).join("");
       $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
       $("track-form").value = state.form;
       $("style-prompt").value = state.stylePrompt;
@@ -562,7 +644,9 @@
     }
 
     $("track-title").oninput = e => { state.title = e.target.value; save(); };
-    $("track-bpm").oninput = e => { state.bpm = Number(e.target.value) || 110; save(); };
+    $("track-bpm").onchange = e => { state.bpm = Number(e.target.value) || 110; save(); };
+    $("bpm-minus").onclick = () => { state.bpm = Math.max(60, (Number(state.bpm) || 110) - 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
+    $("bpm-plus").onclick = () => { state.bpm = Math.min(200, (Number(state.bpm) || 110) + 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
     $("track-key").onchange = e => { state.key = e.target.value; save(); };
     $("track-form").onchange = e => { state.form = e.target.value; save(); };
 
@@ -702,7 +786,17 @@
       } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
     };
-    $("btn-reset").onclick = () => { state = defaultState(); save(); syncUI(); toastMsg("Reset default"); };
+    $("btn-reset").onclick = () => {
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith("beatdrenaline_")) localStorage.removeItem(k);
+      });
+      $("paste-ai-input").value = "";
+      $("new-vocal-input").value = "";
+      state = defaultState();
+      save();
+      syncUI();
+      toastMsg("Semua di-reset ke default");
+    };
 
     syncUI();
   </script>
