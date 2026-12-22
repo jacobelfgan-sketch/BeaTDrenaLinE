@@ -143,6 +143,27 @@
     }
     .chord-hints { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
     .chord-hint-btn { font-size: 11px; padding: 3px 7px; border-radius: 999px; color: var(--cyan); border-color: #27445a; }
+    .custom-style-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .custom-style-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .custom-style-actions input {
+      flex: 1 1 170px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .btn-cs-del:disabled, .btn-cs-edit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .ai-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .ai-bar.hidden { display: none; }
     .badge {
@@ -206,7 +227,7 @@
     <header>
       <div>
         <h1>BeaTDrenaLinE Studio v3.1</h1>
-        <div class="sub">Album ALIVE • Preset Klik Nu Metal Core + 3 Style di JSON • 12-Root Key &amp; Chord • Take B Lift</div>
+        <div class="sub">Album ALIVE • Preset Klik Nu Metal Core + Custom Style di JSON • 12-Root Key &amp; Chord • Take B Lift</div>
       </div>
       <div class="row">
         <button id="btn-toggle-ai">Sembunyikan AI</button>
@@ -243,6 +264,15 @@
             <textarea id="style" placeholder="Post-Grunge, Nu-Metal, Rap-Rock, drop-tuned riffs..."></textarea>
           </label>
           <div class="row" id="style-presets"></div>
+          <div class="custom-style-box" id="custom-style-box">
+            <div class="custom-style-actions">
+              <input id="custom-style-name" placeholder="Nama custom style (mis: Creed Straight)" maxlength="40" />
+              <button type="button" id="btn-save-custom-style" class="primary">+ Simpan Style</button>
+              <button type="button" id="btn-update-custom-style" disabled>Update</button>
+              <button type="button" id="btn-delete-custom-style" disabled>Hapus</button>
+            </div>
+            <div class="sub">Preset bawaan tetap aman; style buatanmu tersimpan di JSON &amp; browser.</div>
+          </div>
           <div class="row" style="justify-content:space-between;">
             <div class="row">
               <span class="badge ok" id="key-sync-badge">Key: OK</span>
@@ -316,14 +346,17 @@
     const DEFAULT_STYLE_PRESETS = [
       {
         name: "Nu Metal Core",
+        builtin: true,
         prompt: "2000s Post-Grunge, Nu-Metal, Rap-Rock, sharp percussive rap flow alternating with expressive baritone chest singing and wide vibrato, heavy stop-start riffs, clean add9 delay accents, instrumental vinyl DJ turntable scratches, bouncy bass groove, hard-hitting drums, controlled gritty screams on Go, Yeah, Alive, no DJ vocals, no orchestra, no strings, no robotic vocals, no high-pitched shrieking"
       },
       {
         name: "Post-Grunge Lift",
+        builtin: true,
         prompt: "Solo Drum Intro Showcase, Intricate Drum Fills, Catchy Clean Guitar Plucked Hook With Delay, Stop-Start Overdrive Distortion Pre-Chorus, Expressive Baritone Chest Singing, Soaring Emotional Post-Grunge Rock Vocal, Clean Add9 Guitar Accents, Instrumental DJ Turntable Effects Only, No DJ Vocals"
       },
       {
         name: "DJ Scratch Bounce",
+        builtin: true,
         prompt: "96 BPM Dominant Creed Style Expressive Baritone Vocals, Wide Dramatic Vibrato, Clear Emotional Chest Belting, Sharp Aggressive Percussive Rap Flow, Aggressive Stop-Start Guitar Riffs, Heavy Groovy Bass, Instrumental Vinyl DJ Turntable Scratches, No DJ Vocals"
       }
     ];
@@ -490,6 +523,19 @@
       return `${prefix} ${String(idx + 1).padStart(2, "0")}`;
     }
 
+    function mergeStylePresets(incoming) {
+      const map = new Map();
+      DEFAULT_STYLE_PRESETS.forEach(p => map.set(p.name.toLowerCase(), { ...p, builtin: true }));
+      (Array.isArray(incoming) ? incoming : []).forEach(p => {
+        if (!p || !p.name || !p.prompt) return;
+        const key = String(p.name).trim().toLowerCase();
+        const existing = map.get(key);
+        if (existing?.builtin) return; // lindungi preset bawaan agar tidak tertimpa
+        map.set(key, { name: String(p.name).trim(), prompt: String(p.prompt), builtin: false });
+      });
+      return Array.from(map.values());
+    }
+
     function defaultState() {
       const baseStyle = DEFAULT_STYLE_PRESETS[0].prompt;
       return {
@@ -518,6 +564,7 @@
     }
 
     let state = defaultState();
+    let selectedCustomPresetName = null;
     let pasteTargetIndex = null;
 
     const pop = document.createElement("div");
@@ -656,7 +703,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.songs) && parsed.songs.length) {
             state = { ...defaultState(), ...parsed };
-            state.stylePresets = Array.isArray(parsed.stylePresets) && parsed.stylePresets.length ? parsed.stylePresets : DEFAULT_STYLE_PRESETS.map(p => ({ ...p }));
+            state.stylePresets = mergeStylePresets(parsed.stylePresets);
             state.liftSteps = [1, 2, 3].includes(Number(state.liftSteps)) ? Number(state.liftSteps) : 2;
             state.songs.forEach(s => { s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b)); });
           }
@@ -684,26 +731,93 @@
       renderOut();
     }
 
+    function syncCustomStyleButtons() {
+      const presets = state.stylePresets || [];
+      const found = presets.find(p => p.name === selectedCustomPresetName && !p.builtin);
+      if (!found) selectedCustomPresetName = null;
+      $("btn-update-custom-style").disabled = !found;
+      $("btn-delete-custom-style").disabled = !found;
+    }
+
     function renderStylePresets() {
       const wrap = $("style-presets");
       const s = currentSong();
       wrap.innerHTML = "";
-      (state.stylePresets || DEFAULT_STYLE_PRESETS).forEach(p => {
+      const presets = mergeStylePresets(state.stylePresets);
+      state.stylePresets = presets;
+      presets.forEach(p => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `chord-hint-btn ${s.style.trim() === p.prompt.trim() ? "active-ver" : ""}`;
-        btn.textContent = p.name;
+        const isSelectedCustom = !p.builtin && selectedCustomPresetName === p.name;
+        btn.className = `chord-hint-btn ${(s.style.trim() === p.prompt.trim() || isSelectedCustom) ? "active-ver" : ""}`;
+        btn.textContent = p.builtin ? p.name : `★ ${p.name}`;
         btn.title = p.prompt;
         btn.onclick = () => {
           s.style = p.prompt;
           $("style").value = p.prompt;
+          if (!p.builtin) {
+            selectedCustomPresetName = p.name;
+            $("custom-style-name").value = p.name;
+          } else {
+            selectedCustomPresetName = null;
+          }
+          syncCustomStyleButtons();
           save();
           renderStylePresets();
           toastMsg(`Style "${p.name}" aktif`);
         };
         wrap.appendChild(btn);
       });
+      syncCustomStyleButtons();
     }
+
+    $("btn-save-custom-style").onclick = () => {
+      const name = ($("custom-style-name").value || "").trim();
+      const prompt = ($("style").value || "").trim();
+      if (!name || !prompt) { toastMsg("Isi nama style & Style Prompt dulu"); return; }
+      const isBuiltin = DEFAULT_STYLE_PRESETS.some(b => b.name.toLowerCase() === name.toLowerCase());
+      if (isBuiltin) { toastMsg("Nama preset bawaan tidak bisa ditimpa"); return; }
+      const idx = state.stylePresets.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) {
+        state.stylePresets[idx] = { name: state.stylePresets[idx].name, prompt, builtin: false };
+        selectedCustomPresetName = state.stylePresets[idx].name;
+      } else {
+        state.stylePresets.push({ name, prompt, builtin: false });
+        selectedCustomPresetName = name;
+      }
+      currentSong().style = prompt;
+      save();
+      renderStylePresets();
+      toastMsg(`Custom style "${name}" tersimpan`);
+    };
+
+    $("btn-update-custom-style").onclick = () => {
+      const idx = state.stylePresets.findIndex(p => p.name === selectedCustomPresetName && !p.builtin);
+      if (idx < 0) return;
+      const name = ($("custom-style-name").value || "").trim() || state.stylePresets[idx].name;
+      const prompt = ($("style").value || "").trim();
+      if (!prompt) { toastMsg("Style Prompt kosong"); return; }
+      const clash = state.stylePresets.some((p, i) => i !== idx && p.name.toLowerCase() === name.toLowerCase());
+      if (clash) { toastMsg("Nama style sudah dipakai"); return; }
+      state.stylePresets[idx] = { name, prompt, builtin: false };
+      selectedCustomPresetName = name;
+      currentSong().style = prompt;
+      save();
+      renderStylePresets();
+      toastMsg(`Custom style "${name}" di-update`);
+    };
+
+    $("btn-delete-custom-style").onclick = () => {
+      const idx = state.stylePresets.findIndex(p => p.name === selectedCustomPresetName && !p.builtin);
+      if (idx < 0) return;
+      const removed = state.stylePresets[idx].name;
+      state.stylePresets.splice(idx, 1);
+      selectedCustomPresetName = null;
+      $("custom-style-name").value = "";
+      save();
+      renderStylePresets();
+      toastMsg(`Custom style "${removed}" dihapus`);
+    };
 
     function renderFormPills() {
       const s = currentSong();
@@ -879,9 +993,10 @@
         try {
           const data = JSON.parse(String(r.result || ""));
           if (Array.isArray(data.songs) && data.songs.length) {
-            state = { ...defaultState(), ...data, stylePresets: Array.isArray(data.stylePresets) && data.stylePresets.length ? data.stylePresets : state.stylePresets };
+            const mergedPresets = mergeStylePresets([...(state.stylePresets || []), ...(data.stylePresets || [])]);
+            state = { ...defaultState(), ...data, stylePresets: mergedPresets };
             state.songs.forEach(s => { s.blocks = (s.blocks || []).map(b => makeBlock(b.type || "Verse", b)); });
-            save(); syncUI(); toastMsg("JSON v3.1 di-import");
+            save(); syncUI(); toastMsg("JSON v3.1 di-import (style digabung)");
           }
         } catch (_) {}
       };
