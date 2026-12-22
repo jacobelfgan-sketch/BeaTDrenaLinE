@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v3.1</title>
+  <title>BeaTDrenaLinE Studio v3.1 (Restore Full)</title>
   <style>
     :root {
-      --bg: #0d1015;
-      --panel: #151a22;
-      --panel-2: #1c232e;
-      --border: #2c3647;
-      --text: #e8eef7;
-      --muted: #9aa7bc;
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-2: #19202d;
+      --border: #2a3446;
+      --text: #e9eef7;
+      --muted: #96a4ba;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
+      --ok: #22c55e;
       --danger: #ef4444;
       --warn: #f59e0b;
     }
@@ -23,110 +23,112 @@
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.38;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(13, 16, 21, 0.92);
+      background: rgba(11, 14, 20, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 8px 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
     }
-    .brand { font-weight: 700; letter-spacing: 0.4px; font-size: 16px; }
+    .brand { font-weight: 800; font-size: 14px; letter-spacing: 0.3px; }
     .brand span { color: var(--accent); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .wrap { max-width: 1240px; margin: 18px auto; padding: 0 16px 48px; display: grid; gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .wrap { max-width: 1260px; margin: 10px auto; padding: 0 10px 44px; display: grid; gap: 10px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+    .card h2 { margin: 0 0 8px; font-size: 13.5px; color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; align-items: start; }
     @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
     input, select, textarea {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12.5px;
       font-family: inherit;
     }
-    textarea { width: 100%; resize: vertical; min-height: 82px; }
+    textarea { width: 100%; resize: vertical; min-height: 76px; }
     button {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 12.5px;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
     button:hover { border-color: var(--accent); }
     button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
     button.ok { background: #15803d; border-color: #22c55e; color: #fff; }
     button.danger { background: #7f1d1d; border-color: var(--danger); color: #fecaca; }
     button.active { outline: 2px solid var(--accent); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .chip {
-      padding: 5px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
     }
     .chip.active { background: #0369a1; border-color: var(--accent); color: #fff; }
     .block {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 8px;
       display: grid;
-      gap: 8px;
+      gap: 6px;
     }
-    .block-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border); color: var(--accent); font-weight: 700; }
-    .warn-box { font-size: 12px; color: #fde68a; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); padding: 7px 10px; border-radius: 8px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .block-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .badge { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border); color: var(--accent); font-weight: 700; }
+    .warn-box { font-size: 11px; color: #fde68a; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); padding: 5px 8px; border-radius: 7px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
     .popover {
       position: fixed;
       z-index: 50;
-      width: min(360px, calc(100vw - 24px));
+      width: min(350px, calc(100vw - 20px));
       background: var(--panel);
       border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+      border-radius: 9px;
+      padding: 10px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.6);
       display: none;
     }
     .toast {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      right: 12px;
+      bottom: 12px;
       z-index: 60;
       background: #0f172a;
       border: 1px solid var(--accent);
       color: var(--text);
-      padding: 9px 14px;
-      border-radius: 9px;
-      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
       opacity: 0;
-      transform: translateY(8px);
-      transition: 0.2s ease;
+      transform: translateY(6px);
+      transition: 0.18s ease;
       pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
@@ -149,15 +151,9 @@
     <section class="card">
       <h2>Track & Form DNA</h2>
       <div class="grid-2">
-        <label>Judul Lagu
-          <input id="track-title" type="text" />
-        </label>
-        <label>BPM (Referensi saja, tidak masuk Style Suno)
-          <input id="track-bpm" type="number" min="50" max="240" />
-        </label>
-        <label>Key
-          <select id="track-key"></select>
-        </label>
+        <label>Judul Lagu <input id="track-title" type="text" /></label>
+        <label>BPM (Ref saja, bukan Style Suno) <input id="track-bpm" type="number" min="50" max="240" /></label>
+        <label>Key <select id="track-key"></select></label>
         <label>Form
           <select id="track-form">
             <option value="IVCO">IVCO</option>
@@ -167,33 +163,43 @@
           </select>
         </label>
       </div>
-      <div class="row" style="margin-top:10px;">
-        <button type="button" id="btn-build-form" class="primary">Bangun Blok dari Form</button>
-        <button type="button" id="btn-random-all">Random Semua Blok (Vocal/Mood/Tag)</button>
+      <div class="row" style="margin-top:8px;">
+        <button type="button" id="btn-build-form" class="primary">Bangun Blok</button>
+        <button type="button" id="btn-random-all">Random Semua Blok</button>
         <button type="button" id="btn-key-down">-1 Key</button>
         <button type="button" id="btn-key-up">+1 Key</button>
+        <button type="button" id="btn-copy-prompt-ai" class="ok">Copy Prompt AI</button>
+        <button type="button" id="btn-toggle-paste-ai">Paste Hasil AI</button>
+      </div>
+      <div id="paste-ai-panel" style="display:none; margin-top:8px; border-top:1px solid var(--border); padding-top:8px;">
+        <label>Tempel Hasil AI (format [Verse]/[Chorus]/[Bridge] atau lirik blok)
+          <textarea id="paste-ai-input" rows="5" placeholder="[Chorus]&#10;Brand new day..."></textarea>
+        </label>
+        <div class="row" style="margin-top:6px;">
+          <button type="button" id="btn-apply-paste-ai" class="primary">Terapkan ke Blok</button>
+          <button type="button" id="btn-close-paste-ai">Tutup</button>
+        </div>
       </div>
     </section>
 
     <section class="card">
-      <h2>Custom Style Presets (Tanpa BPM)</h2>
+      <h2>Style Presets (Tanpa BPM) & Custom Vocal</h2>
       <div class="grid-2">
-        <label>Nama Preset
-          <input id="preset-name" type="text" placeholder="Mis: Straight Baritone Lock" />
-        </label>
-        <label>Pilih Custom Vocal (Tambah / Hapus)
+        <label>Nama Preset Style <input id="preset-name" type="text" placeholder="Nama preset..." /></label>
+        <label>Custom Vocal (Tambah / Hapus)
           <div class="row">
-            <input id="new-vocal-input" type="text" placeholder="Tambah Vocal Mode..." style="flex:1; min-width:150px;" />
+            <input id="new-vocal-input" type="text" placeholder="Nama vocal..." style="flex:1; min-width:120px;" />
             <button type="button" id="btn-add-vocal" class="primary">+ Vocal</button>
-            <button type="button" id="btn-del-vocal" class="danger">Hapus Vocal</button>
+            <button type="button" id="btn-del-vocal" class="danger">Hapus</button>
           </div>
         </label>
       </div>
-      <label style="margin-top:8px;">Style Prompt
-        <textarea id="style-prompt" rows="3"></textarea>
+      <label style="margin-top:6px;">Style Prompt
+        <textarea id="style-prompt" rows="4"></textarea>
       </label>
-      <div class="row" style="margin-top:8px;">
-        <button type="button" id="btn-save-preset" class="ok">+ Simpan Style</button>
+      <div class="row" style="margin-top:6px;">
+        <button type="button" id="btn-new-preset">+ Preset Style</button>
+        <button type="button" id="btn-save-preset" class="ok">Simpan Baru</button>
         <button type="button" id="btn-update-preset" class="primary">Update</button>
         <button type="button" id="btn-delete-preset" class="danger">Hapus Style</button>
       </div>
@@ -208,7 +214,7 @@
 
       <section class="card">
         <h2>Suno Output</h2>
-        <div class="row" style="margin-bottom:10px;">
+        <div class="row" style="margin-bottom:8px;">
           <button type="button" id="take-a" class="primary active">Take A (Same Chorus)</button>
           <button type="button" id="take-b">Take B (Lift)</button>
           <button type="button" id="btn-copy-style">Copy Style</button>
@@ -217,7 +223,7 @@
         <label>Style Final (BPM dikecualikan)
           <textarea id="out-style" rows="4" readonly class="mono"></textarea>
         </label>
-        <label style="margin-top:10px;">Lyrics Final
+        <label style="margin-top:8px;">Lyrics Final
           <textarea id="out-lyrics" rows="20" readonly class="mono"></textarea>
         </label>
       </section>
@@ -228,7 +234,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v31_state";
+    const STORAGE_KEY = "beatdrenaline_studio_v31_restore_full";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const MOODS = ["Dark", "Raw", "Aggressive", "Emotional", "Defiant"];
     const BASE_VOCALS = [
@@ -244,12 +250,30 @@
       "Straight Baritone Belt (No Runs)"
     ];
 
+    const DEFAULT_PRESETS = [
+      {
+        id: "preset-1",
+        name: "Dual Contrast Anti-Melisma",
+        style: "Dual Vocal Contrast, Call-and-Response Vocals, Tight Rhythmic Rap Verses, Straight Gritty Baritone Belt Chorus, Raspy Fry Scream Accents, No Vocal Runs, No Melisma, Minimal Vibrato, Solo Drum Intro Showcase, Intricate Drum Fills, Catchy Clean Guitar Plucked Hook With Delay, Stop-Start Overdrive Distortion Pre-Chorus, Clean Add9 Guitar Accents, Instrumental DJ Turntable Effects Only, No DJ Vocals"
+      },
+      {
+        id: "preset-2",
+        name: "Nu-Metal DJ Scratch",
+        style: "Nu-Metal Rap-Rock, Tight Rhythmic Rap, Heavy Baritone Chorus, Turntable Scratch Accents, Dry Snare, Stop-Start Riffing, Minimal Vibrato, No Melisma, No DJ Vocals"
+      },
+      {
+        id: "preset-3",
+        name: "Post-Grunge Tension Lift",
+        style: "Post-Grunge Alt-Rock, Gritty Baritone Tension Lift, Sustained Chest Belt, Clean Add9 Guitar Accents, Dynamic Drum Fills, Straight Pitch, No Vocal Runs"
+      }
+    ];
+
     const ONE_CLICK_PRESETS = {
-      Intro:  { vocal: "Default", mood: "Dark",       tag: "2x, clean arpeggio -> riff" },
+      Intro:  { vocal: "Default", mood: "Dark", tag: "2x, clean arpeggio -> riff" },
       Verse:  { vocal: "Call & Response (Mike -> Scott)", mood: "Raw", tag: "dry snare, stop-start riffs" },
       Chorus: { vocal: "Straight Baritone Belt (No Runs)", mood: "Aggressive", tag: "straight gritty baritone belt, no melisma, full drums" },
       Bridge: { vocal: "Tension Lift Bariton Gritty", mood: "Emotional", tag: "gritty baritone tension lift, sustained chest belt, no melisma" },
-      Solo:   { vocal: "Default", mood: "Dark",       tag: "guitar lead, melodic bend, tight drums" },
+      Solo:   { vocal: "Default", mood: "Dark", tag: "guitar lead, melodic bend, tight drums" },
       Outro:  { vocal: "Fred Durst (Limp Bizkit)", mood: "Defiant", tag: "fade on riff" }
     };
 
@@ -262,9 +286,17 @@
       Outro:  ["fade on riff", "hard stop on final chord", "sustained feedback, drum cutoff"]
     };
 
-    const DEFAULT_STYLE = "Dual Vocal Contrast, Call-and-Response Vocals, Tight Rhythmic Rap Verses, Straight Gritty Baritone Belt Chorus, Raspy Fry Scream Accents, No Vocal Runs, No Melisma, Minimal Vibrato, Solo Drum Intro Showcase, Intricate Drum Fills, Catchy Clean Guitar Plucked Hook With Delay, Stop-Start Overdrive Distortion Pre-Chorus, Clean Add9 Guitar Accents, Instrumental DJ Turntable Effects Only, No DJ Vocals";
-
     const $ = (id) => document.getElementById(id);
+
+    function formToTypes(form) {
+      const map = {
+        IVCO: ["Intro", "Verse", "Chorus", "Outro"],
+        IVCBO: ["Intro", "Verse", "Chorus", "Bridge", "Outro"],
+        IVCBSCO: ["Intro", "Verse", "Chorus", "Bridge", "Solo", "Chorus", "Outro"],
+        IVCVCBCO: ["Intro", "Verse", "Chorus", "Verse", "Chorus", "Bridge", "Chorus", "Outro"]
+      };
+      return map[form] || map.IVCBSCO;
+    }
 
     function makeBlock(type, idx) {
       const p = ONE_CLICK_PRESETS[type] || ONE_CLICK_PRESETS.Verse;
@@ -295,16 +327,6 @@
       };
     }
 
-    function formToTypes(form) {
-      const map = {
-        IVCO: ["Intro", "Verse", "Chorus", "Outro"],
-        IVCBO: ["Intro", "Verse", "Chorus", "Bridge", "Outro"],
-        IVCBSCO: ["Intro", "Verse", "Chorus", "Bridge", "Solo", "Chorus", "Outro"],
-        IVCVCBCO: ["Intro", "Verse", "Chorus", "Verse", "Chorus", "Bridge", "Chorus", "Outro"]
-      };
-      return map[form] || map.IVCBSCO;
-    }
-
     function defaultState() {
       return {
         title: "Brand New Day",
@@ -312,11 +334,9 @@
         key: "A",
         form: "IVCBSCO",
         take: "A",
-        stylePrompt: DEFAULT_STYLE,
-        activePresetId: "preset-default",
-        customPresets: [
-          { id: "preset-default", name: "Dual Contrast Anti-Melisma", style: DEFAULT_STYLE }
-        ],
+        stylePrompt: DEFAULT_PRESETS[0].style,
+        activePresetId: DEFAULT_PRESETS[0].id,
+        customPresets: DEFAULT_PRESETS.map(p => ({ ...p })),
         customVocals: [],
         blocks: formToTypes("IVCBSCO").map((t, i) => makeBlock(t, i))
       };
@@ -341,17 +361,14 @@
     }
 
     let state = loadState();
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
     function toastMsg(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastMsg._timer);
-      toastMsg._timer = setTimeout(() => t.classList.remove("show"), 2000);
+      toastMsg._timer = setTimeout(() => t.classList.remove("show"), 1900);
     }
 
     function allVocals() {
@@ -364,16 +381,6 @@
       });
     }
 
-    function shiftChordText(text, semitones) {
-      return text.replace(/\b([A-G][#b]?)(m|5|maj7|sus2|sus4|add9)?\b/g, (_, root, suffix = "") => {
-        const norm = { Db:"C#", Eb:"D#", Gb:"F#", Ab:"G#", Bb:"A#" }[root] || root;
-        const idx = KEYS.indexOf(norm);
-        if (idx === -1) return root + suffix;
-        const nextIdx = (idx + semitones + 120) % 12;
-        return KEYS[nextIdx] + suffix;
-      });
-    }
-
     function vocalCue(vocal) {
       if (vocal === "Call & Response (Mike -> Scott)") return "call-and-response, dry rap lead, gritty baritone answers";
       if (vocal === "Call & Response (Scott -> Mike)") return "call-and-response, baritone lead, tight rap answers";
@@ -383,9 +390,18 @@
       return vocal;
     }
 
+    function shiftChordText(text, semitones) {
+      return text.replace(/\b([A-G][#b]?)(m|5|maj7|sus2|sus4|add9)?\b/g, (_, root, suffix = "") => {
+        const norm = { Db:"C#", Eb:"D#", Gb:"F#", Ab:"G#", Bb:"A#" }[root] || root;
+        const idx = KEYS.indexOf(norm);
+        if (idx === -1) return root + suffix;
+        return KEYS[(idx + semitones + 120) % 12] + suffix;
+      });
+    }
+
     function renderPresets() {
-      const container = $("preset-chips");
-      container.innerHTML = "";
+      const box = $("preset-chips");
+      box.innerHTML = "";
       state.customPresets.forEach(p => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -396,12 +412,10 @@
           state.stylePrompt = p.style;
           $("preset-name").value = p.name;
           $("style-prompt").value = p.style;
-          save();
-          renderPresets();
-          renderOutput();
+          save(); renderPresets(); renderOutput();
           toastMsg(`Preset "${p.name}" aktif`);
         };
-        container.appendChild(chip);
+        box.appendChild(chip);
       });
     }
 
@@ -409,10 +423,6 @@
       const pop = $("popover");
       const rect = anchorEl.getBoundingClientRect();
       pop.innerHTML = "";
-      const title = document.createElement("div");
-      title.style.cssText = "font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;";
-      title.textContent = "Pilih cepat";
-      pop.appendChild(title);
       const wrap = document.createElement("div");
       wrap.className = "chips";
       items.forEach(item => {
@@ -420,15 +430,12 @@
         btn.type = "button";
         btn.className = "chip";
         btn.textContent = item;
-        btn.onclick = () => {
-          onPick(item);
-          pop.style.display = "none";
-        };
+        btn.onclick = () => { onPick(item); pop.style.display = "none"; };
         wrap.appendChild(btn);
       });
       pop.appendChild(wrap);
-      pop.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - 372)) + "px";
-      pop.style.top = Math.min(rect.bottom + 6, window.innerHeight - 220) + "px";
+      pop.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - 360)) + "px";
+      pop.style.top = Math.min(rect.bottom + 6, window.innerHeight - 210) + "px";
       pop.style.display = "block";
     }
 
@@ -440,14 +447,13 @@
     });
 
     function renderBlocks() {
-      const container = $("blocks-container");
-      container.innerHTML = "";
+      const box = $("blocks-container");
+      box.innerHTML = "";
       const vocals = allVocals();
 
       state.blocks.forEach((b, i) => {
         const el = document.createElement("div");
         el.className = "block";
-
         const vocalOpts = vocals.map(v => `<option value="${v.replace(/"/g, "&quot;")}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
         const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m}</option>`).join("");
 
@@ -491,71 +497,46 @@
           <label>Lyrics
             <textarea data-field="lyrics" rows="3">${b.lyrics || ""}</textarea>
           </label>
-          ${b.type === "Chorus" && state.take === "B" ? `<div class="warn-box">Take B aktif: chorus akhir akan mendapat lift otomatis di Style Final. Pakai Take A jika ingin chorus akhir sama persis dengan chorus sebelumnya.</div>` : ""}
+          ${b.type === "Chorus" && state.take === "B" ? `<div class="warn-box">Take B aktif: chorus akhir akan mendapat lift otomatis di Style Final.</div>` : ""}
         `;
 
         el.querySelectorAll("[data-field]").forEach(inp => {
-          const ev = inp.tagName === "SELECT" ? "change" : "input";
-          inp.addEventListener(ev, () => {
+          inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => {
             b[inp.dataset.field] = inp.value;
-            save();
-            renderOutput();
+            save(); renderOutput();
           });
         });
 
-        el.querySelector('[data-pop="vocal"]').onclick = (e) => openPopover(e.currentTarget, vocals, (v) => {
-          b.vocal = v; save(); renderBlocks(); renderOutput();
-        });
-        el.querySelector('[data-pop="mood"]').onclick = (e) => openPopover(e.currentTarget, MOODS, (m) => {
-          b.mood = m; save(); renderBlocks(); renderOutput();
-        });
-        el.querySelector('[data-pop="tag"]').onclick = (e) => openPopover(e.currentTarget, TAG_PRESETS[b.type] || TAG_PRESETS.Verse, (t) => {
-          b.tag = t; save(); renderBlocks(); renderOutput();
-        });
+        el.querySelector('[data-pop="vocal"]').onclick = (e) => openPopover(e.currentTarget, vocals, v => { b.vocal = v; save(); renderBlocks(); renderOutput(); });
+        el.querySelector('[data-pop="mood"]').onclick = (e) => openPopover(e.currentTarget, MOODS, m => { b.mood = m; save(); renderBlocks(); renderOutput(); });
+        el.querySelector('[data-pop="tag"]').onclick = (e) => openPopover(e.currentTarget, TAG_PRESETS[b.type] || TAG_PRESETS.Verse, t => { b.tag = t; save(); renderBlocks(); renderOutput(); });
 
         el.querySelector('[data-act="preset-1x"]').onclick = () => {
           const p = ONE_CLICK_PRESETS[b.type] || ONE_CLICK_PRESETS.Verse;
           b.vocal = p.vocal; b.mood = p.mood; b.tag = p.tag;
-          save(); renderBlocks(); renderOutput();
-          toastMsg(`1x Set ${b.type} diterapkan`);
+          save(); renderBlocks(); renderOutput(); toastMsg(`1x Set ${b.type}`);
         };
 
         el.querySelector('[data-act="random-set"]').onclick = () => {
-          const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+          const pick = arr => arr[Math.floor(Math.random() * arr.length)];
           const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default");
           b.vocal = pick(pool.length ? pool : vocals);
           b.mood = pick(MOODS);
           b.tag = pick(TAG_PRESETS[b.type] || TAG_PRESETS.Verse);
-          save(); renderBlocks(); renderOutput();
-          toastMsg(`Random ${b.type}: ${b.vocal}`);
+          save(); renderBlocks(); renderOutput(); toastMsg(`Random ${b.type}`);
         };
 
-        el.querySelector('[data-act="up"]').onclick = () => {
-          if (i === 0) return;
-          [state.blocks[i - 1], state.blocks[i]] = [state.blocks[i], state.blocks[i - 1]];
-          save(); renderBlocks(); renderOutput();
-        };
-        el.querySelector('[data-act="down"]').onclick = () => {
-          if (i === state.blocks.length - 1) return;
-          [state.blocks[i + 1], state.blocks[i]] = [state.blocks[i], state.blocks[i + 1]];
-          save(); renderBlocks(); renderOutput();
-        };
-        el.querySelector('[data-act="dup"]').onclick = () => {
-          state.blocks.splice(i + 1, 0, { ...b, id: `${b.type}-${Date.now()}` });
-          save(); renderBlocks(); renderOutput();
-        };
-        el.querySelector('[data-act="del"]').onclick = () => {
-          if (state.blocks.length <= 1) return;
-          state.blocks.splice(i, 1);
-          save(); renderBlocks(); renderOutput();
-        };
+        el.querySelector('[data-act="up"]').onclick = () => { if (i > 0) { [state.blocks[i-1], state.blocks[i]] = [state.blocks[i], state.blocks[i-1]]; save(); renderBlocks(); renderOutput(); } };
+        el.querySelector('[data-act="down"]').onclick = () => { if (i < state.blocks.length - 1) { [state.blocks[i+1], state.blocks[i]] = [state.blocks[i], state.blocks[i+1]]; save(); renderBlocks(); renderOutput(); } };
+        el.querySelector('[data-act="dup"]').onclick = () => { state.blocks.splice(i + 1, 0, { ...b, id: `${b.type}-${Date.now()}` }); save(); renderBlocks(); renderOutput(); };
+        el.querySelector('[data-act="del"]').onclick = () => { if (state.blocks.length > 1) { state.blocks.splice(i, 1); save(); renderBlocks(); renderOutput(); } };
 
-        container.appendChild(el);
+        box.appendChild(el);
       });
     }
 
     function renderOutput() {
-      const baseStyle = (state.stylePrompt || DEFAULT_STYLE).replace(/\b\d+\s*bpm\b/gi, "").trim();
+      const baseStyle = (state.stylePrompt || DEFAULT_PRESETS[0].style).replace(/\b\d+\s*bpm\b/gi, "").trim();
       const liftTag = state.take === "B" ? ", explosive final lift, wider stereo" : "";
       $("out-style").value = baseStyle + liftTag;
 
@@ -573,31 +554,26 @@
       $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
       $("track-form").value = state.form;
       $("style-prompt").value = state.stylePrompt;
-
       const active = state.customPresets.find(p => p.id === state.activePresetId);
       $("preset-name").value = active ? active.name : "";
-
       $("take-a").classList.toggle("active", state.take === "A");
       $("take-b").classList.toggle("active", state.take === "B");
-
-      renderPresets();
-      renderBlocks();
-      renderOutput();
+      renderPresets(); renderBlocks(); renderOutput();
     }
 
-    $("track-title").oninput = (e) => { state.title = e.target.value; save(); };
-    $("track-bpm").oninput = (e) => { state.bpm = Number(e.target.value) || 110; save(); };
-    $("track-key").onchange = (e) => { state.key = e.target.value; save(); };
-    $("track-form").onchange = (e) => { state.form = e.target.value; save(); };
+    $("track-title").oninput = e => { state.title = e.target.value; save(); };
+    $("track-bpm").oninput = e => { state.bpm = Number(e.target.value) || 110; save(); };
+    $("track-key").onchange = e => { state.key = e.target.value; save(); };
+    $("track-form").onchange = e => { state.form = e.target.value; save(); };
 
     $("btn-build-form").onclick = () => {
       state.blocks = formToTypes(state.form).map((t, i) => makeBlock(t, i));
-      save(); renderBlocks(); renderOutput(); toastMsg(`Blok ${state.form} dibuat`);
+      save(); renderBlocks(); renderOutput(); toastMsg(`Form ${state.form} dibuat`);
     };
 
     $("btn-random-all").onclick = () => {
       const vocals = allVocals();
-      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
       state.blocks.forEach(b => {
         const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default");
         b.vocal = pick(pool.length ? pool : vocals);
@@ -611,13 +587,54 @@
       const idx = KEYS.indexOf(state.key);
       state.key = KEYS[(idx + delta + 12) % 12];
       state.blocks.forEach(b => { b.chords = shiftChordText(b.chords || "", delta); });
-      save(); syncUI(); toastMsg(`Key digeser ${delta > 0 ? "+1" : "-1"} ke ${state.key}`);
+      save(); syncUI(); toastMsg(`Key ${state.key}`);
     }
     $("btn-key-down").onclick = () => shiftKey(-1);
     $("btn-key-up").onclick = () => shiftKey(1);
 
-    $("style-prompt").oninput = (e) => { state.stylePrompt = e.target.value; save(); renderOutput(); };
+    $("btn-copy-prompt-ai").onclick = () => {
+      const prompt = [
+        `Track: "${state.title}" | ${state.bpm} BPM | Key ${state.key} | Form ${state.form}`,
+        `Style: ${$("out-style").value}`,
+        `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood}, Chords: ${b.chords})`).join(" | ")}`,
+        `Perbaiki/lengkapi lirik per blok dengan tag [Intro]/[Verse]/[Chorus]/[Bridge]/[Solo]/[Outro] dan sahutan ( ... ) yang konsisten.`
+      ].join("\n");
+      navigator.clipboard?.writeText(prompt);
+      toastMsg("Prompt AI disalin");
+    };
 
+    $("btn-toggle-paste-ai").onclick = () => {
+      const p = $("paste-ai-panel");
+      p.style.display = p.style.display === "none" ? "block" : "none";
+    };
+    $("btn-close-paste-ai").onclick = () => { $("paste-ai-panel").style.display = "none"; };
+    $("btn-apply-paste-ai").onclick = () => {
+      const raw = ($("paste-ai-input").value || "").trim();
+      if (!raw) return;
+      const parts = raw.split(/\n(?=\[(?:Intro|Verse|Chorus|Bridge|Solo|Outro)[^\]]*\])/i);
+      if (parts.length > 1) {
+        parts.forEach((part, idx) => {
+          const headerMatch = part.match(/^\[(Intro|Verse|Chorus|Bridge|Solo|Outro)([^\]]*)\]/i);
+          const body = part.replace(/^\[[^\]]+\]\s*/i, "").replace(/^\[Chords:[^\]]+\]\s*/i, "").trim();
+          const target = state.blocks.find(b => headerMatch && b.type.toLowerCase() === headerMatch[1].toLowerCase() && !b._touched) || state.blocks[idx];
+          if (target) { target.lyrics = body; target._touched = true; }
+        });
+        state.blocks.forEach(b => delete b._touched);
+      } else if (state.blocks[0]) {
+        state.blocks[0].lyrics = raw;
+      }
+      save(); renderBlocks(); renderOutput();
+      $("paste-ai-panel").style.display = "none";
+      toastMsg("Hasil AI diterapkan");
+    };
+
+    $("style-prompt").oninput = e => { state.stylePrompt = e.target.value; save(); renderOutput(); };
+    $("btn-new-preset").onclick = () => {
+      $("preset-name").value = "";
+      $("style-prompt").value = "";
+      state.activePresetId = null;
+      toastMsg("Siap buat preset baru");
+    };
     $("btn-save-preset").onclick = () => {
       const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`;
       const style = ($("style-prompt").value || "").trim();
@@ -627,19 +644,17 @@
       state.activePresetId = preset.id;
       save(); renderPresets(); toastMsg(`Preset "${name}" disimpan`);
     };
-
     $("btn-update-preset").onclick = () => {
       const idx = state.customPresets.findIndex(p => p.id === state.activePresetId);
-      if (idx === -1) return toastMsg("Pilih chip custom style dulu");
+      if (idx === -1) return toastMsg("Pilih preset dulu");
       const name = ($("preset-name").value || "").trim() || state.customPresets[idx].name;
-      state.customPresets[idx].name = name;
-      state.customPresets[idx].style = ($("style-prompt").value || "").trim();
-      state.stylePrompt = state.customPresets[idx].style;
+      const style = ($("style-prompt").value || "").trim();
+      state.customPresets[idx] = { ...state.customPresets[idx], name, style };
+      state.stylePrompt = style;
       save(); renderPresets(); renderOutput(); toastMsg(`Preset "${name}" di-update`);
     };
-
     $("btn-delete-preset").onclick = () => {
-      if (state.customPresets.length <= 1) return toastMsg("Minimal 1 preset tersisa");
+      if (state.customPresets.length <= 1) return toastMsg("Minimal 1 preset");
       state.customPresets = state.customPresets.filter(p => p.id !== state.activePresetId);
       state.activePresetId = state.customPresets[0].id;
       state.stylePrompt = state.customPresets[0].style;
@@ -652,21 +667,19 @@
       state.customVocals = state.customVocals || [];
       if (!allVocals().some(v => v.toLowerCase() === name.toLowerCase())) {
         state.customVocals.push(name);
-        save(); syncUI(); toastMsg(`Vocal "${name}" ditambahkan`);
+        save(); syncUI(); toastMsg(`Vocal "${name}" ditambah`);
       }
       $("new-vocal-input").value = "";
     };
-
     $("btn-del-vocal").onclick = () => {
       const name = ($("new-vocal-input").value || "").trim();
-      if (!name) return toastMsg("Ketik nama custom vocal yang ingin dihapus");
+      if (!name) return toastMsg("Ketik nama vocal custom");
       state.customVocals = (state.customVocals || []).filter(v => v.toLowerCase() !== name.toLowerCase());
-      save(); syncUI(); toastMsg(`Custom vocal "${name}" dihapus`);
+      save(); syncUI(); toastMsg(`Vocal "${name}" dihapus`);
     };
 
     $("take-a").onclick = () => { state.take = "A"; save(); syncUI(); };
     $("take-b").onclick = () => { state.take = "B"; save(); syncUI(); };
-
     $("btn-copy-style").onclick = () => { navigator.clipboard?.writeText($("out-style").value); toastMsg("Style disalin"); };
     $("btn-copy-lyrics").onclick = () => { navigator.clipboard?.writeText($("out-lyrics").value); toastMsg("Lyrics disalin"); };
 
@@ -677,8 +690,7 @@
       a.download = `${(state.title || "track").toLowerCase().replace(/\s+/g, "-")}-v3.1.json`;
       a.click();
     };
-
-    $("file-import").onchange = async (e) => {
+    $("file-import").onchange = async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
@@ -686,17 +698,11 @@
         const base = defaultState();
         const mergedVocals = [...new Set([...(state.customVocals || []), ...(data.customVocals || [])])];
         state = { ...base, ...data, customVocals: mergedVocals };
-        save(); syncUI(); toastMsg("JSON berhasil di-import");
-      } catch {
-        toastMsg("File JSON tidak valid");
-      }
+        save(); syncUI(); toastMsg("JSON di-import");
+      } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
     };
-
-    $("btn-reset").onclick = () => {
-      state = defaultState();
-      save(); syncUI(); toastMsg("State di-reset ke default");
-    };
+    $("btn-reset").onclick = () => { state = defaultState(); save(); syncUI(); toastMsg("Reset default"); };
 
     syncUI();
   </script>
