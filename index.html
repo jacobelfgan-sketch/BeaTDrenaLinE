@@ -66,6 +66,27 @@
       font-size: 12.5px;
       font-family: inherit;
     }
+    input[type="range"] {
+      padding: 2px 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .bpm-slider-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: grid;
+      gap: 4px;
+    }
+    .bpm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
     textarea { resize: vertical; min-height: 76px; }
     button {
       background: var(--panel-2);
@@ -202,14 +223,19 @@
     </section>
 
     <section class="card">
-      <h2>Track & Form DNA</h2>
-      <div class="grid-2">
-        <label>Judul Lagu <input id="track-title" type="text" placeholder="(kosong / default)" /></label>
-        <label>BPM (Ref saja, bukan Style Suno)
-          <div class="row" style="flex-nowrap: nowrap;">
-            <button type="button" id="bpm-minus">-5</button>
-            <select id="track-bpm" style="flex:1;"></select>
-            <button type="button" id="bpm-plus">+5</button>
+      <div class="block-head">
+        <h2 style="margin:0;">Track & Form DNA</h2>
+        <button type="button" id="btn-reset-dna" class="danger">Reset DNA</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <label>Judul Lagu <input id="track-title" type="text" placeholder="(kosong)" /></label>
+        <label>BPM (Geser, Ref saja — bukan Style Suno)
+          <div class="bpm-slider-box">
+            <div class="bpm-top">
+              <span id="bpm-label">110 BPM</span>
+              <button type="button" id="bpm-clear" style="padding:2px 6px; font-size:10.5px;">Kosong</button>
+            </div>
+            <input id="track-bpm-slider" type="range" min="60" max="200" step="1" value="110" />
           </div>
         </label>
         <label>Key Root & Mode (Minor / Major)
@@ -227,6 +253,7 @@
         </label>
         <label>Form
           <select id="track-form">
+            <option value="">— Kosong —</option>
             <option value="IVCO">IVCO</option>
             <option value="IVCBO">IVCBO</option>
             <option value="IVCBSCO">IVCBSCO</option>
@@ -306,7 +333,6 @@
   <script>
     const STORAGE_KEY = "beatdrenaline_studio_v31_complete";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-    const BPM_PRESETS = [70, 80, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 160, 170];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const BAR_COUNTS = [0, 4, 6, 8];
     const MOODS = ["", "Dark", "Raw", "Aggressive", "Emotional", "Defiant"];
@@ -577,8 +603,9 @@
 
     function buildBlockPrompt(b, i) {
       const meta = [b.mood, vocalCue(b.vocal), b.tag].filter(Boolean).join(" | ");
+      const bpmText = state.bpm ? `${state.bpm} BPM` : "BPM kosong";
       return [
-        `Track: "${state.title}" (${state.key} ${state.mode || ""}, ${state.bpm} BPM)`,
+        `Track: "${state.title || "(kosong)"}" | ${bpmText} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"}`,
         `Blok #${i + 1} [${b.type} | ${meta}]`,
         `Chords (${b.bars || 0} bar): ${b.chords || "-"}`,
         `Draft:\n${(b.lyrics || "").trim()}`,
@@ -651,10 +678,10 @@
         const moodOpts = MOODS.map(m => `<option value="${m}" ${b.mood === m ? "selected" : ""}>${m === "" ? "— Kosong —" : m}</option>`).join("");
         const tagOptions = TAG_PRESETS[b.type] || TAG_PRESETS.Verse;
         const tagButtons = tagOptions.map(t => `<button type="button" class="tag-opt" data-tag="${t.replace(/"/g, "&quot;")}">${t === "" ? "— Kosong —" : t}</button>`).join("");
-        const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key) === k ? "selected" : ""}>${k}</option>`).join("");
+        const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key || "A") === k ? "selected" : ""}>${k}</option>`).join("");
         const varOpts = CHORD_VARS.map(v => `<option value="${v}" ${(b.chordVar ?? "") === v ? "selected" : ""}>${v === "" ? "— Kosong —" : v}</option>`).join("");
         const barOpts = BAR_COUNTS.map(n => `<option value="${n}" ${Number(b.bars ?? 0) === n ? "selected" : ""}>${n === 0 ? "— Kosong —" : `${n} Bar`}</option>`).join("");
-        const recs = getChordRecommendations(b.chordRoot || state.key, state.mode || "Minor", b.chordVar || "", b.bars || 4);
+        const recs = getChordRecommendations(b.chordRoot || state.key || "A", state.mode || "Minor", b.chordVar || "", b.bars || 4);
         const recButtons = recs.map(r => `<button type="button" class="rec-btn" data-rec="${r.chords.replace(/"/g, "&quot;")}"><strong>${r.label}</strong><br><span class="mono">${r.chords}</span></button>`).join("");
 
         el.innerHTML = `
@@ -806,15 +833,20 @@
       $("out-lyrics").value = lines.join("\n\n");
     }
 
+    function syncBpmUI() {
+      const bpmVal = Number(state.bpm) || 0;
+      $("bpm-label").textContent = bpmVal > 0 ? `${bpmVal} BPM` : "— Kosong —";
+      $("track-bpm-slider").value = bpmVal >= 60 ? Math.min(200, bpmVal) : 60;
+    }
+
     function syncUI() {
       isSyncing = true;
       $("track-title").value = state.title ?? "";
-      const bpmSel = $("track-bpm");
-      const opts = BPM_PRESETS.includes(Number(state.bpm)) ? BPM_PRESETS : [...BPM_PRESETS, Number(state.bpm)].sort((a,b) => a-b);
-      bpmSel.innerHTML = opts.map(v => `<option value="${v}" ${Number(state.bpm) === v ? "selected" : ""}>${v} BPM</option>`).join("");
-      $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
+      syncBpmUI();
+      $("track-key").innerHTML = `<option value="" ${!state.key ? "selected" : ""}>— Kosong —</option>` +
+        KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
       $("track-mode").value = state.mode ?? "Minor";
-      $("track-form").value = state.form;
+      $("track-form").value = state.form ?? "";
       $("style-prompt").value = state.stylePrompt;
       const active = state.customPresets.find(p => p.id === state.activePresetId);
       $("preset-name").value = active ? active.name : "";
@@ -833,11 +865,11 @@
         bpm: state.bpm,
         key: state.key,
         mode: state.mode,
-        form: state.form,
+        form: state.form || "IVCBSCO",
         take: state.take,
         stylePrompt: state.stylePrompt,
         activePresetId: state.activePresetId,
-        blocks: formToTypes(state.form).map((t, i) => makeBlock(t, i, true))
+        blocks: formToTypes(state.form || "IVCBSCO").map((t, i) => makeBlock(t, i, true))
       });
       state.tracks.push(fresh);
       switchTrack(fresh.id);
@@ -866,16 +898,36 @@
     };
 
     $("track-title").oninput = e => { if (isSyncing) return; state.title = e.target.value; save(); };
-    $("track-bpm").onchange = e => { if (isSyncing) return; state.bpm = Number(e.target.value) || 110; save(); };
-    $("bpm-minus").onclick = () => { state.bpm = Math.max(60, (Number(state.bpm) || 110) - 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
-    $("bpm-plus").onclick = () => { state.bpm = Math.min(200, (Number(state.bpm) || 110) + 5); save(); syncUI(); toastMsg(`${state.bpm} BPM`); };
+    $("track-bpm-slider").oninput = e => {
+      if (isSyncing) return;
+      state.bpm = Number(e.target.value) || 0;
+      syncBpmUI();
+      save();
+    };
+    $("bpm-clear").onclick = () => {
+      state.bpm = 0;
+      syncBpmUI();
+      save();
+      toastMsg("BPM dikosongkan");
+    };
     $("track-key").onchange = e => { if (isSyncing) return; state.key = e.target.value; save(); };
     $("track-mode").onchange = e => { if (isSyncing) return; state.mode = e.target.value; save(); renderBlocks(); renderOutput(); };
     $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); };
 
+    $("btn-reset-dna").onclick = () => {
+      state.title = "";
+      state.bpm = 0;
+      state.key = "";
+      state.form = "";
+      save();
+      syncUI();
+      toastMsg("DNA (Judul, BPM, Key Root, Form) dikosongkan");
+    };
+
     $("btn-build-form").onclick = () => {
-      state.blocks = formToTypes(state.form).map((t, i) => makeBlock(t, i, false));
-      save(); renderBlocks(); renderOutput(); toastMsg(`Form ${state.form} dibuat`);
+      const formToBuild = state.form || "IVCBSCO";
+      state.blocks = formToTypes(formToBuild).map((t, i) => makeBlock(t, i, false));
+      save(); renderBlocks(); renderOutput(); toastMsg(`Form ${formToBuild} dibuat`);
     };
 
     $("btn-random-all").onclick = () => {
@@ -891,8 +943,8 @@
     };
 
     function shiftKey(delta) {
-      const idx = KEYS.indexOf(state.key);
-      state.key = KEYS[(idx + delta + 12) % 12];
+      const baseIdx = KEYS.indexOf(state.key || "A");
+      state.key = KEYS[(baseIdx + delta + 12) % 12];
       state.blocks.forEach(b => {
         b.chordRoot = KEYS[(KEYS.indexOf(b.chordRoot || state.key) + delta + 12) % 12];
         b.chords = shiftChordText(b.chords || "", delta);
@@ -903,8 +955,9 @@
     $("btn-key-up").onclick = () => shiftKey(1);
 
     $("btn-copy-prompt-ai").onclick = () => {
+      const bpmText = state.bpm ? `${state.bpm} BPM` : "BPM kosong";
       const prompt = [
-        `Track: "${state.title}" | ${state.bpm} BPM | Key ${state.key} ${state.mode || ""} | Form ${state.form}`,
+        `Track: "${state.title || "(kosong)"}" | ${bpmText} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"}`,
         `Style: ${$("out-style").value}`,
         `Blocks: ${state.blocks.map((b, i) => `${i+1}. ${b.type} (${b.vocal}, ${b.mood || "kosong"}, ${b.bars || 0} bar, Chords: ${b.chords || "kosong"})`).join(" | ")}`,
         `Perbaiki/lengkapi lirik per blok dengan tag [Intro]/[Verse]/[Chorus]/[Bridge]/[Solo]/[Outro] dan sahutan ( ... ) yang konsisten.`
@@ -1030,11 +1083,11 @@
     $("btn-reset").onclick = () => {
       $("paste-ai-panel").style.display = "none";
       $("paste-ai-input").value = "";
-      state.blocks = formToTypes(state.form).map((t, i) => makeBlock(t, i, true));
+      state.blocks = formToTypes(state.form || "IVCBSCO").map((t, i) => makeBlock(t, i, true));
       save();
       renderBlocks();
       renderOutput();
-      toastMsg("Panel Blocks dikosongkan (Track, Style & Vocal aman)");
+      toastMsg("Panel Blocks dikosongkan (DNA, Track, Style & Vocal aman)");
     };
 
     syncUI();
