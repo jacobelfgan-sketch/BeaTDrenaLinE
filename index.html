@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BeaTDrenaLinE Studio v3.1</title>
   <style>
     :root {
@@ -92,7 +92,13 @@
       padding: 10px 12px;
       min-width: 0;
     }
-    .card h2 { margin: 0; font-size: 13.5px; color: var(--accent); }
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--accent);
+    }
     .card-head {
       display: flex;
       flex-wrap: wrap;
@@ -114,7 +120,7 @@
       color: var(--p-lavender-tx);
     }
     .mini-summary {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -125,7 +131,8 @@
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
     .grid-main { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 10px; align-items: start; }
     @media (max-width: 980px) { .grid-main { grid-template-columns: 1fr; } }
-    label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); min-width: 0; position: relative; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #cbd5e1; min-width: 0; position: relative; }
+    /* Anti auto-zoom iPhone: minimal 16px */
     input, select, textarea {
       width: 100%;
       min-width: 0;
@@ -133,8 +140,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 7px 9px;
-      font-size: 12.5px;
+      padding: 8px 10px;
+      font-size: 16px;
       font-family: inherit;
     }
     input[type="range"] { padding: 2px 0; accent-color: var(--accent); cursor: pointer; }
@@ -148,9 +155,14 @@
     }
     .bpm-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text); }
     textarea { resize: vertical; min-height: 84px; }
+    textarea.tag-field {
+      min-height: 52px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
     #style-prompt { min-height: 132px; }
-    #out-style { min-height: 165px; font-size: 12.5px; line-height: 1.5; }
-    #out-lyrics { min-height: 460px; font-size: 12.5px; line-height: 1.55; }
+    #out-style { min-height: 165px; font-size: 16px; line-height: 1.5; }
+    #out-lyrics { min-height: 460px; font-size: 16px; line-height: 1.55; }
 
     button {
       background: var(--p-neutral-bg);
@@ -227,6 +239,7 @@
     .block {
       background: var(--panel-2);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--p-lavender-bd);
       border-radius: 9px;
       padding: 10px;
       margin-bottom: 8px;
@@ -236,15 +249,62 @@
     }
     .block-body { display: grid; gap: 7px; min-width: 0; }
     .block-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+
+    /* Label bagian blok lebih besar dari tombol */
     .badge {
-      font-size: 10.5px;
-      padding: 2px 8px;
+      font-size: 15px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: var(--p-lavender-bg);
       border: 1px solid var(--p-lavender-bd);
       color: var(--p-lavender-tx);
       font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
     }
+    .dna-subhead .badge {
+      font-size: 12px;
+      padding: 3px 9px;
+    }
+
+    /* Warna khas per bagian (tetap jelas saat di-minimize) */
+    .block[data-section="Intro"] { border-left-color: #38bdf8; }
+    .block[data-section="Intro"] .badge {
+      background: rgba(56, 189, 248, 0.20);
+      border-color: rgba(56, 189, 248, 0.60);
+      color: #bae6fd;
+    }
+    .block[data-section="Verse"] { border-left-color: #34d399; }
+    .block[data-section="Verse"] .badge {
+      background: rgba(52, 211, 153, 0.20);
+      border-color: rgba(52, 211, 153, 0.60);
+      color: #a7f3d0;
+    }
+    .block[data-section="Chorus"] { border-left-color: #fbbf24; }
+    .block[data-section="Chorus"] .badge {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+    }
+    .block[data-section="Bridge"] { border-left-color: #c084fc; }
+    .block[data-section="Bridge"] .badge {
+      background: rgba(192, 132, 252, 0.22);
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #e9d5ff;
+    }
+    .block[data-section="Solo"] { border-left-color: #fb7185; }
+    .block[data-section="Solo"] .badge {
+      background: rgba(251, 113, 133, 0.22);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+    .block[data-section="Outro"] { border-left-color: #94a3b8; }
+    .block[data-section="Outro"] .badge {
+      background: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.60);
+      color: #e2e8f0;
+    }
+
     .warn-box { font-size: 11px; color: var(--p-butter-tx); background: var(--p-butter-bg); border: 1px solid var(--p-butter-bd); padding: 6px 9px; border-radius: 7px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .tag-picker {
@@ -256,17 +316,25 @@
       background: var(--panel);
       border: 1px solid var(--p-sky-bd);
       border-radius: 8px;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
       z-index: 30;
     }
     .tag-picker.open { display: flex; }
+    /* Picker maksimal 2 baris */
     .tag-opt {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-align: left;
       white-space: normal;
+      overflow-wrap: anywhere;
       line-height: 1.3;
-      padding: 5px 8px;
-      font-size: 11px;
+      max-height: calc(1.3em * 2 + 12px);
+      padding: 6px 8px;
+      font-size: 12px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -387,7 +455,7 @@
             </div>
           </label>
           <label>Key Root & Mode (Minor / Major)
-            <div class="row" style="flex-nowrap: nowrap;">
+            <div class="row" style="flex-wrap: nowrap;">
               <select id="track-key" style="flex:1;"></select>
               <select id="track-mode" style="flex:1.2;">
                 <option value="">— Kosong —</option>
@@ -605,8 +673,8 @@
     ];
 
     const VOCAL_ID = "Mike Shinoda-style rhythmic rap, low relaxed Scott Stapp-style baritone, Chester-style raspy high baritone belt, minimal vibrato, no vocal runs";
-    const ARR_ID = "stop-start overdrive riffs, clean add9 guitar accents, intricate drum fills, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals, Key Am";
-    const VB_TAG = "low relaxed scott stapp, mid baritone style baritone accent, no vocal runs";
+    const ARR_ID = "stop-start overdrive riffs, clean add9 guitar accents, intricate drum fills, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals";
+    const VB_TAG = "low relaxed baritone, mid baritone accent, no vocal runs";
 
     const DEFAULT_PRESETS = [
       { id: "preset-1", name: "BeaTDrenaline Master (ALIVE)", style: `${VOCAL_ID}, ${ARR_ID}, Dual Vocal Contrast, Call-and-Response Vocals, No Vocal Runs, No Melisma, Minimal Vibrato` },
@@ -615,52 +683,108 @@
     ];
 
     const TAG_1_PRESETS = {
-      Intro: ["", "2x, clean arpeggio -> riff, no vocal runs", "solo drum intro, tight snare", "clean guitar hook, delayed pulse", "baritone cue, no vocal runs"],
-      Verse: ["", `rap groove, ${VB_TAG}`, `call-and-response, ${VB_TAG}`, `half-time rap, ${VB_TAG}`, `palm chugs, ${VB_TAG}`],
-      Chorus: ["", "high baritone belt, no vocal runs", "straight baritone belt, no melisma", "anthem chest belt, steady pitch", "gritty baritone belt, tight chant"],
-      Bridge: ["", `tension lift, ${VB_TAG}`, `chest belt lift, ${VB_TAG}`, `fry scream climax, ${VB_TAG}`, `snare roll lift, ${VB_TAG}`],
-      Solo: ["", "guitar lead, melodic bend", "melodic solo, clean delay", "baritone accents, no vocal runs"],
-      Outro: ["", "fade on riff, no vocal runs", "hard stop on final chord", "baritone cutoff, no vocal runs"]
+      Intro: [
+        "",
+        "2x, clean arpeggio -> riff, no vocal runs",
+        "solo drum intro, tight snare",
+        "clean guitar hook, delayed pulse",
+        "low baritone cue, no vocal runs",
+        "dry rap pickup, no vocal runs",
+        "tight vocal drop-in, no runs"
+      ],
+      Verse: [
+        "",
+        `rap groove, ${VB_TAG}`,
+        `call-and-response, ${VB_TAG}`,
+        `half-time rap, ${VB_TAG}`,
+        `palm chugs, ${VB_TAG}`,
+        "low baritone cue, no vocal runs",
+        "dry rap pickup, no vocal runs",
+        "tight vocal drop-in, no runs"
+      ],
+      Chorus: [
+        "",
+        "high baritone belt, no vocal runs",
+        "straight baritone belt, no melisma",
+        "anthem chest belt, steady pitch",
+        "gritty baritone belt, tight chant"
+      ],
+      Bridge: [
+        "",
+        `tension lift, ${VB_TAG}`,
+        `chest belt lift, ${VB_TAG}`,
+        `fry scream climax, ${VB_TAG}`,
+        `snare roll lift, ${VB_TAG}`,
+        "crowd chant, no vocal runs",
+        "wordless chant build, no runs",
+        "tension lift, no melisma"
+      ],
+      Solo: [
+        "",
+        "crowd chant, no vocal runs",
+        "wordless chant build, no runs",
+        "tension lift, no melisma",
+        "guitar lead, melodic bend",
+        "melodic solo, clean delay",
+        "baritone accents, no vocal runs"
+      ],
+      Outro: [
+        "",
+        "fade on riff, no vocal runs",
+        "hard stop on final chord",
+        "baritone cutoff, no vocal runs"
+      ]
     };
 
     const TAG_2_PRESETS = {
       Intro: [
         "",
         "filtered high-gain rectifier riff, tight rhythmic slapback delay, gated guitar echo, instrumental DJ turntable scratches only, no DJ vocals",
-        "stop-start overdrive riffs, clean add9 guitar accents, instrumental DJ turntable scratches only, no DJ vocals, Key Am",
+        "stop-start overdrive riffs, clean add9 guitar accents, instrumental DJ turntable scratches only, no DJ vocals",
         "dj turntable scratch riser, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals",
-        "intricate drum fills, clean add9 guitar accents, Key Am"
+        "intricate drum fills, clean add9 guitar accents",
+        "legato slide, tight low-end, no gap"
       ],
       Verse: [
         "",
-        "stop-start overdrive riffs, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals, Key Am",
-        "dry snare, stop-start riffs, intricate drum fills, Key Am",
-        "clean add9 guitar accents, punchy low-end, no DJ vocals"
+        "stop-start overdrive riffs, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals",
+        "dry snare, stop-start riffs, intricate drum fills",
+        "clean add9 guitar accents, punchy low-end, no DJ vocals",
+        "power chord slides, tight palm mutes",
+        "connected power chord slides, no gap"
       ],
       Chorus: [
         "",
         "wide high-gain rectifier riff, intricate drum fills, punchy low-end, instrumental DJ turntable scratches only, no DJ vocals",
         "wide high-gain rectifier riff, Take B lift, explosive stereo chorus, intricate drum fills, punchy low-end, no DJ vocals",
-        "stop-start overdrive riffs, intricate drum fills, punchy low-end, Key Am",
-        "full drums, open chords, hard cutoff, stop-start overdrive riffs"
+        "stop-start overdrive riffs, intricate drum fills, punchy low-end",
+        "full drums, open chords, hard cutoff, stop-start overdrive riffs",
+        "sliding power chords, wide stereo riff",
+        "connected power chord slides, no gap"
       ],
       Bridge: [
         "",
-        "tension drop, half-time drums, stop-start overdrive riffs, Key Am",
+        "tension drop, half-time drums, stop-start overdrive riffs",
         "stop-start overdrive riffs, intricate drum fills, punchy low-end",
-        "clean add9 guitar accents, instrumental DJ turntable scratches only, no DJ vocals, Key Am"
+        "clean add9 guitar accents, instrumental DJ turntable scratches only, no DJ vocals",
+        "chord slides into tension swell",
+        "legato slide, tight low-end, no gap"
       ],
       Solo: [
         "",
-        "turntable scratch accents, octave riff, stop-start overdrive riffs, Key Am",
+        "drum fill into guitar lead, no DJ vocals",
+        "turntable scratch accents, octave riff, stop-start overdrive riffs",
         "stop-start overdrive riffs, intricate drum fills, punchy low-end",
-        "instrumental DJ turntable scratches only, no DJ vocals, Key Am"
+        "instrumental DJ turntable scratches only, no DJ vocals",
+        "legato slide, tight low-end, no gap"
       ],
       Outro: [
         "",
-        "sustained feedback, drum cutoff, stop-start overdrive riffs, Key Am",
-        "stop-start overdrive riffs, instrumental DJ turntable scratches only, no DJ vocals, Key Am",
-        "intricate drum fills, punchy low-end, hard stop"
+        "sustained feedback, drum cutoff, stop-start overdrive riffs",
+        "stop-start overdrive riffs, instrumental DJ turntable scratches only, no DJ vocals",
+        "intricate drum fills, punchy low-end, hard stop",
+        "descending chord slides, hard cutoff",
+        "connected power chord slides, no gap"
       ]
     };
 
@@ -965,6 +1089,7 @@
       state.blocks.forEach((b, i) => {
         const el = document.createElement("div");
         el.className = "block" + (b.collapsed ? " collapsed" : "");
+        el.dataset.section = b.type;
         const vocalOpts = vocals.map(v => `<option value="${v.replace(/"/g, "&quot;")}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
         const moodOpts = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${b.mood === m.value ? "selected" : ""}>${m.label}</option>`).join("");
         const tag1Opts = TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse;
@@ -1008,11 +1133,11 @@
               <label>Vocal Mode <select data-field="vocal">${vocalOpts}</select></label>
               <label>Mood AI (output Inggris saja) <select data-field="mood">${moodOpts}</select></label>
               <label>Tag 1 — Vocal (klik untuk pilih)
-                <input data-field="tag" type="text" value="${(b.tag || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
+                <textarea data-field="tag" class="tag-field" rows="2" placeholder="(kosong)" autocomplete="off">${b.tag || ""}</textarea>
                 <div class="tag-picker" data-picker="1">${tagButtons1}</div>
               </label>
               <label>Tag 2 — Aransemen (klik untuk pilih)
-                <input data-field="tag2" type="text" value="${(b.tag2 || "").replace(/"/g, "&quot;")}" placeholder="(kosong)" autocomplete="off" />
+                <textarea data-field="tag2" class="tag-field" rows="2" placeholder="(kosong)" autocomplete="off">${b.tag2 || ""}</textarea>
                 <div class="tag-picker" data-picker="2">${tagButtons2}</div>
               </label>
               <label>Chords (${b.bars ? `${b.bars} Bar` : "Ref 4 Bar"}${loop > 1 ? `, ${loop}x` : ""})
@@ -1057,6 +1182,9 @@
             const willOpen = !picker.classList.contains("open");
             document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open"));
             if (willOpen) picker.classList.add("open");
+          });
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") e.preventDefault();
           });
         };
         wirePicker(tagInput1, picker1);
