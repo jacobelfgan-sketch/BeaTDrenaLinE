@@ -179,7 +179,7 @@
       </svg>
       <div>
         <div class="brand">BeaTDrenaLinE <span>Studio v3.2</span></div>
-        <div class="brand-sub">ALIVE Composition Deck • Dropdown Form + Pastel Soft-Dark</div>
+        <div class="brand-sub">ALIVE Composition Deck • 7 Band Dropdown + DJ Instrumental</div>
       </div>
     </div>
     <div class="row">
@@ -250,6 +250,14 @@
             <select id="track-form"></select>
           </label>
         </div>
+
+        <div class="row" style="margin-top:8px;">
+          <label style="flex:1; min-width:220px; margin:0;">Preset 7 Band (Rumus Chord + Aransemen)
+            <select id="track-band"></select>
+          </label>
+          <button type="button" id="btn-apply-band" class="ok" style="align-self:flex-end;">Terapkan Band</button>
+        </div>
+
         <div class="row" style="margin-top:8px;">
           <button type="button" id="btn-build-form" class="primary">Bangun Blok</button>
           <button type="button" id="btn-random-all" class="lavender">Random Semua Blok</button>
@@ -397,10 +405,149 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v32_dropdown_complete";
+    const STORAGE_KEY = "beatdrenaline_studio_v32_bands7_dropdown";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
+
+    const BANDS_7_PRESET = {
+      preset_category: "Alternative Metal",
+      presets: [
+        {
+          id: "LP01",
+          band: "Linkin Park",
+          name: "Electronic Nu Metal",
+          scale: "Minor",
+          defaultVar: "5",
+          progression: {
+            intro: "i5 - bVI5 - bIII5 - bVII5",
+            verse: "i5 - i5 - bVI5 - bVII5",
+            chorus: "i - bIII - bVII - bVI",
+            bridge: "bVI - bVII - i - i",
+            solo: "i5 - bVI5 - bIII5 - bVII5",
+            outro: "i5 - bVI5 - i5"
+          },
+          guitar: "Drop tuning, palm mute, octave riffs",
+          drum: "Punchy kick, syncopated snare",
+          dj: "instrumental DJ turntable scratches only, no DJ vocals, electronic samples",
+          tags: "Electronic Nu Metal, Rap Rock, instrumental DJ turntable scratches only, no DJ vocals"
+        },
+        {
+          id: "LB02",
+          band: "Limp Bizkit",
+          name: "Funk Nu Metal",
+          scale: "Dorian",
+          defaultVar: "5",
+          progression: {
+            intro: "i5 - bVII5 - i5 - bVI5",
+            verse: "i5 - bVII5 - i5 - i5",
+            chorus: "i - bVI - bVII - i",
+            bridge: "bIII5 - bVII5 - i5",
+            solo: "i5 - bVII5 - bVI5 - i5",
+            outro: "i5 - bVII5 - i5"
+          },
+          guitar: "Muted funk chops, syncopated riffs",
+          drum: "Hip hop groove, tight kick and snare",
+          dj: "instrumental DJ turntable scratches only, no DJ vocals, vinyl textures",
+          tags: "Funk Nu Metal, Rap Metal, instrumental DJ turntable scratches only, no DJ vocals"
+        },
+        {
+          id: "CR03",
+          band: "Creed",
+          name: "Post Grunge",
+          scale: "Major",
+          defaultVar: "add9",
+          progression: {
+            intro: "I - V - vi - IV",
+            verse: "I - V - IV - I",
+            chorus: "I - V - vi - IV",
+            bridge: "vi - IV - I - V",
+            solo: "I - V - vi - IV",
+            outro: "I - IV - I - V"
+          },
+          guitar: "Open chords, clean add9 arpeggios, crunchy distortion",
+          drum: "Steady rock groove, big snare",
+          dj: "Atmospheric pads, no DJ vocals",
+          tags: "Post Grunge, Alternative Hard Rock, minimal vibrato, no vocal runs"
+        },
+        {
+          id: "AB04",
+          band: "Alter Bridge",
+          name: "Melodic Hard Rock",
+          scale: "Minor",
+          defaultVar: "sus4",
+          progression: {
+            intro: "i - bVI - bIII - bVII",
+            verse: "i - bVII - bVI - i",
+            chorus: "bVI - bIII - bVII - i",
+            bridge: "iv - bVI - i - V",
+            solo: "i - bVI - bIII - bVII",
+            outro: "i - bVII - bVI - i"
+          },
+          guitar: "Technical riffs, harmonized leads",
+          drum: "Powerful kick, double kick accents",
+          dj: "Cinematic ambience, no DJ vocals",
+          tags: "Alternative Metal, Melodic Hard Rock, minimal vibrato, no vocal runs"
+        },
+        {
+          id: "KO05",
+          band: "Korn",
+          name: "Dark Nu Metal",
+          scale: "Phrygian",
+          defaultVar: "5",
+          progression: {
+            intro: "i5 - bII5 - i5 - bVII5",
+            verse: "i5 - bII5 - i5 - i5",
+            chorus: "i - bVI - bII - i",
+            bridge: "bII5 - bIII5 - i5",
+            solo: "i5 - bII5 - bVII5 - i5",
+            outro: "i5 - bII5 - i5"
+          },
+          guitar: "Low tuning, dissonant riffs",
+          drum: "Heavy syncopated groove",
+          dj: "instrumental DJ turntable scratches only, no DJ vocals, dark textures",
+          tags: "Dark Nu Metal, Groove Metal, instrumental DJ turntable scratches only, no DJ vocals"
+        },
+        {
+          id: "POD06",
+          band: "P.O.D.",
+          name: "Reggae Nu Metal",
+          scale: "Mixolydian",
+          defaultVar: "5",
+          progression: {
+            intro: "I - bVII - IV - I",
+            verse: "I - bVII - I - IV",
+            chorus: "I - V - vi - IV",
+            bridge: "vi - IV - I - bVII",
+            solo: "I5 - bVII5 - IV5 - I5",
+            outro: "I - bVII - IV - I"
+          },
+          guitar: "Offbeat skank, power chords",
+          drum: "Rock and reggae hybrid groove",
+          dj: "Dub delay, ambient samples, no DJ vocals",
+          tags: "Reggae Nu Metal, Alternative Rock, instrumental DJ turntable scratches only, no DJ vocals"
+        },
+        {
+          id: "SOAD07",
+          band: "System of a Down",
+          name: "Experimental Metal",
+          scale: "Phrygian",
+          defaultVar: "5",
+          progression: {
+            intro: "i5 - bII5 - bVII5 - i5",
+            verse: "i5 - bII5 - i5 - bIII5",
+            chorus: "i - bVI - bVII - i",
+            bridge: "i - bII - bIII - V",
+            solo: "i5 - bII5 - bIII5 - bVII5",
+            outro: "i5 - bII5 - i5"
+          },
+          guitar: "Chromatic riffs, staccato, odd accents",
+          drum: "Fast fills, irregular accents",
+          dj: "Experimental noise, industrial samples, no DJ vocals",
+          tags: "Experimental Metal, Alternative Metal, instrumental DJ turntable scratches only, no DJ vocals"
+        }
+      ]
+    };
 
     const FORM_DEFS = [
       { code: "IVCO",      seq: ["Intro","Verse","Chorus","Outro"] },
@@ -676,6 +823,7 @@
       return {
         id: src.id || ("trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5)),
         title: src.title ?? "", bpm: Number(src.bpm) || 0, key: src.key ?? "A", mode: src.mode ?? "Minor",
+        bandId: src.bandId ?? "",
         form: src.form ?? "IVCBO", take: src.take === "B" ? "B" : "A",
         stylePrompt: src.stylePrompt ?? DEFAULT_PRESETS[0].style, activePresetId: src.activePresetId ?? DEFAULT_PRESETS[0].id,
         autoMood: src.autoMood ?? "Aggressive", autoStory: src.autoStory ?? "",
@@ -741,7 +889,8 @@
       const tracks = state.tracks || [];
       const activeTrk = tracks.find(t => t.id === state.activeTrackId);
       $("sum-tracks").textContent = activeTrk ? `Aktif: ${activeTrk.title || "(Tanpa Judul)"}` : "";
-      $("sum-dna").textContent = `${state.title || "(kosong)"} • ${state.bpm ? `${state.bpm} BPM` : "BPM -"} • ${state.key ? `${state.key} ${state.mode || ""}`.trim() : "Key -"} • ${state.form || "Form -"}`;
+      const bandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
+      $("sum-dna").textContent = `${state.title || "(kosong)"} • ${state.bpm ? `${state.bpm} BPM` : "BPM -"} • ${state.key ? `${state.key} ${state.mode || ""}`.trim() : "Key -"} • ${bandObj ? bandObj.band : "Band -"} • ${state.form || "Form -"}`;
       const preset = state.customPresets.find(p => p.id === state.activePresetId);
       $("sum-style").textContent = preset ? `Preset: ${preset.name}` : "Custom Style";
       const colCount = state.blocks.filter(b => b.collapsed).length;
@@ -752,6 +901,81 @@
 
     function renderFormOptions() {
       $("track-form").innerHTML = `<option value="">— Kosong —</option>` + FORM_DEFS.map(f => `<option value="${f.code}" ${state.form === f.code ? "selected" : ""}>${f.code} (${f.seq.join("-")})</option>`).join("");
+    }
+
+    function renderBandOptions() {
+      $("track-band").innerHTML = `<option value="">— Pilih 7 Band —</option>` + BANDS_7_PRESET.presets.map(p =>
+        `<option value="${p.id}" ${state.bandId === p.id ? "selected" : ""}>${p.band} (${p.name} • ${p.scale})</option>`
+      ).join("");
+    }
+
+    function transposeRomanToken(tok, rootKey, scaleMode, fallbackVar) {
+      const t = String(tok || "").trim();
+      if (!t) return "";
+      const m = t.match(/^(b|#)?([ivIV]+)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
+      if (!m) return t;
+      const acc = m[1] || "";
+      const num = m[2].toLowerCase();
+      const suffix = m[3] || "";
+      const degMap = { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
+      let semi = degMap[num] ?? 0;
+      if (acc === "b") semi -= 1;
+      if (acc === "#") semi += 1;
+      const rootIdx = Math.max(0, KEYS.indexOf(rootKey || "A"));
+      const note = KEYS[(rootIdx + semi + 120) % 12];
+      if (suffix) return `${note}${suffix}`;
+      if (fallbackVar === "5") return `${note}5`;
+      if (fallbackVar === "add9" || fallbackVar === "sus2" || fallbackVar === "sus4") return `${note}${fallbackVar}`;
+      const isMinorNum = m[2] === num && m[2] !== m[2].toUpperCase();
+      return isMinorNum ? `${note}m` : note;
+    }
+
+    function progressionToChords(progStr, rootKey, scaleMode, fallbackVar) {
+      return String(progStr || "")
+        .split("-")
+        .map(tok => transposeRomanToken(tok, rootKey, scaleMode, fallbackVar))
+        .filter(Boolean)
+        .join(" | ");
+    }
+
+    function applyBandPreset(bandId) {
+      const band = BANDS_7_PRESET.presets.find(p => p.id === bandId);
+      if (!band) return toastMsg("Pilih band dulu");
+      pushUndo(`Band: ${band.band}`);
+      state.bandId = band.id;
+      const allowedModes = ["Minor", "Major", "Dorian", "Phrygian", "Mixolydian"];
+      if (allowedModes.includes(band.scale)) state.mode = band.scale;
+      const effVar = band.defaultVar || "5";
+      state.autoVar = effVar;
+      state.autoSelectedChords = "";
+
+      const styleText = `${band.tags}, ${band.guitar}, ${band.drum}, ${band.dj}`;
+      state.stylePrompt = styleText;
+      const existingPreset = state.customPresets.find(p => p.id === `band-${band.id}`);
+      if (existingPreset) {
+        existingPreset.style = styleText;
+        state.activePresetId = existingPreset.id;
+      } else {
+        const newPreset = { id: `band-${band.id}`, name: `${band.band} (${band.name})`, style: styleText };
+        state.customPresets.push(newPreset);
+        state.activePresetId = newPreset.id;
+      }
+
+      const root = state.key || "A";
+      const prog = band.progression || {};
+      state.blocks.forEach((b) => {
+        const secKey = String(b.type || "Verse").toLowerCase();
+        const rawProg = prog[secKey] || prog.verse || prog.chorus || "";
+        if (rawProg) {
+          b.chords = progressionToChords(rawProg, root, band.scale, effVar);
+          b.chordRoot = root;
+          if (!b.chordOverride) b.chordVar = effVar;
+        }
+      });
+
+      save();
+      syncUI();
+      toastMsg(`Band ${band.band} diterapkan`);
     }
 
     function renderPunctUI() {
@@ -920,7 +1144,7 @@
       syncActiveTrackToList();
       const target = (state.tracks || []).find(t => t.id === id); if (!target) return;
       Object.assign(state, {
-        activeTrackId: target.id, title: target.title, bpm: target.bpm, key: target.key, mode: target.mode, form: target.form, take: target.take,
+        activeTrackId: target.id, title: target.title, bpm: target.bpm, key: target.key, mode: target.mode, bandId: target.bandId ?? "", form: target.form, take: target.take,
         stylePrompt: target.stylePrompt, activePresetId: target.activePresetId, autoMood: target.autoMood ?? "Aggressive",
         autoStory: target.autoStory ?? "", autoLang: target.autoLang ?? "auto", autoVar: target.autoVar ?? "auto",
         autoBars: Number(target.autoBars) || 4, autoShow8: Boolean(target.autoShow8), autoRot: Number(target.autoRot) || 0,
@@ -1081,14 +1305,14 @@
       isSyncing = true;
       $("track-title").value = state.title ?? ""; syncBpmUI();
       $("track-key").innerHTML = `<option value="" ${!state.key ? "selected" : ""}>— Kosong —</option>` + KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
-      $("track-mode").value = state.mode ?? "Minor"; renderFormOptions(); $("style-prompt").value = state.stylePrompt;
+      $("track-mode").value = state.mode ?? "Minor"; renderFormOptions(); renderBandOptions(); $("style-prompt").value = state.stylePrompt;
       const active = state.customPresets.find(p => p.id === state.activePresetId); $("preset-name").value = active ? active.name : "";
       $("take-a").classList.toggle("active", state.take === "A"); $("take-b").classList.toggle("active", state.take === "B");
       applySectionCollapseUI(); renderAutoMoodPanel(); renderTracks(); renderPresets(); renderBlocks(); renderOutput(); updateSummaries();
       isSyncing = false;
     }
 
-    $("btn-add-track").onclick = () => { syncActiveTrackToList(); const n = (state.tracks || []).length + 1; const selectedForm = $("track-form").value || state.form || "IVCBO"; const fresh = snapshotTrack({ id: "trk-" + Date.now(), title: `Track ${n}`, bpm: state.bpm, key: state.key, mode: state.mode, form: selectedForm, take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId, autoMood: state.autoMood, autoStory: state.autoStory, autoLang: state.autoLang, autoVar: state.autoVar, autoBars: state.autoBars, autoShow8: state.autoShow8, punctEnabled: state.punctEnabled, punctMarks: state.punctMarks, blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, false)) }); state.tracks.push(fresh); switchTrack(fresh.id); };
+    $("btn-add-track").onclick = () => { syncActiveTrackToList(); const n = (state.tracks || []).length + 1; const selectedForm = $("track-form").value || state.form || "IVCBO"; const fresh = snapshotTrack({ id: "trk-" + Date.now(), title: `Track ${n}`, bpm: state.bpm, key: state.key, mode: state.mode, bandId: state.bandId, form: selectedForm, take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId, autoMood: state.autoMood, autoStory: state.autoStory, autoLang: state.autoLang, autoVar: state.autoVar, autoBars: state.autoBars, autoShow8: state.autoShow8, punctEnabled: state.punctEnabled, punctMarks: state.punctMarks, blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, false)) }); state.tracks.push(fresh); switchTrack(fresh.id); };
     $("btn-dup-track").onclick = () => { pushUndo("Duplikat track"); syncActiveTrackToList(); const copy = snapshotTrack({ ...state, id: "trk-" + Date.now(), title: `${state.title || "Track"} (Copy)` }); state.tracks.push(copy); switchTrack(copy.id); };
     $("btn-del-track").onclick = () => { if ((state.tracks || []).length <= 1) return toastMsg("Minimal 1 track"); pushUndo("Hapus track"); state.tracks = state.tracks.filter(t => t.id !== state.activeTrackId); const next = state.tracks[0]; state.activeTrackId = next.id; switchTrack(next.id); };
 
@@ -1097,10 +1321,12 @@
     $("bpm-clear").onclick = () => { state.bpm = 0; syncBpmUI(); save(); renderOutput(); };
     $("track-key").onchange = e => { if (isSyncing) return; state.key = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("track-mode").onchange = e => { if (isSyncing) return; state.mode = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); renderBlocks(); renderOutput(); };
+    $("track-band").onchange = e => { if (isSyncing) return; state.bandId = e.target.value; save(); updateSummaries(); };
+    $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
     $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); updateSummaries(); };
 
-    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.key = ""; state.form = ""; state.autoStory = ""; state.autoLang = "auto"; save(); syncUI(); };
-    $("btn-build-form").onclick = () => { pushUndo("Bangun Blok"); const formToBuild = $("track-form").value || state.form || "IVCBO"; state.form = formToBuild; state.blocks = formToTypes(formToBuild).map((t, i) => makeBlock(t, i, false)); save(); renderBlocks(); renderOutput(); toastMsg(`Form ${formToBuild} dibuat`); };
+    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.key = ""; state.bandId = ""; state.form = ""; state.autoStory = ""; state.autoLang = "auto"; save(); syncUI(); };
+    $("btn-build-form").onclick = () => { pushUndo("Bangun Blok"); const formToBuild = $("track-form").value || state.form || "IVCBO"; state.form = formToBuild; state.blocks = formToTypes(formToBuild).map((t, i) => makeBlock(t, i, false)); if (state.bandId) applyBandPreset(state.bandId); else { save(); renderBlocks(); renderOutput(); toastMsg(`Form ${formToBuild} dibuat`); } };
     $("btn-random-all").onclick = () => { const vocals = allVocals(); const pick = arr => arr[Math.floor(Math.random() * arr.length)]; state.blocks.forEach(b => { const pool = b.type === "Solo" ? ["Default"] : vocals.filter(v => v !== "Default"); b.vocal = pick(pool.length ? pool : vocals); b.mood = pick(MOODS.filter(Boolean)); b.tag = pick((TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse).filter(x => x.prompt)).prompt; b.tag2 = pick((TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse).filter(x => x.prompt)).prompt; }); save(); renderBlocks(); renderOutput(); };
 
     function shiftKey(delta) { const baseIdx = Math.max(0, KEYS.indexOf(state.key || "A")); state.key = KEYS[(baseIdx + delta + 12) % 12]; state.blocks.forEach(b => { b.chordRoot = KEYS[(Math.max(0, KEYS.indexOf(b.chordRoot || state.key)) + delta + 12) % 12]; b.chords = shiftChordText(b.chords || "", delta); }); state.autoSelectedChords = shiftChordText(state.autoSelectedChords || "", delta); save(); syncUI(); }
