@@ -327,6 +327,27 @@
               </div>
             </div>
 
+            <div class="vocal-sync-box">
+              <div class="row" style="justify-content: space-between;">
+                <label style="flex-direction:row; align-items:center; gap:6px; margin:0;">
+                  <input type="checkbox" id="rec-bars-toggle" style="width:auto;" />
+                  <span>Toggle Pilihan Bar Rekomendasi</span>
+                </label>
+                <span class="mini-summary" id="rec-bars-status">Ikut Bar (4)</span>
+              </div>
+              <label style="margin:0;">Jumlah Bar Rekomendasi (4–10)
+                <select id="rec-bars-select">
+                  <option value="4">4 Bar</option>
+                  <option value="5">5 Bar</option>
+                  <option value="6">6 Bar</option>
+                  <option value="7">7 Bar</option>
+                  <option value="8">8 Bar</option>
+                  <option value="9">9 Bar</option>
+                  <option value="10">10 Bar</option>
+                </select>
+              </label>
+            </div>
+
             <label>Rekomendasi Chord (8 Slot — Dropdown Efisien, 4 Style Band + Vocal)
               <select id="auto-chord-slot-select"></select>
             </label>
@@ -448,15 +469,10 @@
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
+    const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
 
     const BAND_TO_DEFAULT_STYLE28 = {
-      LP01: "01",
-      LB02: "05",
-      CR03: "09",
-      AB04: "13",
-      KO05: "17",
-      POD06: "21",
-      SOAD07: "25"
+      LP01: "01", LB02: "05", CR03: "09", AB04: "13", KO05: "17", POD06: "21", SOAD07: "25"
     };
 
     const STYLE_28_CHORD_ENGINE = {
@@ -804,6 +820,7 @@
     }
 
     function snapshotTrack(src = {}) {
+      const parsedRecBars = Number(src.recBars);
       return {
         id: src.id || ("trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5)),
         title: src.title ?? "", bpm: Number(src.bpm) || 0, key: src.key ?? "A", mode: src.mode ?? "Minor",
@@ -813,6 +830,8 @@
         autoMood: src.autoMood ?? "Aggressive", autoStory: src.autoStory ?? "",
         autoLang: src.autoLang === "id" || src.autoLang === "en" ? src.autoLang : "auto",
         autoVar: src.autoVar ?? "auto", autoBars: Number(src.autoBars) || 4,
+        recBarsEnabled: src.recBarsEnabled !== undefined ? Boolean(src.recBarsEnabled) : false,
+        recBars: REC_BAR_OPTIONS.includes(parsedRecBars) ? parsedRecBars : 4,
         autoShow8: src.autoShow8 !== undefined ? Boolean(src.autoShow8) : true,
         autoRot: Number(src.autoRot) || 0, autoSeed: Number(src.autoSeed) || 1,
         autoSelectedChords: src.autoSelectedChords ?? "", autoCollapsed: Boolean(src.autoCollapsed),
@@ -860,10 +879,7 @@
 
     function syncStyle28BandFromState() {
       const bandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
-      if (bandObj) {
-        selectedStyle28Band = bandObj.band;
-        return;
-      }
+      if (bandObj) { selectedStyle28Band = bandObj.band; return; }
       const found = STYLE_28_PRESETS.find(p => p.code === state.style28Code);
       selectedStyle28Band = found ? found.band : "";
     }
@@ -993,13 +1009,28 @@
       return String(progStr || "").split("-").map(tok => transposeRomanToken(tok, rootKey, fallbackVar)).filter(Boolean).join(" | ");
     }
 
+    function fitChordsToBars(chordsStr, targetBars) {
+      const parts = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean);
+      const count = Math.max(1, Number(targetBars) || 4);
+      if (!parts.length) return "";
+      const out = [];
+      for (let i = 0; i < count; i++) out.push(parts[i % parts.length]);
+      return out.join(" | ");
+    }
+
+    function getEffectiveRecBars() {
+      const base = Number(state.autoBars) || 4;
+      if (!state.recBarsEnabled) return base;
+      const chosen = Number(state.recBars);
+      return REC_BAR_OPTIONS.includes(chosen) ? chosen : base;
+    }
+
     function applyBandPreset(bandId) {
       const band = BANDS_7_PRESET.presets.find(p => p.id === bandId);
       if (!band) return toastMsg("Pilih band dulu");
       pushUndo(`Band: ${band.band}`);
       state.bandId = band.id;
 
-      // Sinkronkan ke 4 style milik band tersebut
       const bandCodes = STYLE_28_PRESETS.filter(p => p.band === band.band).map(p => p.code);
       if (!bandCodes.includes(state.style28Code)) {
         state.style28Code = BAND_TO_DEFAULT_STYLE28[band.id] || bandCodes[0] || "01";
@@ -1086,6 +1117,16 @@
       $("auto-vocal-status").textContent = enabled ? (verseCount >= 2 ? `V2 → Verse #2 aktif (${verseCount} Verse)` : `Form saat ini cuma punya ${verseCount} Verse`) : "Nonaktif";
     }
 
+    function renderRecBarsPanel() {
+      const enabled = Boolean(state.recBarsEnabled);
+      const chosen = REC_BAR_OPTIONS.includes(Number(state.recBars)) ? Number(state.recBars) : 4;
+      const base = Number(state.autoBars) || 4;
+      $("rec-bars-toggle").checked = enabled;
+      $("rec-bars-select").innerHTML = REC_BAR_OPTIONS.map(n => `<option value="${n}" ${chosen === n ? "selected" : ""}>${n} Bar</option>`).join("");
+      $("rec-bars-select").disabled = !enabled;
+      $("rec-bars-status").textContent = enabled ? `Aktif: ${chosen} Bar` : `Nonaktif (Ikut ${base} Bar)`;
+    }
+
     function resolveLyricLang() {
       const mode = state.autoLang || "auto";
       if (mode === "id") return "id"; if (mode === "en") return "en";
@@ -1123,74 +1164,90 @@
     function resolveAutoVariation(mood, autoVar) { if (autoVar && autoVar !== "auto") return autoVar; return (MOOD_AUTO_MAP[mood] || MOOD_AUTO_MAP[""]).primary || ""; }
 
     function getChordRecommendations(root, mode, v, bars, rot = 0, seed = 1) {
-      const count = Number(bars) || 4; const idx = Math.max(0, KEYS.indexOf(root || "A")); const n = (step) => KEYS[(idx + step + 120) % 12];
+      const count = Math.max(4, Math.min(10, Number(bars) || 4));
+      const idx = Math.max(0, KEYS.indexOf(root || "A")); const n = (step) => KEYS[(idx + step + 120) % 12];
       const majorVars = new Set(["maj", "maj7", "add9", "sus2", "sus4"]);
       const isMaj = mode === "Major" || (mode !== "Minor" && majorVars.has(v));
       const majSteps = new Set([0, 5, 7]); const minMajSteps = new Set([3, 8, 10]);
       const isMajStep = (step) => (isMaj ? majSteps.has(step) : minMajSteps.has(step));
       const scalePool = isMaj ? [{ step:0, maj:true }, { step:2, maj:false }, { step:4, maj:false }, { step:5, maj:true }, { step:7, maj:true }, { step:9, maj:false }] : [{ step:0, maj:false }, { step:3, maj:true }, { step:5, maj:false }, { step:7, maj:false }, { step:8, maj:true }, { step:10, maj:true }];
       const randomSteps = Array.from({ length: count }, (_, i) => i === 0 ? { step: 0, maj: isMaj } : seededPick(scalePool, seed, i + 1));
-      const sets4 = isMaj ? [{ label: "4-Bar Anthem", steps: [0, 7, 9, 5] }, { label: "4-Bar Tension", steps: [0, 5, 9, 7] }, { label: "4-Bar Contrast", steps: [9, 5, 0, 7] }] : [{ label: "4-Bar Dark Riff", steps: [0, 8, 3, 10] }, { label: "4-Bar Tension", steps: [0, 5, 8, 7] }, { label: "4-Bar Contrast", steps: [8, 10, 0, 0] }];
-      const sets6 = isMaj ? [{ label: "6-Bar Anthem", steps: [0, 5, 7, 9, 5, 7] }, { label: "6-Bar Lift", steps: [9, 5, 0, 7, 9, 7] }, { label: "6-Bar Drive", steps: [0, 7, 9, 4, 5, 7] }] : [{ label: "6-Bar Dark Riff", steps: [0, 8, 3, 10, 8, 7] }, { label: "6-Bar Tension", steps: [0, 5, 8, 3, 5, 7] }, { label: "6-Bar Contrast", steps: [8, 10, 0, 5, 8, 10] }];
-      const sets8 = isMaj ? [{ label: "8-Bar Full Arc", steps: [0, 5, 7, 9, 5, 7, 4, 7] }, { label: "8-Bar Climb", steps: [9, 5, 0, 7, 9, 5, 2, 7] }, { label: "8-Bar Hook", steps: [0, 7, 9, 5, 0, 4, 5, 7] }] : [{ label: "8-Bar Nu-Metal Arc", steps: [0, 8, 3, 10, 5, 3, 8, 7] }, { label: "8-Bar Heavy Lift", steps: [0, 5, 8, 10, 0, 5, 7, 7] }, { label: "8-Bar Call/Resp", steps: [8, 10, 0, 0, 3, 5, 8, 10] }];
-      const bank = count === 8 ? sets8 : count === 6 ? sets6 : sets4;
-      const fixedRecs = bank.map(item => { const steps = rotateArray(item.steps, rot); return { label: rot ? `${item.label} (rot ${rot})` : item.label, chords: steps.map((s, pos) => diatonicChord(n(s), isMajStep(s), v, pos, steps.length)).join(" | ") }; });
+
+      const baseTemplates = isMaj
+        ? [
+            { label: "Anthem", steps: [0, 7, 9, 5, 0, 7, 5, 7, 9, 5] },
+            { label: "Tension", steps: [0, 5, 9, 7, 5, 9, 4, 7, 5, 7] },
+            { label: "Contrast", steps: [9, 5, 0, 7, 5, 0, 9, 7, 5, 7] }
+          ]
+        : [
+            { label: "Dark Riff", steps: [0, 8, 3, 10, 5, 3, 8, 7, 0, 10] },
+            { label: "Tension", steps: [0, 5, 8, 7, 3, 5, 8, 10, 5, 7] },
+            { label: "Contrast", steps: [8, 10, 0, 0, 3, 5, 8, 10, 8, 7] }
+          ];
+
+      const fixedRecs = baseTemplates.map(item => {
+        const sliced = item.steps.slice(0, count);
+        const steps = rotateArray(sliced, rot);
+        return { label: rot ? `${count}-Bar ${item.label} (rot ${rot})` : `${count}-Bar ${item.label}`, chords: steps.map((s, pos) => diatonicChord(n(s), isMajStep(s), v, pos, steps.length)).join(" | ") };
+      });
       const rotRandom = rotateArray(randomSteps, rot);
       return [...fixedRecs, { label: `Acak Diatonik #${seed}`, chords: rotRandom.map((item, pos) => diatonicChord(n(item.step), item.maj, v, pos, rotRandom.length)).join(" | ") }];
     }
 
     function getAll8ChordSlots(root, mode, mood, autoVar, bars, rot, seed) {
       const effectiveVar = resolveAutoVariation(mood, autoVar);
-      const base = getChordRecommendations(root || "A", mode || "Minor", effectiveVar, bars, rot, seed);
+      const recBars = getEffectiveRecBars();
+      const base = getChordRecommendations(root || "A", mode || "Minor", effectiveVar, recBars, rot, seed);
 
       const activeStyle = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
       const activeBandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
       const bandName = activeBandObj ? activeBandObj.band : activeStyle.band;
 
-      // Ambil tepat 4 style milik band aktif secara seimbang untuk slot #1-#4
       const band4 = STYLE_28_PRESETS.filter(p => p.band === bandName).slice(0, 4);
       const styleSlots = band4.map((item, idx) => {
         const eng = STYLE_28_CHORD_ENGINE[item.code] || STYLE_28_CHORD_ENGINE["01"];
         const suffix = eng.mode === "Major" ? "" : effectiveVar;
-        const chords = progressionToChords(eng.chorus || eng.verse, root || "A", suffix);
+        const rawChords = progressionToChords(eng.chorus || eng.verse, root || "A", suffix);
+        const chords = fitChordsToBars(rawChords, recBars);
         return {
           slot: idx + 1,
           name: `[${item.code}] ${item.name.split(" ").slice(0, 2).join(" ")}`,
-          role: `${bandName} • ${eng.mode}`,
+          role: `${bandName} • ${eng.mode} • ${recBars} bar`,
           chords
         };
       });
 
       return [
         ...styleSlots,
-        { slot: 5, name: "Tahan",  role: "Lock",    chords: base[0].chords },
-        { slot: 6, name: "Turun",  role: "Descent", chords: base[1].chords },
-        { slot: 7, name: "Naik",   role: "Climb",   chords: base[2].chords },
-        { slot: 8, name: "Pulang", role: "Resolve", chords: base[3].chords }
+        { slot: 5, name: "Tahan",  role: `Lock • ${recBars} bar`,    chords: base[0].chords },
+        { slot: 6, name: "Turun",  role: `Descent • ${recBars} bar`, chords: base[1].chords },
+        { slot: 7, name: "Naik",   role: `Climb • ${recBars} bar`,   chords: base[2].chords },
+        { slot: 8, name: "Pulang", role: `Resolve • ${recBars} bar`, chords: base[3].chords }
       ];
     }
 
     function renderAutoMoodPanel() {
       const mood = state.autoMood ?? "Aggressive"; const autoVar = state.autoVar ?? "auto"; const bars = Number(state.autoBars) || 4;
+      const recBars = getEffectiveRecBars();
       const rot = Number(state.autoRot) || 0; const seed = Number(state.autoSeed) || 1; const show8 = Boolean(state.autoShow8);
       $("auto-mood-select").innerHTML = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${mood === m.value ? "selected" : ""}>${m.label}</option>`).join("");
       const varList = ["auto", "", "5", "m", "maj", "sus2", "sus4", "add9", "7", "maj7"];
       $("auto-mood-var").innerHTML = varList.map(v => `<option value="${v}" ${autoVar === v ? "selected" : ""}>${VAR_LABELS[v] || v}</option>`).join("");
       $("auto-mood-bars").value = String(bars);
       if ($("auto-mood-story")) $("auto-mood-story").value = state.autoStory ?? "";
-      renderAutoVocalPanel(); renderPunctUI(); syncLangUI();
+      renderAutoVocalPanel(); renderRecBarsPanel(); renderPunctUI(); syncLangUI();
       $("btn-auto-toggle-8").textContent = show8 ? "Ringkas" : "8 Slot";
       const effVar = resolveAutoVariation(mood, autoVar);
       const keyLabel = `${state.key || "A"} ${state.mode || ""}`.trim();
       const activeStyle = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
       const activeBandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
       const bandName = activeBandObj ? activeBandObj.band : activeStyle.band;
-      $("auto-mood-summary").textContent = `Band: ${bandName} • 4 Style + 4 Slot (${keyLabel}) • ${effVar || "Campuran"}`;
+      $("auto-mood-summary").textContent = `Band: ${bandName} • ${recBars} Bar • 4 Style + 4 Slot (${keyLabel}) • ${effVar || "Campuran"}`;
 
       const slots = getAll8ChordSlots(state.key || "A", state.mode || "Minor", mood, autoVar, bars, rot, seed);
       if (!state.autoSelectedChords && slots[0]) state.autoSelectedChords = slots[0].chords;
       const sel = $("auto-chord-slot-select");
-      sel.innerHTML = slots.map(s => `<option value="${s.chords.replace(/"/g, "&quot;")}" ${state.autoSelectedChords === s.chords ? "selected" : ""}>#${s.slot} ${s.name} [${keyLabel}] — ${s.chords}</option>`).join("");
+      sel.innerHTML = slots.map(s => `<option value="${s.chords.replace(/"/g, "&quot;")}" ${state.autoSelectedChords === s.chords ? "selected" : ""}>#${s.slot} ${s.name} [${keyLabel} • ${recBars}b] — ${s.chords}</option>`).join("");
       sel.onchange = e => { state.autoSelectedChords = e.target.value; save(); renderAutoMoodPanel(); };
 
       const box = $("auto-mood-recs"); box.innerHTML = "";
@@ -1206,15 +1263,16 @@
 
     function applyAutoMoodToBlocks(filterFn, label) {
       const mood = state.autoMood ?? "Aggressive"; const autoVar = state.autoVar ?? "auto"; const bars = Number(state.autoBars) || 4;
+      const recBars = getEffectiveRecBars();
       const slots = getAll8ChordSlots(state.key || "A", state.mode || "Minor", mood, autoVar, bars, Number(state.autoRot) || 0, Number(state.autoSeed) || 1);
       const chords = state.autoSelectedChords || slots[0]?.chords || "";
       if (!chords) return;
       pushUndo(`Chord -> ${label}`);
       let count = 0;
-      state.blocks.forEach(b => { if (!filterFn(b)) return; b.chords = chords; b.bars = bars; b.chordRoot = state.key || b.chordRoot || "A"; if (mood) b.mood = mood; if (!b.chordOverride) b.chordVar = resolveAutoVariation(mood, autoVar); count++; });
+      state.blocks.forEach(b => { if (!filterFn(b)) return; b.chords = chords; b.bars = recBars; b.chordRoot = state.key || b.chordRoot || "A"; if (mood) b.mood = mood; if (!b.chordOverride) b.chordVar = resolveAutoVariation(mood, autoVar); count++; });
       const vocalCount = applyAutoVocalsToBlocks();
       save(); renderBlocks(); renderOutput(); renderAutoVocalPanel();
-      toastMsg(count ? `Chord diterapkan ke ${count} blok (${label})${vocalCount ? ` + vocal ${vocalCount}` : ""}` : `Tidak ada blok ${label}`);
+      toastMsg(count ? `Chord diterapkan ke ${count} blok (${label}, ${recBars} bar)${vocalCount ? ` + vocal ${vocalCount}` : ""}` : `Tidak ada blok ${label}`);
     }
 
     function mergedBlockTags(b) {
@@ -1244,7 +1302,10 @@
         activeTrackId: target.id, title: target.title, bpm: target.bpm, key: target.key, mode: target.mode, bandId: target.bandId ?? "", style28Code: target.style28Code ?? "01", form: target.form, take: target.take,
         stylePrompt: target.stylePrompt, activePresetId: target.activePresetId, autoMood: target.autoMood ?? "Aggressive",
         autoStory: target.autoStory ?? "", autoLang: target.autoLang ?? "auto", autoVar: target.autoVar ?? "auto",
-        autoBars: Number(target.autoBars) || 4, autoShow8: target.autoShow8 !== undefined ? Boolean(target.autoShow8) : true, autoRot: Number(target.autoRot) || 0,
+        autoBars: Number(target.autoBars) || 4,
+        recBarsEnabled: Boolean(target.recBarsEnabled),
+        recBars: REC_BAR_OPTIONS.includes(Number(target.recBars)) ? Number(target.recBars) : 4,
+        autoShow8: target.autoShow8 !== undefined ? Boolean(target.autoShow8) : true, autoRot: Number(target.autoRot) || 0,
         autoSeed: Number(target.autoSeed) || 1, autoSelectedChords: target.autoSelectedChords ?? "", autoCollapsed: Boolean(target.autoCollapsed),
         autoVocalEnabled: target.autoVocalEnabled !== undefined ? Boolean(target.autoVocalEnabled) : true,
         autoVocalV1: target.autoVocalV1 ?? "Rhythmic Rap (Mike)",
@@ -1372,6 +1433,8 @@
     $("btn-expand-all").onclick = () => { state.blocks.forEach(b => b.collapsed = false); save(); renderBlocks(); };
 
     $("auto-mood-bars").onchange = e => { state.autoBars = Number(e.target.value) || 4; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
+    $("rec-bars-toggle").onchange = e => { state.recBarsEnabled = e.target.checked; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
+    $("rec-bars-select").onchange = e => { state.recBars = Number(e.target.value) || 4; state.recBarsEnabled = true; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("auto-mood-select").onchange = e => { state.autoMood = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("auto-mood-var").onchange = e => { state.autoVar = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("auto-vocal-toggle").onchange = e => { state.autoVocalEnabled = e.target.checked; if (state.autoVocalEnabled) { applyAutoVocalsToBlocks(); renderBlocks(); renderOutput(); } save(); renderAutoVocalPanel(); };
@@ -1426,7 +1489,7 @@
       isSyncing = false;
     }
 
-    $("btn-add-track").onclick = () => { syncActiveTrackToList(); const n = (state.tracks || []).length + 1; const selectedForm = $("track-form").value || state.form || "IVCBO"; const fresh = snapshotTrack({ id: "trk-" + Date.now(), title: `Track ${n}`, bpm: state.bpm, key: state.key, mode: state.mode, bandId: state.bandId, style28Code: state.style28Code, form: selectedForm, take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId, autoMood: state.autoMood, autoStory: state.autoStory, autoLang: state.autoLang, autoVar: state.autoVar, autoBars: state.autoBars, autoShow8: state.autoShow8, autoVocalEnabled: state.autoVocalEnabled, autoVocalV1: state.autoVocalV1, autoVocalV2: state.autoVocalV2, autoVocalChorus: state.autoVocalChorus, punctEnabled: state.punctEnabled, punctMarks: state.punctMarks, blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, false)) }); state.tracks.push(fresh); switchTrack(fresh.id); };
+    $("btn-add-track").onclick = () => { syncActiveTrackToList(); const n = (state.tracks || []).length + 1; const selectedForm = $("track-form").value || state.form || "IVCBO"; const fresh = snapshotTrack({ id: "trk-" + Date.now(), title: `Track ${n}`, bpm: state.bpm, key: state.key, mode: state.mode, bandId: state.bandId, style28Code: state.style28Code, form: selectedForm, take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId, autoMood: state.autoMood, autoStory: state.autoStory, autoLang: state.autoLang, autoVar: state.autoVar, autoBars: state.autoBars, recBarsEnabled: state.recBarsEnabled, recBars: state.recBars, autoShow8: state.autoShow8, autoVocalEnabled: state.autoVocalEnabled, autoVocalV1: state.autoVocalV1, autoVocalV2: state.autoVocalV2, autoVocalChorus: state.autoVocalChorus, punctEnabled: state.punctEnabled, punctMarks: state.punctMarks, blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, false)) }); state.tracks.push(fresh); switchTrack(fresh.id); };
     $("btn-dup-track").onclick = () => { pushUndo("Duplikat track"); syncActiveTrackToList(); const copy = snapshotTrack({ ...state, id: "trk-" + Date.now(), title: `${state.title || "Track"} (Copy)` }); state.tracks.push(copy); switchTrack(copy.id); };
     $("btn-del-track").onclick = () => { if ((state.tracks || []).length <= 1) return toastMsg("Minimal 1 track"); pushUndo("Hapus track"); state.tracks = state.tracks.filter(t => t.id !== state.activeTrackId); const next = state.tracks[0]; state.activeTrackId = next.id; switchTrack(next.id); };
 
@@ -1439,7 +1502,7 @@
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
     $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); updateSummaries(); };
 
-    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.key = ""; state.bandId = ""; state.form = ""; state.autoStory = ""; state.autoLang = "auto"; save(); syncUI(); };
+    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.key = ""; state.bandId = ""; state.form = ""; state.autoStory = ""; state.autoLang = "auto"; state.recBarsEnabled = false; state.recBars = 4; save(); syncUI(); };
     $("btn-build-form").onclick = () => {
       pushUndo("Bangun Blok");
       const formToBuild = $("track-form").value || state.form || "IVCBO";
