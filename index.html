@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE Studio v3.9.1</title>
+  <title>BeaTDrenaLinE Studio v3.9.2 — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -66,11 +66,29 @@
       align-items: center;
       justify-content: space-between;
     }
-    .brand-box { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .logo-svg { width: 56px; height: 56px; flex: 0 0 auto; filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.25)); }
+    .brand-box { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
+    .logo-svg {
+      width: auto;
+      height: auto;
+      min-height: 44px;
+      aspect-ratio: 1 / 1;
+      align-self: stretch;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.25));
+    }
+    .brand-text { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
     .brand { font-weight: 900; font-size: 20px; letter-spacing: 0.4px; line-height: 1.1; }
     .brand span { color: var(--accent); }
     .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .brand-by {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+      text-align: right;
+      margin-top: 2px;
+      padding-bottom: 1px;
+    }
 
     .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
     .wrap { max-width: 1320px; margin: 10px auto; padding: 0 10px 56px; display: grid; gap: 10px; }
@@ -199,9 +217,10 @@
         <path d="M16 44H24L29 22L37 58L45 18L53 60L59 35H65" stroke="url(#bdGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
-      <div>
-        <div class="brand">BeaTDrenaLinE <span>Studio v3.9.1</span></div>
+      <div class="brand-text">
+        <div class="brand">BeaTDrenaLinE <span>Studio v3.9.2</span></div>
         <div class="brand-sub">Ejaan Redup Default • Exclusive Mode • 28 Presets • Dual-Vocal • TrackId Delete</div>
+        <div class="brand-by">By. DeLZY CL</div>
       </div>
     </div>
     <div class="row">
@@ -534,7 +553,10 @@
           <h2>Patch Log (Manual &amp; Auto AI)</h2>
           <span class="mini-summary" id="sum-log"></span>
         </div>
-        <div class="row"><button type="button" class="btn-mini" data-sec-toggle="log" title="Minimize/Expand">−</button></div>
+        <div class="row">
+          <button type="button" id="btn-clear-log" class="danger">Clear Log</button>
+          <button type="button" class="btn-mini" data-sec-toggle="log" title="Minimize/Expand">−</button>
+        </div>
       </div>
       <div class="card-body"><div id="patch-log-list" class="patch-log-list mono"></div></div>
     </section>
@@ -543,7 +565,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v391_clean";
+    const STORAGE_KEY = "beatdrenaline_studio_v392_clean";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
@@ -943,6 +965,7 @@
         type, collapsed,
         vocal: empty ? "Default" : p.vocal, mood: empty ? "" : p.mood,
         tag: empty ? "" : p.tag, tag2: empty ? "" : (p.tag2 || ""),
+        tagManualOverride: false,
         lyricsLocked: false,
         chordRoot: "A", chordVar: empty ? "" : (type === "Chorus" ? "5" : "m"),
         chordOverride: false, bars: empty ? 0 : (type === "Solo" ? 8 : 4),
@@ -987,7 +1010,17 @@
         punctEnabled: src.punctEnabled !== undefined ? Boolean(src.punctEnabled) : true,
         punctMarks: Array.isArray(src.punctMarks) ? src.punctMarks.filter(m => PUNCT_MARKS.includes(m)) : [",", "-"],
         blocks: Array.isArray(src.blocks) && src.blocks.length
-          ? src.blocks.map((b, i) => ({ ...b, collapsed: Boolean(b.collapsed), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
+          ? src.blocks.map((b, i) => ({
+              ...b,
+              collapsed: Boolean(b.collapsed),
+              tagManualOverride: Boolean(b.tagManualOverride),
+              lyricsLocked: Boolean(b.lyricsLocked),
+              chordOverride: Boolean(b.chordOverride),
+              tag2: b.tag2 ?? "",
+              chordRot: Number(b.chordRot) || 0,
+              chordLoop: Number(b.chordLoop) || 1,
+              chordSeed: Number(b.chordSeed) || (i + 1)
+            }))
           : formToTypes(src.form || "IVCBO").map((t, i) => makeBlock(t, i, false))
       };
     }
@@ -1008,7 +1041,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v391_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return defaultState();
@@ -1027,7 +1060,17 @@
           customVocals: Array.isArray(parsed.customVocals) ? parsed.customVocals : [],
           patchLogs: Array.isArray(parsed.patchLogs) ? parsed.patchLogs : [],
           collapsedSections: { ...base.collapsedSections, ...(parsed.collapsedSections || {}) },
-          blocks: activeTrack.blocks.map((b, i) => ({ ...b, collapsed: Boolean(b.collapsed), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
+          blocks: activeTrack.blocks.map((b, i) => ({
+            ...b,
+            collapsed: Boolean(b.collapsed),
+            tagManualOverride: Boolean(b.tagManualOverride),
+            lyricsLocked: Boolean(b.lyricsLocked),
+            chordOverride: Boolean(b.chordOverride),
+            tag2: b.tag2 ?? "",
+            chordRot: Number(b.chordRot) || 0,
+            chordLoop: Number(b.chordLoop) || 1,
+            chordSeed: Number(b.chordSeed) || (i + 1)
+          }))
         };
       } catch { return defaultState(); }
     }
@@ -1083,7 +1126,8 @@
       $("btn-random-all").disabled = !isAuto;
 
       document.querySelectorAll(".js-manual-tag").forEach(el => {
-        el.disabled = isAuto;
+        const allowManual = !isAuto || el.dataset.override === "1";
+        el.disabled = !allowManual;
       });
     }
 
@@ -1516,7 +1560,7 @@
         if (chords) { b.chords = chords; b.bars = recBars; b.chordRoot = state.key || b.chordRoot || "A"; }
         if (mood) b.mood = mood;
         if (!b.chordOverride) b.chordVar = resolveAutoVariation(mood, autoVar);
-        b.tag2 = tag2Obj.cue;
+        if (!b.tagManualOverride) b.tag2 = tag2Obj.cue;
         count++;
       });
       const vocalCount = applyAutoVocalsToBlocks();
@@ -1526,7 +1570,18 @@
       toastMsg(`Auto AI diterapkan ke ${label}`);
     }
 
+    function getAutoAiTag2Cue(section) {
+      const binding = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
+      const preset = (TAG_2_PRESETS[section] || TAG_2_PRESETS.Verse).find(t => t.prompt);
+      return dedupCommaList([preset?.prompt || "", binding?.cue || ""].filter(Boolean).join(", "));
+    }
+
     function mergedBlockTags(b) {
+      if (state.controlMode === "auto-ai" && !b.tagManualOverride) {
+        const t1 = stripParens(state.autoTag1 || AUTO_AI_TAG1_NEUTRAL);
+        const t2 = getAutoAiTag2Cue(b.type);
+        return dedupCommaList([t1, t2].filter(Boolean).join(", "));
+      }
       const t1 = resolveTagItem(b.type, "tag1", b.tag).prompt;
       const t2 = resolveTagItem(b.type, "tag2", b.tag2).prompt;
       return dedupCommaList([t1, t2].filter(Boolean).join(", "));
@@ -1564,7 +1619,17 @@
         autoVocalChorus: target.autoVocalChorus ?? "Raspy High Belt (Chester)", punctEnabled: target.punctEnabled !== undefined ? Boolean(target.punctEnabled) : true,
         punctMarks: Array.isArray(target.punctMarks) ? target.punctMarks : [",", "-"]
       });
-      state.blocks = target.blocks.map((b, i) => ({ ...b, collapsed: Boolean(b.collapsed), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }));
+      state.blocks = target.blocks.map((b, i) => ({
+        ...b,
+        collapsed: Boolean(b.collapsed),
+        tagManualOverride: Boolean(b.tagManualOverride),
+        lyricsLocked: Boolean(b.lyricsLocked),
+        chordOverride: Boolean(b.chordOverride),
+        tag2: b.tag2 ?? "",
+        chordRot: Number(b.chordRot) || 0,
+        chordLoop: Number(b.chordLoop) || 1,
+        chordSeed: Number(b.chordSeed) || (i + 1)
+      }));
       syncStyle28BandFromState(); save(); syncUI();
     }
 
@@ -1581,6 +1646,9 @@
         const moodOpts = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${b.mood === m.value ? "selected" : ""}>${m.label}</option>`).join("");
         const tag1Opts = TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse; const tag2Opts = TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse;
         const cur1Item = resolveTagItem(b.type, "tag1", b.tag); const cur2Item = resolveTagItem(b.type, "tag2", b.tag2);
+        const isManualTagEditable = !isAuto || Boolean(b.tagManualOverride);
+        const tag1Display = isManualTagEditable ? (cur1Item.prompt ? cur1Item.label : "") : "(Auto AI aktif)";
+        const tag2Display = isManualTagEditable ? (cur2Item.prompt ? cur2Item.label : "") : "(Auto AI aktif)";
         const tagButtons1 = tag1Opts.map(t => `<button type="button" class="tag-opt${t.label.toLowerCase() === cur1Item.label.toLowerCase() ? " active" : ""}" data-prompt="${t.prompt.replace(/"/g, "&quot;")}">${t.label}</button>`).join("");
         const tagButtons2 = tag2Opts.map(t => `<button type="button" class="tag-opt${t.label.toLowerCase() === cur2Item.label.toLowerCase() ? " active" : ""}" data-prompt="${t.prompt.replace(/"/g, "&quot;")}">${t.label}</button>`).join("");
         const rootOpts = KEYS.map(k => `<option value="${k}" ${(b.chordRoot || state.key || "A") === k ? "selected" : ""}>${k}</option>`).join("");
@@ -1591,19 +1659,27 @@
         const effectiveBars = Number(b.bars) || 4; const rot = Number(b.chordRot) || 0; const seed = Number(b.chordSeed) || (i + 1);
         const recs = getChordRecommendations(b.chordRoot || state.key || "A", state.mode || "Minor", b.chordVar || "", effectiveBars, rot, seed);
         const recButtons = recs.map(r => `<button type="button" class="rec-btn" data-rec="${r.chords.replace(/"/g, "&quot;")}"><strong>${r.label}</strong><br><span class="mono">${r.chords}</span></button>`).join("");
-        const miniInfo = [b.vocal, b.chords, b.lyricsLocked ? "LOCK" : "", loop > 1 ? `${loop}x` : ""].filter(Boolean).join(" • ");
+        const tagSrcLabel = (isAuto && !b.tagManualOverride) ? "Auto AI" : "Manual Blok";
+        const miniInfo = [b.vocal, tagSrcLabel, b.chords, b.lyricsLocked ? "LOCK" : "", loop > 1 ? `${loop}x` : ""].filter(Boolean).join(" • ");
 
         el.innerHTML = `
           <div class="block-head">
-            <div class="row"><span class="badge">${blockLabel}</span><span class="mini-summary">${miniInfo}</span><button type="button" data-act="lock-lyrics" class="butter">${b.lyricsLocked ? "Unlock Lirik" : "Lock Lirik"}</button><button type="button" data-act="preset-1x" class="primary">1x Set</button><button type="button" data-act="random-set" class="lavender">Random Set</button></div>
+            <div class="row">
+              <span class="badge">${blockLabel}</span>
+              <span class="mini-summary">${miniInfo}</span>
+              <button type="button" data-act="tag-override" class="${b.tagManualOverride ? "primary active" : ""}">${b.tagManualOverride ? "Manual Blok: ON" : "Manual Blok: OFF"}</button>
+              <button type="button" data-act="lock-lyrics" class="butter">${b.lyricsLocked ? "Unlock Lirik" : "Lock Lirik"}</button>
+              <button type="button" data-act="preset-1x" class="primary">1x Set</button>
+              <button type="button" data-act="random-set" class="lavender">Random Set</button>
+            </div>
             <div class="row"><button type="button" data-act="copy-ai" class="ok">Copy AI</button><button type="button" data-act="paste-ai" class="butter">Paste AI</button><button type="button" data-act="up">↑</button><button type="button" data-act="down">↓</button><button type="button" data-act="dup" class="peach">Duplikat</button><button type="button" data-act="del" class="danger">Hapus</button><button type="button" class="btn-mini" data-act="toggle">${b.collapsed ? "+" : "−"}</button></div>
           </div>
           <div class="block-body">
             <div class="grid-2">
               <label>Vocal Mode <select data-field="vocal">${vocalOpts}</select></label>
               <label>Mood AI (output Inggris saja) <select data-field="mood">${moodOpts}</select></label>
-              <label>Tag 1 — Vocal <textarea data-field="tag" class="tag-field js-manual-tag" rows="2" autocomplete="off" ${isAuto ? "disabled" : ""}>${cur1Item.prompt ? cur1Item.label : ""}</textarea><div class="tag-picker" data-picker="1">${tagButtons1}</div></label>
-              <label>Tag 2 — Aransemen <textarea data-field="tag2" class="tag-field js-manual-tag" rows="2" autocomplete="off" ${isAuto ? "disabled" : ""}>${cur2Item.prompt ? cur2Item.label : ""}</textarea><div class="tag-picker" data-picker="2">${tagButtons2}</div></label>
+              <label>Tag 1 — Vocal (${tagSrcLabel}) <textarea data-field="tag" class="tag-field js-manual-tag" data-override="${b.tagManualOverride ? "1" : "0"}" rows="2" autocomplete="off" ${isManualTagEditable ? "" : "disabled"}>${tag1Display}</textarea><div class="tag-picker" data-picker="1">${tagButtons1}</div></label>
+              <label>Tag 2 — Aransemen (${tagSrcLabel}) <textarea data-field="tag2" class="tag-field js-manual-tag" data-override="${b.tagManualOverride ? "1" : "0"}" rows="2" autocomplete="off" ${isManualTagEditable ? "" : "disabled"}>${tag2Display}</textarea><div class="tag-picker" data-picker="2">${tagButtons2}</div></label>
               <label>Chords (${b.bars ? `${b.bars} Bar` : "Ref 4 Bar"}${loop > 1 ? `, ${loop}x` : ""}) <input data-field="chords" type="text" value="${(b.chords || "").replace(/"/g, "&quot;")}" /></label>
             </div>
             <div class="chord-builder">
@@ -1637,7 +1713,13 @@
         const tagInput1 = el.querySelector('[data-field="tag"]'); const picker1 = el.querySelector('[data-picker="1"]');
         const tagInput2 = el.querySelector('[data-field="tag2"]'); const picker2 = el.querySelector('[data-picker="2"]');
         const wirePicker = (inp, picker) => {
-          inp.addEventListener("click", (e) => { if (state.controlMode === "auto-ai") return; e.stopPropagation(); const willOpen = !picker.classList.contains("open"); document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open")); if (willOpen) picker.classList.add("open"); });
+          inp.addEventListener("click", (e) => {
+            if (state.controlMode === "auto-ai" && !b.tagManualOverride) return;
+            e.stopPropagation();
+            const willOpen = !picker.classList.contains("open");
+            document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open"));
+            if (willOpen) picker.classList.add("open");
+          });
           inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
         };
         wirePicker(tagInput1, picker1); wirePicker(tagInput2, picker2);
@@ -1647,6 +1729,12 @@
         tagInput2.addEventListener("input", () => { b.tag2 = stripParens(tagInput2.value); save(); renderOutput(); });
         el.querySelectorAll('[data-field="vocal"], [data-field="mood"], [data-field="chords"], [data-field="lyrics"]').forEach(inp => inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => { b[inp.dataset.field] = inp.value; save(); renderOutput(); }));
 
+        el.querySelector('[data-act="tag-override"]').onclick = () => {
+          pushUndo("Toggle Manual Blok");
+          b.tagManualOverride = !b.tagManualOverride;
+          pushPatchLog("MANUAL", blockLabel, `Manual Blok: ${b.tagManualOverride ? "ON" : "OFF"}`);
+          save(); renderBlocks(); renderOutput();
+        };
         el.querySelector('[data-act="lock-lyrics"]').onclick = () => { b.lyricsLocked = !b.lyricsLocked; pushPatchLog("MANUAL", blockLabel, `lyricsLocked=${b.lyricsLocked}`); save(); renderBlocks(); };
         el.querySelector('[data-c="root"]').onchange = e => { b.chordRoot = e.target.value; save(); renderBlocks(); };
         el.querySelector('[data-c="var"]').onchange = e => { b.chordVar = e.target.value; b.chordOverride = true; save(); renderBlocks(); };
@@ -1688,11 +1776,11 @@
     $("btn-collapse-all").onclick = () => { state.blocks.forEach(b => b.collapsed = true); save(); renderBlocks(); };
     $("btn-expand-all").onclick = () => { state.blocks.forEach(b => b.collapsed = false); save(); renderBlocks(); };
 
-    $("mode-manual").onclick = () => { state.controlMode = "manual"; pushPatchLog("MANUAL", "Mode", "Aktif MANUAL"); save(); applyControlModeUI(); };
-    $("mode-auto-ai").onclick = () => { state.controlMode = "auto-ai"; pushPatchLog("AUTO AI", "Mode", "Aktif AUTO AI"); save(); applyControlModeUI(); };
+    $("mode-manual").onclick = () => { state.controlMode = "manual"; pushPatchLog("MANUAL", "Mode", "Aktif MANUAL"); save(); renderBlocks(); renderOutput(); };
+    $("mode-auto-ai").onclick = () => { state.controlMode = "auto-ai"; pushPatchLog("AUTO AI", "Mode", "Aktif AUTO AI"); save(); renderBlocks(); renderOutput(); };
 
     $("auto-tag1-select").onchange = e => { state.autoTag1 = e.target.value; save(); renderOutput(); };
-    $("auto-tag2-select").onchange = e => { state.autoTag2Key = e.target.value; save(); };
+    $("auto-tag2-select").onchange = e => { state.autoTag2Key = e.target.value; save(); renderOutput(); };
 
     $("toggle-v1-nyala").onclick = () => {
       const vs = normalizeVerseSync(state.verseSync);
@@ -1745,6 +1833,14 @@
     $("btn-apply-style28").onclick = () => applyStyle28Preset($("style28-select").value || state.style28Code);
     $("btn-load-band-chips").onclick = () => loadBandStyle28Chips($("style28-band").value);
 
+    $("btn-clear-log").onclick = () => {
+      if (!(state.patchLogs || []).length) return toastMsg("Log sudah kosong");
+      pushUndo("Clear Log");
+      state.patchLogs = [];
+      save(); renderLogs();
+      toastMsg("Patch Log dibersihkan");
+    };
+
     document.addEventListener("click", (e) => { if (!e.target.closest(".tag-picker") && !e.target.closest(".tag-field")) document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open")); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open")); });
 
@@ -1763,8 +1859,7 @@
       const labels = getNumberedBlockLabels(state.blocks);
       $("out-lyrics").value = state.blocks.map((b, i) => {
         const tags = mergedBlockTags(b); const role = vocalRoleTag(b.vocal);
-        const anchorT1 = state.autoTag1 && state.autoTag1 !== AUTO_AI_TAG1_NEUTRAL ? "" : "";
-        const meta = [b.mood, role, vocalCue(b.vocal), tags, anchorT1].filter(Boolean).join(" | ");
+        const meta = [b.mood, role, vocalCue(b.vocal), tags].filter(Boolean).join(" | ");
         const loop = Number(b.chordLoop) || 1;
         const chordMeta = [b.bars ? `${b.bars} bar` : "", loop > 1 ? `${loop}x` : "", role].filter(Boolean).join(", ");
         const chordLine = b.chords ? `[Chords${chordMeta ? ` (${chordMeta})` : ""}: ${b.chords}]` : "";
@@ -1852,7 +1947,11 @@
 
     $("btn-copy-prompt-ai").onclick = () => {
       const labels = getNumberedBlockLabels(state.blocks);
-      const blockRules = state.blocks.map((b, i) => `${i + 1}. [${labels[i].label}] (${b.vocal}, ${b.mood || "kosong"}, Tags: ${mergedBlockTags(b) || "kosong"}, ${b.bars || 0} bar, ${Number(b.chordLoop) || 1}x loop, Chords: ${b.chords || "kosong"}) -> ${vocalPromptRule(b.vocal)}`).join("\n");
+      const isAuto = state.controlMode === "auto-ai";
+      const blockRules = state.blocks.map((b, i) => {
+        const src = (isAuto && !b.tagManualOverride) ? "Auto AI" : "Manual Blok";
+        return `${i + 1}. [${labels[i].label}] (${src}, ${b.vocal}, ${b.mood || "kosong"}, Tags: ${mergedBlockTags(b) || "kosong"}, ${b.bars || 0} bar, ${Number(b.chordLoop) || 1}x loop, Chords: ${b.chords || "kosong"}) -> ${vocalPromptRule(b.vocal)}`;
+      }).join("\n");
       const strictForm = labels.map(x => `[${x.label}]`).join(" -> ");
       copyTextSafe([
         `Track: "${state.title || "(kosong)"}" | ${state.bpm ? `${state.bpm} BPM` : "BPM kosong"} | Key ${state.key || "(kosong)"} ${state.mode || ""} | Form ${state.form || "(kosong)"} (${state.blocks.length} blok WAJIB)`,
@@ -1904,7 +2003,7 @@
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe($("out-lyrics").value, "Lyrics disalin");
 
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${(state.title || "track").toLowerCase().replace(/\s+/g, "-")}-v3.9.1.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toastMsg("JSON di-export"); };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${(state.title || "track").toLowerCase().replace(/\s+/g, "-")}-v3.9.2.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toastMsg("JSON di-export"); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin ke clipboard"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
@@ -1917,7 +2016,7 @@
         const mergedPresets = presetMap.size ? [...presetMap.values()] : state.customPresets;
         const importedTracks = Array.isArray(data.tracks) && data.tracks.length ? data.tracks.map(t => snapshotTrack(t)) : [snapshotTrack({ ...base, ...data, id: data.activeTrackId || "trk-1" })];
         const activeTrack = importedTracks.find(t => t.id === data.activeTrackId) || importedTracks[0];
-        state = { ...base, ...data, ...activeTrack, controlMode: data.controlMode === "manual" ? "manual" : "auto-ai", activeTrackId: activeTrack.id, tracks: importedTracks, verseSync: normalizeVerseSync(activeTrack.verseSync), autoLoopEnabled: Boolean(activeTrack.autoLoopEnabled), autoLoopMap: normalizeLoopMap(activeTrack.autoLoopMap), customVocals: mergedVocals, customPresets: mergedPresets, patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : (state.patchLogs || []), collapsedSections: { ...base.collapsedSections, ...(data.collapsedSections || {}) }, blocks: activeTrack.blocks.map((b, i) => ({ ...b, collapsed: Boolean(b.collapsed), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) })) };
+        state = { ...base, ...data, ...activeTrack, controlMode: data.controlMode === "manual" ? "manual" : "auto-ai", activeTrackId: activeTrack.id, tracks: importedTracks, verseSync: normalizeVerseSync(activeTrack.verseSync), autoLoopEnabled: Boolean(activeTrack.autoLoopEnabled), autoLoopMap: normalizeLoopMap(activeTrack.autoLoopMap), customVocals: mergedVocals, customPresets: mergedPresets, patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : (state.patchLogs || []), collapsedSections: { ...base.collapsedSections, ...(data.collapsedSections || {}) }, blocks: activeTrack.blocks.map((b, i) => ({ ...b, collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) })) };
         syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import");
       } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
