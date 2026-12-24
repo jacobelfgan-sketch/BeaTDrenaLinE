@@ -82,7 +82,7 @@
     .block.collapsed .block-body,
     .dna-subbox.collapsed .dna-subbody { display: none; }
     .btn-mini { padding: 2px 9px; font-size: 12px; min-width: 30px; text-align: center; background: var(--p-lavender-bg); border-color: var(--p-lavender-bd); color: var(--p-lavender-tx); }
-    .mini-summary { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+    .mini-summary { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
     .grid-main { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 10px; align-items: start; }
@@ -448,6 +448,16 @@
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
+
+    const BAND_TO_DEFAULT_STYLE28 = {
+      LP01: "01",
+      LB02: "05",
+      CR03: "09",
+      AB04: "13",
+      KO05: "17",
+      POD06: "21",
+      SOAD07: "25"
+    };
 
     const STYLE_28_CHORD_ENGINE = {
       "01": { mode: "Minor", verse: "i5 - i5 - bVI5 - bVII5", chorus: "i - bVI - bIII - bVII", bridge: "bVI - bVII - iv - i" },
@@ -849,6 +859,11 @@
     const MAX_UNDO = 20;
 
     function syncStyle28BandFromState() {
+      const bandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
+      if (bandObj) {
+        selectedStyle28Band = bandObj.band;
+        return;
+      }
       const found = STYLE_28_PRESETS.find(p => p.code === state.style28Code);
       selectedStyle28Band = found ? found.band : "";
     }
@@ -929,6 +944,8 @@
       pushUndo(`Style [${item.code}]`);
       state.style28Code = item.code;
       selectedStyle28Band = item.band;
+      const bandObj = BANDS_7_PRESET.presets.find(p => p.band === item.band);
+      if (bandObj) state.bandId = bandObj.id;
       const presetId = `s28-${item.code}`;
       const presetName = `[${item.code}] ${item.band} — ${item.name}`;
       const rawStyle = item.style.trim();
@@ -981,6 +998,14 @@
       if (!band) return toastMsg("Pilih band dulu");
       pushUndo(`Band: ${band.band}`);
       state.bandId = band.id;
+
+      // Sinkronkan ke 4 style milik band tersebut
+      const bandCodes = STYLE_28_PRESETS.filter(p => p.band === band.band).map(p => p.code);
+      if (!bandCodes.includes(state.style28Code)) {
+        state.style28Code = BAND_TO_DEFAULT_STYLE28[band.id] || bandCodes[0] || "01";
+      }
+      selectedStyle28Band = band.band;
+
       const allowedModes = ["Minor", "Major", "Dorian", "Phrygian", "Mixolydian"];
       if (allowedModes.includes(band.scale)) state.mode = band.scale;
       const effVar = band.defaultVar || "5";
@@ -1117,25 +1142,30 @@
     function getAll8ChordSlots(root, mode, mood, autoVar, bars, rot, seed) {
       const effectiveVar = resolveAutoVariation(mood, autoVar);
       const base = getChordRecommendations(root || "A", mode || "Minor", effectiveVar, bars, rot, seed);
-      const styleItem = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
-      const eng = STYLE_28_CHORD_ENGINE[state.style28Code] || STYLE_28_CHORD_ENGINE["01"];
-      const bandName = styleItem ? styleItem.band : "Linkin Park";
-      const verseStyleChords = progressionToChords(eng.verse, root || "A", effectiveVar);
-      const chorusStyleChords = progressionToChords(eng.chorus, root || "A", "");
-      const bridgeStyleChords = progressionToChords(eng.bridge, root || "A", effectiveVar);
-      const bandVariants = STYLE_28_PRESETS.filter(p => p.band === bandName);
-      const altItem = bandVariants.find(p => p.code !== state.style28Code) || bandVariants[0];
-      const altEng = altItem ? (STYLE_28_CHORD_ENGINE[altItem.code] || eng) : eng;
-      const altChords = progressionToChords(altEng.chorus, root || "A", effectiveVar);
+
+      const activeStyle = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
+      const activeBandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
+      const bandName = activeBandObj ? activeBandObj.band : activeStyle.band;
+
+      // Ambil tepat 4 style milik band aktif secara seimbang untuk slot #1-#4
+      const band4 = STYLE_28_PRESETS.filter(p => p.band === bandName).slice(0, 4);
+      const styleSlots = band4.map((item, idx) => {
+        const eng = STYLE_28_CHORD_ENGINE[item.code] || STYLE_28_CHORD_ENGINE["01"];
+        const suffix = eng.mode === "Major" ? "" : effectiveVar;
+        const chords = progressionToChords(eng.chorus || eng.verse, root || "A", suffix);
+        return {
+          slot: idx + 1,
+          name: `[${item.code}] ${item.name.split(" ").slice(0, 2).join(" ")}`,
+          role: `${bandName} • ${eng.mode}`,
+          chords
+        };
+      });
 
       return [
-        { slot: 1, name: `[${state.style28Code}] Verse`, role: `${bandName} • ${eng.mode}`, chords: verseStyleChords },
-        { slot: 2, name: `[${state.style28Code}] Chorus`, role: `${bandName} • Lift`, chords: chorusStyleChords },
-        { slot: 3, name: `[${state.style28Code}] Bridge`, role: `${bandName} • Contrast`, chords: bridgeStyleChords },
-        { slot: 4, name: altItem ? `[${altItem.code}] Alt Band` : "Pulang", role: `${bandName} • 4-Style`, chords: altChords },
-        { slot: 5, name: "Tahan", role: "Lock", chords: base[0].chords },
-        { slot: 6, name: "Turun", role: "Descent", chords: base[1].chords },
-        { slot: 7, name: "Naik", role: "Climb", chords: base[2].chords },
+        ...styleSlots,
+        { slot: 5, name: "Tahan",  role: "Lock",    chords: base[0].chords },
+        { slot: 6, name: "Turun",  role: "Descent", chords: base[1].chords },
+        { slot: 7, name: "Naik",   role: "Climb",   chords: base[2].chords },
         { slot: 8, name: "Pulang", role: "Resolve", chords: base[3].chords }
       ];
     }
@@ -1152,7 +1182,10 @@
       $("btn-auto-toggle-8").textContent = show8 ? "Ringkas" : "8 Slot";
       const effVar = resolveAutoVariation(mood, autoVar);
       const keyLabel = `${state.key || "A"} ${state.mode || ""}`.trim();
-      $("auto-mood-summary").textContent = `8 Slot [${state.style28Code || "01"}] (${keyLabel}) • ${effVar || "Campuran"}`;
+      const activeStyle = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
+      const activeBandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
+      const bandName = activeBandObj ? activeBandObj.band : activeStyle.band;
+      $("auto-mood-summary").textContent = `Band: ${bandName} • 4 Style + 4 Slot (${keyLabel}) • ${effVar || "Campuran"}`;
 
       const slots = getAll8ChordSlots(state.key || "A", state.mode || "Minor", mood, autoVar, bars, rot, seed);
       if (!state.autoSelectedChords && slots[0]) state.autoSelectedChords = slots[0].chords;
@@ -1359,7 +1392,7 @@
     $("btn-copy-auto-chord").onclick = () => { const slots = getAll8ChordSlots(state.key || "A", state.mode || "Minor", state.autoMood ?? "Aggressive", state.autoVar ?? "auto", Number(state.autoBars) || 4, Number(state.autoRot) || 0, Number(state.autoSeed) || 1); copyTextSafe(state.autoSelectedChords || slots[0]?.chords || "", "Copy AI Chord"); };
 
     $("style28-band").onchange = e => { selectedStyle28Band = e.target.value; renderStyle28Controls(); };
-    $("style28-select").onchange = e => { state.style28Code = e.target.value; save(); renderAutoMoodPanel(); };
+    $("style28-select").onchange = e => { state.style28Code = e.target.value; const item = STYLE_28_PRESETS.find(p => p.code === state.style28Code); if (item) { const bandObj = BANDS_7_PRESET.presets.find(p => p.band === item.band); if (bandObj) state.bandId = bandObj.id; } state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("btn-apply-style28").onclick = () => applyStyle28Preset($("style28-select").value || state.style28Code);
     $("btn-load-band-chips").onclick = () => loadBandStyle28Chips($("style28-band").value);
 
@@ -1402,7 +1435,7 @@
     $("bpm-clear").onclick = () => { state.bpm = 0; syncBpmUI(); save(); renderOutput(); };
     $("track-key").onchange = e => { if (isSyncing) return; state.key = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("track-mode").onchange = e => { if (isSyncing) return; state.mode = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); renderBlocks(); renderOutput(); };
-    $("track-band").onchange = e => { if (isSyncing) return; state.bandId = e.target.value; save(); updateSummaries(); };
+    $("track-band").onchange = e => { if (isSyncing) return; state.bandId = e.target.value; const band = BANDS_7_PRESET.presets.find(p => p.id === state.bandId); if (band) { const bandCodes = STYLE_28_PRESETS.filter(p => p.band === band.band).map(p => p.code); if (!bandCodes.includes(state.style28Code)) state.style28Code = BAND_TO_DEFAULT_STYLE28[band.id] || bandCodes[0] || "01"; selectedStyle28Band = band.band; state.autoSelectedChords = ""; } save(); renderStyle28Controls(); renderAutoMoodPanel(); updateSummaries(); };
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
     $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); updateSummaries(); };
 
