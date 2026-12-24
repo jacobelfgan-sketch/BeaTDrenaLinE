@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE Studio v3.8</title>
+  <title>BeaTDrenaLinE Studio v3.9</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -182,8 +182,8 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div>
-        <div class="brand">BeaTDrenaLinE <span>Studio v3.8</span></div>
-        <div class="brand-sub">AI Style & Drum • Auto Loop 6 Bagian • 28 Presets</div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v3.9</span></div>
+        <div class="brand-sub">AI Style & Drum • Auto Loop Lock Form • 28 Presets</div>
       </div>
     </div>
     <div class="row">
@@ -493,7 +493,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v38_clean";
+    const STORAGE_KEY = "beatdrenaline_studio_v39_clean";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const CHORD_VARS = ["", "5", "m", "maj", "maj7", "7", "sus2", "sus4", "add9", "dim", "aug"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
@@ -795,6 +795,12 @@
       return out;
     }
 
+    function getActiveFormSections() {
+      const fromBlocks = new Set((state.blocks || []).map(b => b.type).filter(Boolean));
+      if (fromBlocks.size) return fromBlocks;
+      return new Set(formToTypes(state.form || "IVCBO"));
+    }
+
     function copyTextSafe(text, okMsg) {
       const val = String(text || "");
       if (navigator.clipboard && window.isSecureContext) {
@@ -921,7 +927,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v37_clean");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v38_clean") || localStorage.getItem("beatdrenaline_studio_v37_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return defaultState();
@@ -964,8 +970,10 @@
     function applyAutoLoopsToBlocks() {
       if (!state.autoLoopEnabled) return 0;
       const map = normalizeLoopMap(state.autoLoopMap);
+      const activeSections = getActiveFormSections();
       let updated = 0;
       state.blocks.forEach(b => {
+        if (!activeSections.has(b.type)) return;
         const targetLoop = map[b.type];
         if (targetLoop) { b.chordLoop = targetLoop; updated++; }
       });
@@ -976,37 +984,57 @@
       const enabled = Boolean(state.autoLoopEnabled);
       const map = normalizeLoopMap(state.autoLoopMap);
       state.autoLoopMap = map;
+      const activeSections = getActiveFormSections();
+
       $("auto-loop-toggle").checked = enabled;
       const idMap = {
         Intro: "auto-loop-intro", Verse: "auto-loop-verse", Chorus: "auto-loop-chorus",
         Bridge: "auto-loop-bridge", Solo: "auto-loop-solo", Outro: "auto-loop-outro"
       };
+
       LOOP_SECTIONS.forEach(sec => {
         const sel = $(idMap[sec]);
         if (!sel) return;
+        const inForm = activeSections.has(sec);
         const cur = map[sec] || 1;
         sel.innerHTML = [1, 2, 3, 4].map(n => `<option value="${n}" ${cur === n ? "selected" : ""}>${n}x Loop</option>`).join("");
-        sel.disabled = !enabled;
+        sel.disabled = !enabled || !inForm;
+
+        const lbl = sel.closest("label");
+        if (lbl) {
+          lbl.style.opacity = inForm ? "1" : "0.45";
+          const textNode = lbl.firstChild;
+          if (textNode && textNode.nodeType === Node.TEXT_NODE) {
+            textNode.textContent = inForm ? `${sec} Loop ` : `${sec} (tidak ada di form) `;
+          }
+        }
       });
+
       $("btn-loop-preset-balanced").disabled = !enabled;
       $("btn-loop-preset-v3s3").disabled = !enabled;
+
+      const activeList = LOOP_SECTIONS.filter(sec => activeSections.has(sec));
       $("auto-loop-status").textContent = enabled
-        ? `I:${map.Intro}x V:${map.Verse}x C:${map.Chorus}x B:${map.Bridge}x S:${map.Solo}x O:${map.Outro}x`
+        ? activeList.map(sec => `${sec[0]}:${map[sec] || 1}x`).join(" ")
         : "Nonaktif (Manual per blok)";
     }
 
     function buildLoopRulesInstruction() {
       if (!state.autoLoopEnabled) return "";
       const map = normalizeLoopMap(state.autoLoopMap);
-      const perSec = LOOP_SECTIONS.map(sec => {
-        const n = map[sec] || 1;
-        if (sec === "Intro") return `- [Intro]: ${n}x loop (putaran 1 tipis/clean arpeggio atau filter, lanjutkan dinamika masuk riff).`;
-        if (sec === "Verse") return `- [Verse]: ${n}x loop (pocket & chord terkunci; beri variasi mikro antar-putaran—ghost note/hi-hat/dinamika vokal tanpa copy-paste kaku).`;
-        if (sec === "Chorus") return `- [Chorus]: ${n}x loop (hook utama konsisten; beri lift/kepadatan di putaran lanjutan).`;
-        if (sec === "Bridge") return `- [Bridge]: ${n}x loop (tahan ketegangan lalu dorong transisi).`;
-        if (sec === "Solo") return `- [Solo]: ${n}x loop (ostinato/riff pengikat di bawah lead/scratch; naikkan intensitas per putaran).`;
-        return `- [Outro]: ${n}x loop (penutup tegas/hard stop atau decay terukur).`;
-      });
+      const activeSections = getActiveFormSections();
+      const perSec = LOOP_SECTIONS
+        .filter(sec => activeSections.has(sec))
+        .map(sec => {
+          const n = map[sec] || 1;
+          if (sec === "Intro") return `- [Intro]: ${n}x loop (putaran 1 tipis/clean arpeggio atau filter, lanjutkan dinamika masuk riff).`;
+          if (sec === "Verse") return `- [Verse]: ${n}x loop (pocket & chord terkunci; beri variasi mikro antar-putaran—ghost note/hi-hat/dinamika vokal tanpa copy-paste kaku).`;
+          if (sec === "Chorus") return `- [Chorus]: ${n}x loop (hook utama konsisten; beri lift/kepadatan di putaran lanjutan).`;
+          if (sec === "Bridge") return `- [Bridge]: ${n}x loop (tahan ketegangan lalu dorong transisi).`;
+          if (sec === "Solo") return `- [Solo]: ${n}x loop (ostinato/riff pengikat di bawah lead/scratch; naikkan intensitas per putaran).`;
+          return `- [Outro]: ${n}x loop (penutup tegas/hard stop atau decay terukur).`;
+        });
+      if (!perSec.length) return "";
       return [
         "Loop Rules (WAJIB): Terapkan jumlah loop per bagian dengan variasi mikro antar-putaran (tanpa copy-paste kaku, tanpa vocal runs/melisma):",
         ...perSec
@@ -1674,7 +1702,7 @@
     $("track-mode").onchange = e => { if (isSyncing) return; state.mode = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); renderBlocks(); renderOutput(); };
     $("track-band").onchange = e => { if (isSyncing) return; state.bandId = e.target.value; const band = BANDS_7_PRESET.presets.find(p => p.id === state.bandId); if (band) { const bandCodes = STYLE_28_PRESETS.filter(p => p.band === band.band).map(p => p.code); if (!bandCodes.includes(state.style28Code)) state.style28Code = BAND_TO_DEFAULT_STYLE28[band.id] || bandCodes[0] || "01"; selectedStyle28Band = band.band; state.autoSelectedChords = ""; } save(); renderStyle28Controls(); renderAutoMoodPanel(); updateSummaries(); };
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
-    $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); updateSummaries(); };
+    $("track-form").onchange = e => { if (isSyncing) return; state.form = e.target.value; save(); renderAutoLoopPanel(); updateSummaries(); };
 
     $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.key = ""; state.bandId = ""; state.form = ""; state.autoStory = ""; state.autoLang = "auto"; state.recBarsEnabled = false; state.recBars = 4; state.autoLoopEnabled = false; state.autoLoopMap = { ...DEFAULT_LOOP_MAP }; save(); syncUI(); };
     $("btn-build-form").onclick = () => {
@@ -1747,7 +1775,7 @@
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe($("out-lyrics").value, "Lyrics disalin");
 
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${(state.title || "track").toLowerCase().replace(/\s+/g, "-")}-v3.8.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toastMsg("JSON di-export"); };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${(state.title || "track").toLowerCase().replace(/\s+/g, "-")}-v3.9.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); toastMsg("JSON di-export"); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin ke clipboard"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
