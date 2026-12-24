@@ -628,7 +628,8 @@
       "Default", "Rhythmic Rap (Mike)", "Low Baritone (Scott)", "Raspy High Belt (Chester)",
       "Baritone Soul (Scott)", "Rap MC (Mike)", "Groove Shout (Fred)", "Clean Pop Hook (Anne)",
       "Call & Response (Mike -> Scott)", "Call & Response (Scott -> Mike)", "Fry Scream Climax (Chester)",
-      "Tension Lift Baritone (Scott)", "Straight Belt (Scott)"
+      "Tension Lift Baritone (Scott)", "Straight Belt (Scott)",
+      "Full Grit High Belt (Scott)", "Shouted Rap Hook (Mike)", "Roaring High Scream (Chester)"
     ];
 
     const VOCAL_CUE_MAP = {
@@ -644,7 +645,10 @@
       "Call & Response (Scott -> Mike)": "call-and-response, baritone lead, tight rap answers, no vocal runs",
       "Fry Scream Climax (Chester)": "raspy fry scream climax, gritty chest edge, no vocal runs",
       "Tension Lift Baritone (Scott)": "gritty baritone tension lift, sustained chest belt, no melisma",
-      "Straight Belt (Scott)": "straight gritty baritone belt, steady pitch, no melisma"
+      "Straight Belt (Scott)": "straight gritty baritone belt, steady pitch, no melisma",
+      "Full Grit High Belt (Scott)": "full-bodied gritty high baritone belt, round chest resonance, raw power, minimal vibrato, no vocal runs",
+      "Shouted Rap Hook (Mike)": "shouted high-energy rap-rock chorus vocal, thick chest projection, aggressive edge, no vocal runs",
+      "Roaring High Scream (Chester)": "roaring high-register rock scream, round chest body, fierce grit, minimal vibrato, no vocal runs"
     };
 
     const VOCAL_ID = "rhythmic rap vocal, low relaxed baritone vocal, raspy high baritone belt, minimal vibrato, no vocal runs";
@@ -1243,7 +1247,7 @@
       const v = String(vocal || "Default");
       if (v === "Default") return "";
       if (/rap|mc/i.test(v)) return "rap-only";
-      if (/fry scream|high belt/i.test(v)) return "belt climax";
+      if (/fry scream|high belt|roaring high scream/i.test(v)) return "belt climax";
       if (/call\s*&\s*response/i.test(v)) return "call-response";
       if (/baritone/i.test(v)) return "baritone";
       return stripParens(v);
@@ -1251,8 +1255,9 @@
     function vocalPromptRule(vocal) {
       const v = String(vocal || "Default");
       if (/call\s*&\s*response|sahutan|call/i.test(v)) return `Buat/perbaiki lirik blok ini dengan sahutan ( ... ) pendek yang konsisten sesuai arah ${stripParens(v)}, tanpa melisma/runs.`;
+      if (/shouted rap hook/i.test(v)) return "Buat/perbaiki lirik chorus ini dengan teriakan rap-rock yang garang, tebal, dan bulat tanpa melisma/runs.";
       if (/mike|rap/i.test(v)) return "Buat/perbaiki lirik blok ini dengan gaya rhythmic rap rapat, artikulasi tajam, tanpa sahutan ( ... ) berlebih.";
-      if (/chester|fry scream|high belt/i.test(v)) return "Buat/perbaiki lirik blok ini untuk klimaks fry scream / belt tinggi yang mentah dan padat, tanpa sahutan ( ... ).";
+      if (/roaring high scream|full grit high belt|chester|fry scream|high belt/i.test(v)) return "Buat/perbaiki lirik blok ini untuk klimaks teriakan tinggi yang garang, tebal, dan bulat tanpa vocal runs/melisma.";
       if (/scott|baritone|belt/i.test(v)) return "Buat/perbaiki lirik blok ini dengan nuansa baritone yang santai & ber-grit, tanpa sahutan ( ... ).";
       return "Buat/perbaiki lirik blok ini sesuai mood, chord, dan tag yang aktif tanpa memaksa sahutan ( ... ).";
     }
@@ -1691,7 +1696,47 @@
       isSyncing = false;
     }
 
-    $("btn-add-track").onclick = () => { syncActiveTrackToList(); const n = (state.tracks || []).length + 1; const selectedForm = $("track-form").value || state.form || "IVCBO"; const fresh = snapshotTrack({ id: "trk-" + Date.now(), title: `Track ${n}`, bpm: state.bpm, key: state.key, mode: state.mode, bandId: state.bandId, style28Code: state.style28Code, form: selectedForm, take: state.take, stylePrompt: state.stylePrompt, activePresetId: state.activePresetId, autoMood: state.autoMood, autoStory: state.autoStory, autoLang: state.autoLang, autoVar: state.autoVar, autoBars: state.autoBars, recBarsEnabled: state.recBarsEnabled, recBars: state.recBars, autoLoopEnabled: state.autoLoopEnabled, autoLoopMap: state.autoLoopMap, autoShow8: state.autoShow8, autoVocalEnabled: state.autoVocalEnabled, autoVocalV1: state.autoVocalV1, autoVocalV2: state.autoVocalV2, autoVocalChorus: state.autoVocalChorus, punctEnabled: state.punctEnabled, punctMarks: state.punctMarks, blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, false)) }); state.tracks.push(fresh); switchTrack(fresh.id); };
+    $("btn-add-track").onclick = () => {
+      pushUndo("+ Track baru (kosong)");
+      syncActiveTrackToList();
+      const selectedForm = $("track-form").value || state.form || "IVCBO";
+      const fresh = snapshotTrack({
+        id: "trk-" + Date.now(),
+        title: "",
+        bpm: 0,
+        key: "",
+        mode: "",
+        bandId: "",
+        style28Code: "01",
+        form: selectedForm,
+        take: "A",
+        stylePrompt: DEFAULT_PRESETS[0].style,
+        activePresetId: DEFAULT_PRESETS[0].id,
+        autoMood: "",
+        autoStory: "",
+        autoLang: "auto",
+        autoVar: "auto",
+        autoBars: 4,
+        recBarsEnabled: false,
+        recBars: 4,
+        autoLoopEnabled: false,
+        autoLoopMap: { ...DEFAULT_LOOP_MAP },
+        autoShow8: true,
+        autoRot: 0,
+        autoSeed: 1,
+        autoSelectedChords: "",
+        autoVocalEnabled: false,
+        autoVocalV1: "Default",
+        autoVocalV2: "Default",
+        autoVocalChorus: "Default",
+        punctEnabled: true,
+        punctMarks: [",", "-"],
+        blocks: formToTypes(selectedForm).map((t, i) => makeBlock(t, i, true))
+      });
+      state.tracks.push(fresh);
+      switchTrack(fresh.id);
+      toastMsg("Track baru kosong dibuat");
+    };
     $("btn-dup-track").onclick = () => { pushUndo("Duplikat track"); syncActiveTrackToList(); const copy = snapshotTrack({ ...state, id: "trk-" + Date.now(), title: `${state.title || "Track"} (Copy)` }); state.tracks.push(copy); switchTrack(copy.id); };
     $("btn-del-track").onclick = () => { if ((state.tracks || []).length <= 1) return toastMsg("Minimal 1 track"); pushUndo("Hapus track"); state.tracks = state.tracks.filter(t => t.id !== state.activeTrackId); const next = state.tracks[0]; state.activeTrackId = next.id; switchTrack(next.id); };
 
