@@ -60,53 +60,83 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .mini-summary { font-size: 11.5px; color: var(--muted); }
     .patch-log-list { margin-top: 6px; padding: 8px; max-height: 140px; overflow-y: auto; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; display: grid; gap: 4px; color: var(--muted); }
-    .toast { position: fixed; right: 12px; bottom: 12px; z-index: 60; background: var(--p-sky-bg); border: 1px solid var(--p-sky-bd); color: var(--p-sky-tx); padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; opacity: 0; transition: 0.18s ease; pointer-events: none; }
+    .toast { position: fixed; right: 12px; bottom: 12px; z-index: 120; background: var(--p-sky-bg); border: 1px solid var(--p-sky-bd); color: var(--p-sky-tx); padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; opacity: 0; transition: 0.18s ease; pointer-events: none; }
     .toast.show { opacity: 1; }
 
-    /* Scroll-Snap Wheel Box */
-    .wheel-box {
-      position: relative;
+    /* Kolom pemicu tertutup (1 baris) */
+    .wheel-trigger {
       width: 100%;
-      height: 104px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wheel-trigger .arrow { color: var(--accent); flex-shrink: 0; }
+    .wheel-trigger.is-open { border-color: var(--p-butter-bd); outline: 2px solid rgba(253,224,71,0.35); }
+    .block [data-a="roll"] {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating 3-Row Wheel Popover */
+    .wheel-popover {
+      position: fixed;
+      z-index: 95;
+      width: min(330px, calc(100vw - 20px));
+      height: 96px; /* tepat 3 susun baris x 32px */
       background: var(--bg);
       border: 1px solid var(--p-sky-bd);
       border-radius: 9px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
       overflow-y: auto;
       scroll-snap-type: y mandatory;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
+      display: none;
     }
-    .wheel-box.compact { height: 96px; }
-    .wheel-box::before {
+    .wheel-popover.open { display: block; }
+    .wheel-popover::before {
       content: "";
       position: sticky;
       display: block;
-      top: 36px;
+      top: 32px;
       height: 32px;
       margin-bottom: -32px;
       border-top: 1px solid var(--p-butter-bd);
       border-bottom: 1px solid var(--p-butter-bd);
-      background: rgba(253, 224, 71, 0.09);
+      background: rgba(253, 224, 71, 0.12);
       pointer-events: none;
       z-index: 2;
     }
-    .wheel-pad { height: 36px; flex-shrink: 0; }
+    .wheel-pad { height: 32px; flex-shrink: 0; }
     .wheel-item {
       height: 32px;
       line-height: 32px;
-      padding: 0 9px;
-      font-size: 11.5px;
+      padding: 0 10px;
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       scroll-snap-align: center;
       cursor: pointer;
-      transition: color 0.12s, font-weight 0.12s;
+      transition: color 0.1s, font-weight 0.1s;
     }
     .wheel-item.active { color: var(--p-butter-tx); font-weight: 800; }
-    .wheel-drawer { display: none; margin-top: 6px; }
-    .wheel-drawer.open { display: block; }
   </style>
 </head>
 <body>
@@ -119,7 +149,7 @@
       <div>
         <div class="brand">BeaTDrenaLinE <span>Studio v4.4</span></div>
         <div class="brand-by">By. DeLZY CL</div>
-        <div class="brand-sub">Wheel Box 100 Formula (F001–F100) • Vocal 1 / Vocal 2 / Chorus • Chord Dropdown</div>
+        <div class="brand-sub">Click-to-Pick 3-Row Wheel Popover • 100 Formula (F001–F100) • Vocal 1 / Vocal 2 / Chorus</div>
       </div>
     </div>
     <div class="row">
@@ -149,44 +179,37 @@
       <div class="card-body">
         <div class="grid-2">
           <label>Judul Lagu <input id="track-title" type="text" /></label>
-          <div>
-            <label>BPM (Wheel)</label>
-            <div id="wheel-bpm" class="wheel-box compact"></div>
-          </div>
+          <label>BPM
+            <button type="button" id="pick-bpm" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+          </label>
           <div class="grid-2" style="gap:6px;">
-            <div>
-              <label>Key (Wheel)</label>
-              <div id="wheel-key" class="wheel-box compact"></div>
-            </div>
-            <div>
-              <label>Mode (Wheel)</label>
-              <div id="wheel-mode" class="wheel-box compact"></div>
-            </div>
+            <label>Key
+              <button type="button" id="pick-key" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+            </label>
+            <label>Mode
+              <button type="button" id="pick-mode" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+            </label>
           </div>
-          <div>
-            <label>Form (Wheel)</label>
-            <div id="wheel-form" class="wheel-box compact"></div>
-          </div>
+          <label>Form
+            <button type="button" id="pick-form" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+          </label>
         </div>
 
         <div class="dna-subbox">
           <div class="row" style="justify-content:space-between;">
-            <span class="badge">Vocal Cast (Wheel + Sinkron Blok)</span>
+            <span class="badge">Vocal Cast (Sinkron Blok)</span>
             <span class="mini-summary">Kontras rap vs belt/baritone</span>
           </div>
           <div class="grid-3">
-            <div>
-              <label>Vocal 1 (Verse / Rap Lead)</label>
-              <div id="wheel-v1" class="wheel-box compact"></div>
-            </div>
-            <div>
-              <label>Vocal 2 (Pre-Chorus / Bridge / Alt)</label>
-              <div id="wheel-v2" class="wheel-box compact"></div>
-            </div>
-            <div>
-              <label>Chorus Vocal (Hook / Anthem)</label>
-              <div id="wheel-vc" class="wheel-box compact"></div>
-            </div>
+            <label>Vocal 1 (Verse / Rap Lead)
+              <button type="button" id="pick-v1" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+            </label>
+            <label>Vocal 2 (Pre-Chorus / Bridge / Alt)
+              <button type="button" id="pick-v2" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+            </label>
+            <label>Chorus Vocal (Hook / Anthem)
+              <button type="button" id="pick-vc" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+            </label>
           </div>
         </div>
 
@@ -237,14 +260,13 @@
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>Style Presets (28 Bank — Wheel)</h2><span class="mini-summary" id="sum-style"></span></div>
+      <div class="card-head"><h2>Style Presets (28 Bank)</h2><span class="mini-summary" id="sum-style"></span></div>
       <div class="card-body">
         <div class="grid-2">
           <label>Filter Band <select id="style28-band"></select></label>
-          <div>
-            <label>Wheel 1 dari 28 Style</label>
-            <div id="wheel-style28" class="wheel-box compact"></div>
-          </div>
+          <label>Pilih 1 dari 28 Style
+            <button type="button" id="pick-style28" class="wheel-trigger"><span data-label></span><span class="arrow">▾</span></button>
+          </label>
         </div>
         <div class="row" style="margin-top:6px;">
           <button type="button" id="btn-apply-style28" class="ok">Pakai Style</button>
@@ -260,7 +282,7 @@
         <div class="card-head"><h2>Blocks (<span id="block-count">0</span>)</h2><span class="mini-summary" id="sum-blocks"></span></div>
         <div class="card-body">
           <div class="mini-summary" style="margin-bottom:8px;">
-            100 Formula = 10 Karakter (A–J) × 10 Varian (01–10). Klik tombol <b>Roll Formula</b> di tiap blok untuk membuka jendela wheel.
+            100 Formula = 10 Karakter (A–J) × 10 Varian (01–10). Klik kolom formula → roll 3 susun → klik pilihan untuk masuk &amp; menutup.
           </div>
           <div id="blocks-container"></div>
         </div>
@@ -289,7 +311,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v44_wheel100";
+    const STORAGE_KEY = "beatdrenaline_studio_v44_popover3";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const MODES = ["Minor","Major","Dorian","Phrygian","Mixolydian"];
     const BPMS = Array.from({ length: 141 }, (_, i) => 60 + i);
@@ -383,37 +405,97 @@
     function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
     function copyText(txt, msg) { navigator.clipboard?.writeText(txt).catch(() => {}); toast(msg || "Disalin"); }
 
-    function mountWheelPicker(el, items, activeValue, onChange) {
-      if (!el) return;
-      const H = 32;
-      el.innerHTML =
-        `<div class="wheel-pad"></div>` +
-        items.map(it => `<div class="wheel-item" data-val="${String(it.value).replace(/"/g,"&quot;")}" title="${String(it.label).replace(/"/g,"&quot;")}">${it.label}</div>`).join("") +
-        `<div class="wheel-pad"></div>`;
-      const nodes = [...el.querySelectorAll(".wheel-item")];
-      const startIdx = Math.max(0, items.findIndex(it => String(it.value) === String(activeValue)));
-      let currentVal = items[startIdx]?.value;
-      el.scrollTop = startIdx * H;
+    /* Popover 3 susun: klik buka -> roll highlight -> klik pilihan langsung masuk & tutup */
+    const wheelPopover = (() => {
+      const el = document.createElement("div");
+      el.className = "wheel-popover";
+      document.body.appendChild(el);
+      let activeCb = null, timer = null, anchorRef = null;
 
-      const paint = idx => nodes.forEach((n, i) => n.classList.toggle("active", i === idx));
-      paint(startIdx);
-
-      let timer;
-      el.onscroll = () => {
+      function close() {
         clearTimeout(timer);
-        timer = setTimeout(() => {
-          const idx = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollTop / H)));
-          paint(idx);
-          const chosen = items[idx];
-          if (chosen && String(chosen.value) !== String(currentVal)) {
-            currentVal = chosen.value;
-            onChange(chosen.value, chosen);
-          }
-        }, 90);
-      };
-      nodes.forEach((n, i) => {
-        n.onclick = () => el.scrollTo({ top: i * H, behavior: "smooth" });
+        el.onscroll = null;
+        el.classList.remove("open");
+        if (anchorRef) anchorRef.classList.remove("is-open");
+        activeCb = null;
+        anchorRef = null;
+      }
+
+      document.addEventListener("click", e => {
+        if (el.classList.contains("open") && !el.contains(e.target) && !e.target.closest(".wheel-trigger, [data-a='roll']")) {
+          close();
+        }
       });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+      window.addEventListener("scroll", () => { if (el.classList.contains("open")) positionToAnchor(); }, true);
+      window.addEventListener("resize", () => { if (el.classList.contains("open")) positionToAnchor(); });
+
+      function positionToAnchor() {
+        if (!anchorRef) return;
+        const r = anchorRef.getBoundingClientRect();
+        const w = Math.min(330, window.innerWidth - 20);
+        const left = Math.max(10, Math.min(r.left, window.innerWidth - w - 10));
+        const top = (r.bottom + 102 < window.innerHeight) ? r.bottom + 4 : Math.max(10, r.top - 100);
+        el.style.width = `${w}px`;
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+      }
+
+      function open(anchorBtn, items, activeValue, onPick) {
+        if (el.classList.contains("open") && anchorRef === anchorBtn) { close(); return; }
+        close();
+        const H = 32;
+        anchorRef = anchorBtn;
+        anchorRef.classList.add("is-open");
+        activeCb = onPick;
+
+        el.innerHTML =
+          `<div class="wheel-pad"></div>` +
+          items.map((it, i) => `<div class="wheel-item" data-idx="${i}" title="${String(it.label).replace(/"/g,"&quot;")}">${it.label}</div>`).join("") +
+          `<div class="wheel-pad"></div>`;
+
+        positionToAnchor();
+        el.classList.add("open");
+
+        const nodes = [...el.querySelectorAll(".wheel-item")];
+        const startIdx = Math.max(0, items.findIndex(it => String(it.value) === String(activeValue)));
+        el.scrollTop = startIdx * H;
+        const paint = i => nodes.forEach((n, idx) => n.classList.toggle("active", idx === i));
+        paint(startIdx);
+
+        el.onscroll = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const idx = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollTop / H)));
+            paint(idx);
+          }, 70);
+        };
+
+        nodes.forEach((n, i) => {
+          n.onclick = e => {
+            e.stopPropagation();
+            const chosen = items[i];
+            const cb = activeCb;
+            close();
+            if (chosen && cb) cb(chosen.value, chosen);
+          };
+        });
+      }
+      return { open, close };
+    })();
+
+    function bindTrigger(btn, getItems, getValue, onPick) {
+      const items = getItems();
+      const cur = items.find(it => String(it.value) === String(getValue())) || items[0];
+      const lbl = btn.querySelector("[data-label]");
+      if (lbl) lbl.textContent = cur ? cur.label : "";
+      btn.onclick = e => {
+        e.stopPropagation();
+        wheelPopover.open(btn, getItems(), getValue(), (val, chosen) => {
+          if (lbl) lbl.textContent = chosen.label;
+          onPick(val, chosen);
+        });
+      };
     }
 
     function romanToSemi(tok) {
@@ -457,7 +539,7 @@
       const defaultFormula = type === "Chorus" ? "F021" : (type === "Verse" && i === 3 ? "F078" : "F001");
       const f = findFormula(defaultFormula);
       return {
-        id: `${type}-${Date.now()}-${i}`, type, collapsed: false, lyricsLocked: false, rollerOpen: false,
+        id: `${type}-${Date.now()}-${i}`, type, collapsed: false, lyricsLocked: false,
         formulaId: f.id, syllPattern: f.arch, formulaVar: f.varCode,
         vocalRole: type === "Chorus" ? "Chorus" : (type === "Bridge" ? "Vocal 2" : "Vocal 1"),
         mood: type === "Chorus" ? "Aggressive" : "Raw",
@@ -516,6 +598,7 @@
     }
 
     function syncAll() {
+      wheelPopover.close();
       $("track-count").textContent = app.tracks.length;
       $("track-tabs").innerHTML = "";
       app.tracks.forEach((t, i) => {
@@ -528,11 +611,10 @@
 
       const vc = state.vocalCast || (state.vocalCast = { vocal1: VOCAL_OPTIONS[0], vocal2: VOCAL_OPTIONS[2], chorus: VOCAL_OPTIONS[3] });
 
-      // Wheels DNA & Vocal Cast
-      mountWheelPicker($("wheel-bpm"), BPMS.map(n => ({ value: n, label: `${n} BPM` })), state.bpm, v => { state.bpm = Number(v); save(); syncSummaryAndOutput(); });
-      mountWheelPicker($("wheel-key"), KEYS.map(k => ({ value: k, label: k })), state.key, v => { state.key = v; save(); syncAll(); });
-      mountWheelPicker($("wheel-mode"), MODES.map(m => ({ value: m, label: m })), state.mode, v => { state.mode = v; save(); syncSummaryAndOutput(); });
-      mountWheelPicker($("wheel-form"), FORM_DEFS.map(f => ({ value: f.code, label: `${f.code} (${f.seq.join("-")})` })), state.form, v => {
+      bindTrigger($("pick-bpm"), () => BPMS.map(n => ({ value: n, label: `${n} BPM` })), () => state.bpm, v => { state.bpm = Number(v); save(); syncSummaryAndOutput(); });
+      bindTrigger($("pick-key"), () => KEYS.map(k => ({ value: k, label: k })), () => state.key, v => { state.key = v; save(); syncAll(); });
+      bindTrigger($("pick-mode"), () => MODES.map(m => ({ value: m, label: m })), () => state.mode, v => { state.mode = v; save(); syncSummaryAndOutput(); });
+      bindTrigger($("pick-form"), () => FORM_DEFS.map(f => ({ value: f.code, label: `${f.code} (${f.seq.join("-")})` })), () => state.form, v => {
         pushUndo(`Form -> ${v}`);
         state.form = v;
         const pool = [...state.blocks];
@@ -543,10 +625,10 @@
         save(); syncAll();
       });
 
-      const vItems = VOCAL_OPTIONS.map(v => ({ value: v, label: v }));
-      mountWheelPicker($("wheel-v1"), vItems, vc.vocal1, v => { vc.vocal1 = v; save(); renderOutput(); });
-      mountWheelPicker($("wheel-v2"), vItems, vc.vocal2, v => { vc.vocal2 = v; save(); renderOutput(); });
-      mountWheelPicker($("wheel-vc"), vItems, vc.chorus, v => { vc.chorus = v; save(); renderOutput(); });
+      const vItems = () => VOCAL_OPTIONS.map(v => ({ value: v, label: v }));
+      bindTrigger($("pick-v1"), vItems, () => vc.vocal1, v => { vc.vocal1 = v; save(); renderOutput(); });
+      bindTrigger($("pick-v2"), vItems, () => vc.vocal2, v => { vc.vocal2 = v; save(); renderOutput(); });
+      bindTrigger($("pick-vc"), vItems, () => vc.chorus, v => { vc.chorus = v; save(); renderOutput(); });
 
       const recs = getChordRecommendations();
       if (!state.autoSelectedChords || !recs.some(r => r.chords === state.autoSelectedChords)) state.autoSelectedChords = recs[0]?.chords || "";
@@ -555,8 +637,9 @@
       const bands = [...new Set(STYLE_28_PRESETS.map(p => p.band))];
       const cur = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
       $("style28-band").innerHTML = `<option value="">Semua Band (28)</option>` + bands.map(b => `<option value="${b}" ${$("style28-band").value===b?"selected":""}>${b}</option>`).join("");
-      const list = $("style28-band").value ? STYLE_28_PRESETS.filter(p => p.band === $("style28-band").value) : STYLE_28_PRESETS;
-      mountWheelPicker($("wheel-style28"), list.map(p => ({ value: p.code, label: `[${p.code}] ${p.band} — ${p.name}` })), state.style28Code, v => {
+      const getStyleList = () => ($("style28-band").value ? STYLE_28_PRESETS.filter(p => p.band === $("style28-band").value) : STYLE_28_PRESETS)
+        .map(p => ({ value: p.code, label: `[${p.code}] ${p.band} — ${p.name}` }));
+      bindTrigger($("pick-style28"), getStyleList, () => state.style28Code, v => {
         state.style28Code = v;
         const p = STYLE_28_PRESETS.find(x => x.code === v);
         if (p) { state.bandId = p.bandId; state.mode = p.mode; }
@@ -576,8 +659,10 @@
       });
 
       $("block-count").textContent = state.blocks.length;
-      $("sum-blocks").textContent = `${state.form} • 100 Formula Wheel`;
+      $("sum-blocks").textContent = `${state.form} • 3-Row Popover`;
       const box = $("blocks-container"); box.innerHTML = "";
+      const formulaItems = FORMULAS_100.map(f => ({ value: f.id, label: `${f.id} • ${f.name} [${f.pattern.join("-")}]`, formula: f }));
+
       state.blocks.forEach((b, idx) => {
         const f = findFormula(b.formulaId);
         const el = document.createElement("div"); el.className = "block" + (b.collapsed ? " collapsed" : "");
@@ -597,9 +682,6 @@
               <button type="button" data-a="tog">${b.collapsed?"+":"−"}</button>
             </div>
           </div>
-          <div class="wheel-drawer${b.rollerOpen ? " open" : ""}" data-role="drawer">
-            <div class="wheel-box" data-role="f100-wheel"></div>
-          </div>
           <div class="block-body">
             <div class="grid-3">
               <input data-p="mood" value="${b.mood||""}" placeholder="Mood" />
@@ -614,29 +696,17 @@
           </div>`;
 
         const rollBtn = el.querySelector('[data-a="roll"]');
-        const drawer = el.querySelector('[data-role="drawer"]');
-        const wheelEl = el.querySelector('[data-role="f100-wheel"]');
-
-        rollBtn.onclick = () => {
-          b.rollerOpen = !b.rollerOpen;
-          drawer.classList.toggle("open", b.rollerOpen);
-          if (b.rollerOpen) {
-            mountWheelPicker(
-              wheelEl,
-              FORMULAS_100.map(x => ({ value: x.id, label: `${x.id} • ${x.name} [${x.pattern.join("-")}]` })),
-              b.formulaId || "F001",
-              val => {
-                const chosen = findFormula(val);
-                b.formulaId = chosen.id;
-                b.syllPattern = chosen.arch;
-                b.formulaVar = chosen.varCode;
-                rollBtn.textContent = `${chosen.id} • ${chosen.name} [${chosen.pattern.join("-")}] ▾`;
-                save();
-                renderOutput();
-              }
-            );
-          }
-          save();
+        rollBtn.onclick = e => {
+          e.stopPropagation();
+          wheelPopover.open(rollBtn, formulaItems, b.formulaId || "F001", (_val, chosen) => {
+            const picked = chosen.formula;
+            b.formulaId = picked.id;
+            b.syllPattern = picked.arch;
+            b.formulaVar = picked.varCode;
+            rollBtn.textContent = `${picked.id} • ${picked.name} [${picked.pattern.join("-")}] ▾`;
+            save();
+            renderOutput();
+          });
         };
 
         el.querySelector('[data-p="role"]').onchange = e => { b.vocalRole = e.target.value; save(); renderOutput(); };
