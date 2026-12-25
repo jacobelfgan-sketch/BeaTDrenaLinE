@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE Studio v4.3 (#4.3) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.5 (#4.5) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -125,7 +125,7 @@
     .bpm-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text); }
     textarea { resize: vertical; min-height: 84px; }
     textarea.tag-field { min-height: 52px; line-height: 1.35; overflow-wrap: anywhere; }
-    #style-prompt { min-height: 132px; }
+    #style-prompt { min-height: 160px; font-size: 14px; line-height: 1.45; }
     #out-style { min-height: 145px; font-size: 15px; line-height: 1.5; }
     #out-lyrics { min-height: 440px; font-size: 15px; line-height: 1.55; }
 
@@ -153,6 +153,28 @@
     .dna-subbody { display: grid; gap: 7px; }
     .vocal-sync-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
     .loop-grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+
+    .band-styles-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--p-sky-bd);
+      border-radius: 9px;
+      gap: 7px;
+    }
+    .band-styles-panel.open { display: grid; }
+    .band-style-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: grid;
+      gap: 4px;
+    }
+    .band-style-item.active { border-color: var(--p-sky-bd); box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.35); }
+    .band-style-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .band-style-desc { font-size: 12px; color: #cbd5e1; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--p-neutral-bd); background: var(--p-neutral-bg); color: var(--p-neutral-tx); font-size: 11.5px; cursor: pointer; font-weight: 700; }
@@ -219,9 +241,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.3</span> <span class="ver-pill">#4.3</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.5</span> <span class="ver-pill">#4.5</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Update #4.3 • 8 Chord Dropdown • 6 Style/Band + DeLzy Receipt 01 • Preset &amp; Vocal Fix</div>
+        <div class="brand-sub">Update #4.5 • AUTO vs HYBRID Split • Full Korn, P.O.D. &amp; SOAD Styles</div>
       </div>
     </div>
     <div class="row">
@@ -300,7 +322,6 @@
             <select id="track-band"></select>
           </label>
           <button type="button" id="btn-apply-band" class="ok" style="align-self:flex-end;">AI Style + Drum</button>
-          <button type="button" id="btn-lock-receipt01" class="butter" style="align-self:flex-end;">Lock Receipt 01</button>
         </div>
 
         <div class="row" style="margin-top:8px;">
@@ -353,7 +374,7 @@
                   <option value="AUTO">AUTO (Ikut Form/DNA)</option>
                   <option value="MANUAL">MANUAL (Pilih A–J)</option>
                   <option value="RANDOM">RANDOM (A–J)</option>
-                  <option value="HYBRID">HYBRID (Auto + Edit)</option>
+                  <option value="HYBRID">HYBRID (Auto + Blok/Lift)</option>
                   <option value="CUSTOM">CUSTOM (Manual Blok)</option>
                   <option value="LOCK">LOCK (Kunci Pola)</option>
                 </select>
@@ -535,7 +556,7 @@
     <section class="card" id="sec-style">
       <div class="card-head">
         <div class="row">
-          <h2>Style Presets (6+ / Band • DeLzy Receipt 01) &amp; Custom Vocal</h2>
+          <h2>Style Presets (Full Prompt • DeLzy Receipt 01) &amp; Custom Vocal</h2>
           <span class="mini-summary" id="sum-style"></span>
         </div>
         <div class="row"><button type="button" class="btn-mini" data-sec-toggle="style" title="Minimize/Expand">−</button></div>
@@ -547,8 +568,10 @@
         </div>
         <div class="row" style="margin-top:6px;">
           <button type="button" id="btn-apply-style28" class="ok">Pakai Style</button>
-          <button type="button" id="btn-pick-delzy01" class="butter">Pilih DeLzy Receipt 01</button>
+          <button type="button" id="btn-show-band-styles" class="butter">Tampilkan Semua Style Band</button>
         </div>
+        <div id="band-styles-panel" class="band-styles-panel"></div>
+
         <div class="grid-2" style="margin-top:8px;">
           <label>Nama Preset Style <input id="preset-name" type="text" placeholder="Nama preset..." /></label>
           <label>Custom Vocal (Tambah / Hapus)
@@ -559,7 +582,7 @@
             </div>
           </label>
         </div>
-        <label style="margin-top:6px;">Style Prompt <textarea id="style-prompt" rows="6"></textarea></label>
+        <label style="margin-top:6px;">Style Prompt (Lengkap — Tidak Diringkas) <textarea id="style-prompt" rows="7"></textarea></label>
         <div class="row" style="margin-top:6px;">
           <button type="button" id="btn-new-preset" class="lavender">+ Preset Style</button>
           <button type="button" id="btn-save-preset" class="ok">Simpan Baru</button>
@@ -646,9 +669,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.3";
-    const STUDIO_BUILD_NO = "#4.3";
-    const STORAGE_KEY = "beatdrenaline_studio_v43_clean";
+    const STUDIO_VERSION = "v4.5";
+    const STUDIO_BUILD_NO = "#4.5";
+    const STORAGE_KEY = "beatdrenaline_studio_v45_clean";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
     const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
@@ -746,41 +769,57 @@
       { key: "slot2", label: "Slot 2 — Arp Bridge", cue: "arpeggio tension swell, sub-heavy low-end, deep sub bass" }
     ];
 
-    // 6+ preset per band + DeLzy Receipt 01
+    // Full style prompts (6 per band including Korn, P.O.D., System of a Down + DeLzy Receipt 01)
     const STYLE_28_PRESETS = [
       { code: "00", band: "DeLzy", name: "Receipt 01 Locked", style: RECEIPT_01_LOCKED.style },
       { code: "01", band: "Linkin Park", name: "Electronic Groove Nu Metal", style: RECEIPT_01_LOCKED.style },
-      { code: "02", band: "Linkin Park", name: "Hybrid Rap-Rock Hook", style: "Rap-Rock, Nu-Metal, sharp DJ scratches, punchy rap flow, soaring chorus." },
-      { code: "03", band: "Linkin Park", name: "Digital Synth Breakdown", style: "Electronic Nu-Metal, industrial pulse, heavy drop riffs, half-time breakdown." },
-      { code: "04", band: "Linkin Park", name: "Dual Vocal Contrast", style: "Nu-Metal, aggressive rap verse, melodic baritone hook, tight drums." },
-      { code: "05", band: "Linkin Park", name: "Arena Closure Riff", style: "Anthemic Nu-Metal, wide guitars, sub bass, hard stop ending." },
-      { code: "06", band: "Linkin Park", name: "Staccato Groove Cut", style: "Nu-Metal, stop-start riffs, dry snare, tight bass pocket." },
+      { code: "02", band: "Linkin Park", name: "Hybrid Rap-Rock Hook", style: "Rap-Rock, Nu-Metal, heavy syncopated drop-tuned guitar riffs, sharp instrumental DJ scratches, punchy rhythmic rap flow, soaring melodic shout chorus, tight sub bass." },
+      { code: "03", band: "Linkin Park", name: "Digital Synth Breakdown", style: "Electronic Nu-Metal, filtered synth pulse, heavy drop riffs, booming acoustic kick and snare, explosive half-time breakdown, crisp modern production." },
+      { code: "04", band: "Linkin Park", name: "Dual Vocal Contrast", style: "Modern Nu-Metal, aggressive rhythmic rap verses, expressive male baritone chorus belt, gang vocal chants, palm-muted groove riffs, tight low-end." },
+      { code: "05", band: "Linkin Park", name: "Arena Closure Riff", style: "Anthemic Nu-Metal, wide distorted guitars, deep tight bass, punchy drums, addictive repetitive vocal hook, dramatic hard stop ending." },
+      { code: "06", band: "Linkin Park", name: "Staccato Groove Cut", style: "Nu-Metal, stop-start syncopated riffs, dry snare pocket, tight bass locking with kick, clean arpeggio accents, sharp dynamic transitions." },
 
-      { code: "07", band: "Limp Bizkit", name: "Funk Groove Nu Metal", style: "Funk Nu Metal, Rap Metal, heavy syncopated drop-tuned riffs, bouncy bass groove." },
-      { code: "08", band: "Limp Bizkit", name: "Turntable Bounce", style: "Nu-Metal, instrumental DJ scratches, swaggering rap pocket, heavy kick." },
-      { code: "09", band: "Limp Bizkit", name: "Swag Riff Lock", style: "Groove Rap-Metal, palm-muted chugs, booming snare, crowd chant." },
-      { code: "10", band: "Limp Bizkit", name: "Slap Bass Impact", style: "Funk Metal, aggressive bassline, tight groove, half-time drop." },
-      { code: "11", band: "Limp Bizkit", name: "Hip-Hop Pocket Rock", style: "Rap-Metal, hip-hop percussion, dry vocal delivery, wide chorus." },
-      { code: "12", band: "Limp Bizkit", name: "Mosh Pit Bounce", style: "Nu-Metal, bouncy power chords, explosive gang vocals." },
+      { code: "07", band: "Limp Bizkit", name: "Funk Groove Nu Metal", style: "Funk Nu Metal, Rap Metal, heavy syncopated drop-tuned distorted guitar riffs, bouncy hip-hop bass groove, punchy drums, instrumental DJ scratches." },
+      { code: "08", band: "Limp Bizkit", name: "Turntable Bounce", style: "Nu-Metal, instrumental DJ turntable scratches, swaggering baritone rap pocket, heavy kick and snare, groovy percussion, wide chorus." },
+      { code: "09", band: "Limp Bizkit", name: "Swag Riff Lock", style: "Groove Rap-Metal, palm-muted chugs, bouncy power chord slides, booming snare, repetitive gang vocal chants, tight low-end." },
+      { code: "10", band: "Limp Bizkit", name: "Slap Bass Impact", style: "Funk Metal, aggressive driving bassline, tight groove pocket, heavy syncopated riffs, explosive half-time drop, punchy drums." },
+      { code: "11", band: "Limp Bizkit", name: "Hip-Hop Pocket Rock", style: "Rap-Metal, groovy hip-hop percussion, dry expressive rap delivery, heavy drop-tuned guitars, anthemic chorus hook, polished mix." },
+      { code: "12", band: "Limp Bizkit", name: "Mosh Pit Bounce", style: "Nu-Metal, bouncy drop-tuned power chords, explosive gang vocals, punchy acoustic drums, deep tight bass, high-energy transitions." },
 
-      { code: "13", band: "Creed", name: "Melodic Groove Post Grunge", style: "Post Grunge, Alternative Hard Rock, clean add9 arpeggios, soaring baritone belt." },
-      { code: "14", band: "Creed", name: "Stadium Anthem Lift", style: "Anthemic Post-Grunge, big snare, ringing open chords, emotional climax." },
-      { code: "15", band: "Creed", name: "Baritone Verse Pulse", style: "Post-Grunge, warm baritone resonance, steady groove, clean guitar." },
-      { code: "16", band: "Creed", name: "Wide Chorus Swell", style: "Alternative Rock, soaring chorus hook, tight bass, no vocal runs." },
-      { code: "17", band: "Creed", name: "Dark Arpeggio Intro", style: "Moody Post-Grunge, clean minor arpeggios, heavy entry." },
-      { code: "18", band: "Creed", name: "Final Chord Fade", style: "Post-Grunge, dramatic dynamic arc, resonant final hit." },
+      { code: "13", band: "Creed", name: "Melodic Groove Post Grunge", style: "Post Grunge, Alternative Hard Rock, clean add9 arpeggio guitar accents, warm soaring baritone belt, punchy drums, deep tight bass, no vocal runs." },
+      { code: "14", band: "Creed", name: "Stadium Anthem Lift", style: "Anthemic Post-Grunge, big arena snare, ringing open power chords, expressive male baritone vocals, emotional climax, wide stereo." },
+      { code: "15", band: "Creed", name: "Baritone Verse Pulse", style: "Post-Grunge, warm baritone chest resonance, steady groove pocket, clean guitar accents, controlled overdrive chorus, no melisma." },
+      { code: "16", band: "Creed", name: "Wide Chorus Swell", style: "Alternative Hard Rock, soaring melodic chorus hook, tight bass, punchy kick and snare, minimal vibrato, no vocal runs." },
+      { code: "17", band: "Creed", name: "Dark Arpeggio Intro", style: "Moody Post-Grunge, clean minor arpeggio intro, heavy drop-tuned guitar entry, expressive baritone phrasing, dramatic dynamics." },
+      { code: "18", band: "Creed", name: "Final Chord Fade", style: "Post-Grunge, dramatic dynamic arc, heavy riff support, soaring baritone hook, resonant final chord stop." },
 
-      { code: "19", band: "Alter Bridge", name: "Technical Groove Hard Rock", style: "Technical Alternative Metal, heavy drop-tuned riffs, tight drums." },
-      { code: "20", band: "Alter Bridge", name: "Double-Kick Lift", style: "Alternative Metal, punchy double-kick, melodic chorus hook." },
-      { code: "21", band: "Alter Bridge", name: "Riff Tension Build", style: "Hard Rock, syncopated guitar riff, rising bridge, soaring belt." },
-      { code: "22", band: "Alter Bridge", name: "Modern Heavy Pocket", style: "Modern Alternative Metal, crisp snare, deep bass, clean accents." },
-      { code: "23", band: "Alter Bridge", name: "Octave Lead Anthem", style: "Alternative Hard Rock, octave guitar hooks, strong chorus." },
-      { code: "24", band: "Alter Bridge", name: "Breakdown Impact", style: "Heavy Alternative Metal, half-time breakdown, sharp cutoff." },
+      { code: "19", band: "Alter Bridge", name: "Technical Groove Hard Rock", style: "Technical Alternative Metal, heavy syncopated drop-tuned riffs, tight acoustic drums, deep bass, soaring chorus hook, polished modern mix." },
+      { code: "20", band: "Alter Bridge", name: "Double-Kick Lift", style: "Alternative Metal, punchy double-kick drum lift, driving overdrive riffs, melodic baritone belt, tight low-end, no vocal runs." },
+      { code: "21", band: "Alter Bridge", name: "Riff Tension Build", style: "Hard Rock, syncopated guitar riff tension, rising bridge swell, explosive chorus release, crisp snare, deep bass." },
+      { code: "22", band: "Alter Bridge", name: "Modern Heavy Pocket", style: "Modern Alternative Metal, crisp snare, deep tight bass, palm-muted rhythmic riffs, clean arpeggio accents, strong hook." },
+      { code: "23", band: "Alter Bridge", name: "Octave Lead Anthem", style: "Alternative Hard Rock, catchy octave guitar hooks, powerful kick and snare, soaring shout chorus, gang vocal accents." },
+      { code: "24", band: "Alter Bridge", name: "Breakdown Impact", style: "Heavy Alternative Metal, explosive half-time breakdown, drop-tuned chugs, tight drum pocket, sharp final cutoff." },
 
-      { code: "25", band: "Korn", name: "Dark Groove Nu Metal", style: "Dark Nu Metal, low-tuned chugs, syncopated bass, industrial tension." },
-      { code: "26", band: "Korn", name: "Sub-Bass Dread", style: "Nu-Metal, sub-heavy low-end, eerie guitar harmonics, tight groove." },
-      { code: "27", band: "Korn", name: "Stop-Start Chug", style: "Dark Groove Metal, stop-start riffs, heavy snare impact." },
-      { code: "28", band: "Korn", name: "Raw Tension Riff", style: "Nu-Metal, tense verse build, explosive chorus release." }
+      { code: "25", band: "Korn", name: "Dark Groove Nu Metal", style: "Dark Nu Metal, low-tuned heavy chugs, syncopated bass groove, industrial tension, punchy drums, gritty expressive vocals." },
+      { code: "26", band: "Korn", name: "Sub-Bass Dread", style: "Nu-Metal, sub-heavy low-end, eerie guitar harmonics, deep tight bass, booming snare, dark half-time breakdown." },
+      { code: "27", band: "Korn", name: "Stop-Start Chug", style: "Dark Groove Metal, stop-start drop-tuned riffs, heavy snare impact, tight hip-hop percussion, gang vocal chants." },
+      { code: "28", band: "Korn", name: "Raw Tension Riff", style: "Nu-Metal, tense verse build, heavy palm-muted chugs, explosive chorus release, deep sub bass, modern production." },
+      { code: "29", band: "Korn", name: "Dissonant Groove Lock", style: "Dark Nu-Metal, dissonant low-tuned riffs locked with kick, gritty baritone delivery, raw dynamic transitions." },
+      { code: "30", band: "Korn", name: "Abyssal Closure", style: "Heavy Nu-Metal, crushing low-end riff, half-time impact drop, dramatic silence gap, hard stop ending." },
+
+      { code: "31", band: "P.O.D.", name: "Offbeat Groove Nu Metal", style: "Rap-Metal, Anthemic Nu-Metal, upbeat reggae-skank guitar accents, heavy drop-tuned power chords, punchy kick and snare, uplifting chorus." },
+      { code: "32", band: "P.O.D.", name: "Youth Anthem Bounce", style: "Nu-Metal, bouncy groove pocket, crisp snare, addictive vocal hook, gang vocal chants, tight low-end bass." },
+      { code: "33", band: "P.O.D.", name: "Skank Riff Impact", style: "Groove Rap-Rock, syncopated offbeat chugs, booming acoustic drums, dynamic verse-to-chorus lift, clean production." },
+      { code: "34", band: "P.O.D.", name: "Baritone Chant Hook", style: "Alternative Nu-Metal, expressive male vocal phrasing, repetitive stadium chant, deep tight bass, no vocal runs." },
+      { code: "35", band: "P.O.D.", name: "Sun-Scorched Breakdown", style: "Heavy Rap-Metal, percussive drum build, explosive half-time drop, tight guitar lock, sharp cutoff." },
+      { code: "36", band: "P.O.D.", name: "Unity Closure", style: "Anthemic Nu-Metal, wide chorus lift, heavy riff support, soaring hook repetition, hard stop ending." },
+
+      { code: "37", band: "System of a Down", name: "Punchy Riff Anthem", style: "Alternative Metal, Nu-Metal, tight down-tuned riffs, stop-start dynamics, dual-vocal contrast, driving snare fills, locked groove." },
+      { code: "38", band: "System of a Down", name: "Staccato Frenzy", style: "Experimental Nu-Metal, rapid syncopated guitar stabs, sharp vocal cadence, explosive chorus release, tight bass." },
+      { code: "39", band: "System of a Down", name: "Armenian Folk Tension", style: "Alternative Metal, exotic minor riff motifs, dramatic dynamic shifts, booming kick and snare, raw hook belt." },
+      { code: "40", band: "System of a Down", name: "Dual Vocal Contrast", style: "Nu-Metal, aggressive rhythmic verses paired with soaring melodic chorus, gang vocal shouts, crisp modern mix." },
+      { code: "41", band: "System of a Down", name: "Whiplash Breakdown", style: "Heavy Alternative Metal, sudden tempo/groove cuts, crushing chugs, tight drum fills, high-impact transitions." },
+      { code: "42", band: "System of a Down", name: "Cathedral Hard Stop", style: "Alternative Metal, towering riff climax, tense silence gap, final unison chord impact." }
     ];
 
     const BANDS_7_PRESET = {
@@ -1026,7 +1065,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v42_clean");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v44_clean") || localStorage.getItem("beatdrenaline_studio_v43_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1049,6 +1088,7 @@
     let state = loadState();
     let isSyncing = false;
     let selectedStyle28Band = "";
+    let showAllBandStyles = false;
     const undoStack = [];
     const MAX_UNDO = 20;
 
@@ -1057,20 +1097,45 @@
       if (sec === "Solo" && !state.syllState.overridePattern) return { mode: "instrumental", letter: "A", targets: [0] };
       const pool = SYLLABLE_PATTERNS_100[sec] || SYLLABLE_PATTERNS_100.Verse;
       const ss = normalizeSyllState(state.syllState);
-      let letter = FORMULA_LETTERS.includes(block.syllPattern) ? block.syllPattern : (ss.letter || "A");
-      if (ss.mode === "LOCK") letter = FORMULA_LETTERS.includes(block.syllPattern) ? block.syllPattern : (ss.letter || "A");
-      else if (ss.mode === "RANDOM") letter = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)];
-      else if (ss.mode === "MANUAL" || ss.overridePattern) letter = ss.letter || "A";
-      else if (ss.mode === "AUTO" || ss.mode === "HYBRID") {
-        if (sec === "Chorus") letter = formCode.includes("S") ? "D" : "C";
-        else if (sec === "Verse") letter = (state.autoMood === "Aggressive") ? "H" : "E";
-        else if (sec === "Breakdown") letter = "H";
-        else if (sec === "Pre-Chorus") letter = "G";
-        else letter = "A";
-      }
-      const rawTargets = pool[letter] || pool.A;
+      const blockLetter = FORMULA_LETTERS.includes(block.syllPattern) ? block.syllPattern : "A";
       const vMod = VOCAL_MODIFIERS[block.vocal] ?? 1.0;
-      const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(20, Math.round(n * (ss.mode === "AUTO" ? Math.min(1.2, Math.max(0.75, vMod)) : 1)))));
+
+      if (ss.mode === "LOCK") {
+        const letter = blockLetter || ss.letter || "A";
+        return { mode: "lyric", letter, targets: [...(pool[letter] || pool.A)] };
+      }
+      if (ss.mode === "RANDOM") {
+        const letter = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)];
+        return { mode: "lyric", letter, targets: [...(pool[letter] || pool.A)] };
+      }
+      if (ss.mode === "CUSTOM") {
+        const letter = blockLetter;
+        return { mode: "lyric", letter, targets: [...(pool[letter] || pool.A)] };
+      }
+      if (ss.mode === "MANUAL" || ss.overridePattern) {
+        const letter = ss.letter || "A";
+        return { mode: "lyric", letter, targets: [...(pool[letter] || pool.A)] };
+      }
+      if (ss.mode === "HYBRID") {
+        const autoBase = sec === "Chorus" ? (formCode.includes("S") ? "D" : "C")
+          : sec === "Verse" ? ((state.autoMood === "Aggressive") ? "H" : "E")
+          : sec === "Breakdown" ? "H"
+          : sec === "Pre-Chorus" ? "G" : "A";
+        const letter = blockLetter !== "A" ? blockLetter : autoBase;
+        const lift = (state.take === "B" && (sec === "Chorus" || sec === "Breakdown")) ? 1 : 0;
+        const rawTargets = pool[letter] || pool.A;
+        const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(20, n + lift)));
+        return { mode: "lyric", letter, targets };
+      }
+
+      // AUTO (default): strict Form/Mood/Vocal-driven targets
+      const letter = sec === "Chorus" ? (formCode.includes("S") ? "D" : "C")
+        : sec === "Verse" ? ((state.autoMood === "Aggressive") ? "H" : "E")
+        : sec === "Breakdown" ? "H"
+        : sec === "Pre-Chorus" ? "G" : "A";
+      const rawTargets = pool[letter] || pool.A;
+      const factor = Math.min(1.2, Math.max(0.75, vMod));
+      const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(20, Math.round(n * factor))));
       return { mode: "lyric", letter, targets };
     }
 
@@ -1122,8 +1187,6 @@
       const m = buildSyllableMetricsText(firstBlock);
       $("syll-metrics-summary").textContent = `D=${m.density} • T=${m.duration}s • ${m.sps} syl/s`;
       $("syl-snippet-preview").textContent = buildSyllablePromptSnippet();
-      $("btn-lock-receipt01").classList.toggle("active", ss.lockReceipt01);
-      $("btn-lock-receipt01").textContent = ss.lockReceipt01 ? "Receipt 01: LOCKED" : "Lock Receipt 01";
     }
 
     function renderScorecardUI() {
@@ -1254,13 +1317,49 @@
 
     function renderFormOptions() { $("track-form").innerHTML = FORM_DEFS.map(f => `<option value="${f.code}" ${state.form === f.code ? "selected" : ""}>${f.code} (${f.seq.join("-")})</option>`).join(""); }
     function renderBandOptions() { $("track-band").innerHTML = `<option value="">— Pilih 7 Band —</option>` + BANDS_7_PRESET.presets.map(p => `<option value="${p.id}" ${state.bandId === p.id ? "selected" : ""}>${p.band} (${p.name})</option>`).join(""); }
+
+    function renderBandStylesPanel() {
+      const panel = $("band-styles-panel");
+      if (!panel) return;
+      panel.classList.toggle("open", showAllBandStyles);
+      const btn = $("btn-show-band-styles");
+      if (btn) btn.classList.toggle("active", showAllBandStyles);
+      if (!showAllBandStyles) { panel.innerHTML = ""; return; }
+
+      const list = selectedStyle28Band
+        ? STYLE_28_PRESETS.filter(p => p.band === selectedStyle28Band)
+        : STYLE_28_PRESETS;
+      const heading = selectedStyle28Band ? `Semua Style ${selectedStyle28Band} (${list.length})` : `Semua Style (${list.length})`;
+
+      panel.innerHTML = `
+        <div class="row" style="justify-content:space-between;">
+          <strong>${heading}</strong>
+          <button type="button" id="btn-close-band-styles" style="padding:2px 8px; font-size:11px;">Tutup</button>
+        </div>
+      ` + list.map(p => `
+        <div class="band-style-item ${state.style28Code === p.code ? "active" : ""}">
+          <div class="band-style-top">
+            <strong>[${p.code}] ${p.band} — ${p.name}</strong>
+            <button type="button" class="ok" data-pick-style="${p.code}" style="padding:3px 9px; font-size:11px;">Pakai</button>
+          </div>
+          <div class="band-style-desc">${p.style}</div>
+        </div>
+      `).join("");
+
+      $("btn-close-band-styles")?.addEventListener("click", () => { showAllBandStyles = false; renderBandStylesPanel(); });
+      panel.querySelectorAll("[data-pick-style]").forEach(b => {
+        b.onclick = () => applyStyle28Preset(b.dataset.pickStyle);
+      });
+    }
+
     function renderStyle28Controls() {
       const bands = [...new Set(STYLE_28_PRESETS.map(p => p.band))];
       const curItem = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
       if (!selectedStyle28Band) selectedStyle28Band = curItem.band;
-      $("style28-band").innerHTML = `<option value="">Semua Band (29)</option>` + bands.map(b => `<option value="${b}" ${selectedStyle28Band === b ? "selected" : ""}>${b}</option>`).join("");
+      $("style28-band").innerHTML = `<option value="">Semua Band (${STYLE_28_PRESETS.length})</option>` + bands.map(b => `<option value="${b}" ${selectedStyle28Band === b ? "selected" : ""}>${b}</option>`).join("");
       const filtered = selectedStyle28Band ? STYLE_28_PRESETS.filter(p => p.band === selectedStyle28Band) : STYLE_28_PRESETS;
       $("style28-select").innerHTML = filtered.map(p => `<option value="${p.code}" ${state.style28Code === p.code ? "selected" : ""}>[${p.code}] ${p.band} — ${p.name}</option>`).join("");
+      renderBandStylesPanel();
     }
 
     function cleanStyleText(rawStyle) {
@@ -1276,7 +1375,9 @@
         state.syllState.lockReceipt01 = true;
         state.activePresetId = "receipt-01";
         state.stylePrompt = RECEIPT_01_LOCKED.style;
-      } else if (!state.syllState.lockReceipt01) {
+      } else {
+        state.syllState.lockReceipt01 = false;
+        state.activePresetId = "";
         state.stylePrompt = item.style;
       }
       pushPatchLog("STYLE", item.band, `[${item.code}] ${item.name}`);
@@ -1340,7 +1441,6 @@
     function syncLangUI() { ["auto","id","en"].forEach(m => $(`lang-${m}`)?.classList.toggle("active", (state.autoLang || "auto") === m)); }
     function shiftChordText(text, semi) { return String(text || "").replace(/\b([A-G][#b]?)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?\b/g, (_, r, s = "") => { const i = KEYS.indexOf(r); return i === -1 ? r + s : KEYS[(i + semi + 120) % 12] + s; }); }
 
-    // 8 rekomendasi chord dengan nama karakter chord
     function getAll8ChordSlots(root, mode, mood, autoVar, bars, rot, seed) {
       const effVar = (state.syllState.antiSus4 && autoVar === "sus4") ? "5" : (autoVar && autoVar !== "auto" ? autoVar : "5");
       const recBars = getEffectiveRecBars();
@@ -1440,8 +1540,12 @@
         const chip = document.createElement("button"); chip.type = "button"; chip.className = "chip" + (state.activePresetId === p.id ? " active" : "");
         chip.textContent = "★ " + p.name;
         chip.onclick = () => {
-          if (state.syllState.lockReceipt01 && p.id !== "receipt-01") return toastMsg("Receipt 01 terkunci — matikan Lock Receipt 01 untuk ganti");
-          state.activePresetId = p.id; state.stylePrompt = p.style; $("preset-name").value = p.name; $("style-prompt").value = p.style; save(); renderOutput();
+          state.activePresetId = p.id;
+          state.syllState.lockReceipt01 = p.id === "receipt-01";
+          state.stylePrompt = p.style;
+          $("preset-name").value = p.name;
+          $("style-prompt").value = p.style;
+          save(); renderSyllableEngineUI(); renderPresets(); renderOutput();
         };
         box.appendChild(chip);
       });
@@ -1564,15 +1668,18 @@
       renderFormOptions(); renderBandOptions(); renderStyle28Controls();
       const activePreset = state.customPresets.find(p => p.id === state.activePresetId);
       if (activePreset) $("preset-name").value = activePreset.name;
-      $("style-prompt").value = state.syllState.lockReceipt01 ? RECEIPT_01_LOCKED.style : state.stylePrompt;
+      $("style-prompt").value = state.syllState.lockReceipt01 ? RECEIPT_01_LOCKED.style : (state.stylePrompt ?? "");
       $("take-a").classList.toggle("active", state.take === "A"); $("take-b").classList.toggle("active", state.take === "B");
       applySectionCollapseUI(); renderSyllableEngineUI(); renderAutoMoodPanel(); renderTracks(); renderPresets(); renderBlocks(); renderOutput(); renderLogs(); updateSummaries();
       isSyncing = false;
     }
 
-    // Syllable Engine & Receipt 01 events
-    $("btn-lock-receipt01").onclick = () => { state.syllState.lockReceipt01 = !state.syllState.lockReceipt01; if (state.syllState.lockReceipt01) { state.stylePrompt = RECEIPT_01_LOCKED.style; state.activePresetId = "receipt-01"; } save(); syncUI(); };
-    $("toggle-lock-receipt").onchange = e => { state.syllState.lockReceipt01 = e.target.checked; if (e.target.checked) { state.stylePrompt = RECEIPT_01_LOCKED.style; state.activePresetId = "receipt-01"; } save(); syncUI(); };
+    // Syllable Engine & Receipt 01 events (single checkbox)
+    $("toggle-lock-receipt").onchange = e => {
+      state.syllState.lockReceipt01 = e.target.checked;
+      if (e.target.checked) { state.stylePrompt = RECEIPT_01_LOCKED.style; state.activePresetId = "receipt-01"; }
+      save(); syncUI();
+    };
     $("toggle-exclude-antiflat").onchange = e => { state.syllState.excludeAntiFlat = e.target.checked; save(); renderOutput(); };
     $("toggle-anti-sus4").onchange = e => { state.syllState.antiSus4 = e.target.checked; save(); renderAutoMoodPanel(); };
     $("toggle-strip-helper").onchange = e => { state.syllState.stripHelperTags = e.target.checked; save(); renderOutput(); };
@@ -1628,7 +1735,7 @@
     $("style28-band").onchange = e => { selectedStyle28Band = e.target.value; renderStyle28Controls(); };
     $("style28-select").onchange = e => { state.style28Code = e.target.value; save(); };
     $("btn-apply-style28").onclick = () => applyStyle28Preset($("style28-select").value);
-    $("btn-pick-delzy01").onclick = () => applyStyle28Preset("00");
+    $("btn-show-band-styles").onclick = () => { showAllBandStyles = !showAllBandStyles; renderBandStylesPanel(); };
     $("btn-clear-log").onclick = () => { state.patchLogs = []; save(); renderLogs(); };
     document.addEventListener("click", (e) => { if (!e.target.closest(".tag-picker") && !e.target.closest(".tag-field")) document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open")); });
 
@@ -1667,11 +1774,20 @@
     $("btn-close-paste-ai").onclick = () => $("paste-ai-panel").style.display = "none";
     $("btn-apply-paste-ai").onclick = () => { const raw = ($("paste-ai-input").value || "").trim(); if (!raw) return; pushUndo("Paste AI"); const clean = state.syllState.stripHelperTags ? stripHelperTags(raw) : raw; if (state.blocks[0] && !state.blocks[0].lyricsLocked) state.blocks[0].lyrics = clean; $("paste-ai-panel").style.display = "none"; save(); renderBlocks(); renderOutput(); };
 
-    // Style & Custom Vocal CRUD (fixed)
-    $("style-prompt").oninput = e => { if (!isSyncing && !state.syllState.lockReceipt01) { state.stylePrompt = e.target.value; save(); renderOutput(); } };
+    // Style & Custom Vocal CRUD
+    $("style-prompt").oninput = e => {
+      if (isSyncing) return;
+      state.stylePrompt = e.target.value;
+      if (state.syllState.lockReceipt01 && state.stylePrompt !== RECEIPT_01_LOCKED.style) {
+        state.syllState.lockReceipt01 = false;
+        renderSyllableEngineUI();
+      }
+      save(); renderOutput();
+    };
     $("btn-new-preset").onclick = () => {
-      if (state.syllState.lockReceipt01) { state.syllState.lockReceipt01 = false; toastMsg("Lock Receipt 01 dimatikan untuk preset baru"); }
-      state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; $("preset-name").focus(); renderPresets();
+      state.syllState.lockReceipt01 = false;
+      state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; $("preset-name").focus();
+      renderSyllableEngineUI(); renderPresets();
     };
     $("btn-save-preset").onclick = () => {
       const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`;
@@ -1689,7 +1805,6 @@
       if (!style) return toastMsg("Style Prompt kosong");
       const idx = state.customPresets.findIndex(p => p.id === state.activePresetId);
       if (idx === -1) return toastMsg("Pilih preset dulu atau klik Simpan Baru");
-      if (state.customPresets[idx].id === "receipt-01" && state.syllState.lockReceipt01) return toastMsg("Receipt 01 terkunci");
       pushUndo("Update Preset");
       if (name) state.customPresets[idx].name = name;
       state.customPresets[idx].style = style; state.stylePrompt = style;
@@ -1735,11 +1850,26 @@
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe(stripHelperTags($("out-lyrics").value), "Lyrics bersih disalin");
 
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "beatdrenaline-v4.3.json"; a.click(); };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "beatdrenaline-v4.5.json"; a.click(); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
-      try { const data = JSON.parse(await file.text()); state = { ...defaultState(), ...data }; save(); syncUI(); toastMsg("JSON di-import"); } catch { toastMsg("JSON tidak valid"); }
+      try {
+        const data = JSON.parse(await file.text());
+        const base = defaultState();
+        const rawTracks = Array.isArray(data.tracks) && data.tracks.length ? data.tracks.map(t => snapshotTrack(t)) : [snapshotTrack({ ...base, ...data })];
+        const activeTrack = rawTracks.find(t => t.id === data.activeTrackId) || rawTracks[0];
+        state = {
+          ...base, ...data, ...activeTrack,
+          activeTrackId: activeTrack.id, tracks: rawTracks,
+          syllState: normalizeSyllState(activeTrack.syllState || data.syllState),
+          scorecard: normalizeScorecard(activeTrack.scorecard || data.scorecard),
+          customPresets: Array.isArray(data.customPresets) && data.customPresets.length ? data.customPresets : base.customPresets,
+          customVocals: Array.isArray(data.customVocals) ? data.customVocals : [],
+          patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : []
+        };
+        syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import");
+      } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
     };
     $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, true)); save(); renderBlocks(); renderOutput(); };
