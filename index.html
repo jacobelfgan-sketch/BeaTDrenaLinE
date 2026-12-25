@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE Studio v4.1 (#4.1) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.2 (#4.2) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -110,7 +110,7 @@
     .block.collapsed .block-body,
     .dna-subbox.collapsed .dna-subbody { display: none; }
     .btn-mini { padding: 2px 9px; font-size: 12px; min-width: 30px; text-align: center; background: var(--p-lavender-bg); border-color: var(--p-lavender-bd); color: var(--p-lavender-tx); }
-    .mini-summary { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; }
+    .mini-summary { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
     .grid-main { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 10px; align-items: start; }
@@ -168,9 +168,13 @@
 
     .block[data-section="Intro"] { border-left-color: #38bdf8; }
     .block[data-section="Verse"] { border-left-color: #34d399; }
+    .block[data-section="Pre-Chorus"] { border-left-color: #a3e635; }
     .block[data-section="Chorus"] { border-left-color: #fbbf24; }
+    .block[data-section="Post-Chorus"] { border-left-color: #f59e0b; }
+    .block[data-section="Breakdown"] { border-left-color: #ef4444; }
     .block[data-section="Bridge"] { border-left-color: #c084fc; }
     .block[data-section="Solo"] { border-left-color: #fb7185; }
+    .block[data-section="Hook"] { border-left-color: #2dd4bf; }
     .block[data-section="Outro"] { border-left-color: #94a3b8; }
 
     .syl-meter {
@@ -217,9 +221,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.1</span> <span class="ver-pill">#4.1</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.2</span> <span class="ver-pill">#4.2</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Update #4.1 • Receipt 01 Lock • Syllable Engine A–J • Zero-Track Minimize • 0 BPM Slider</div>
+        <div class="brand-sub">Update #4.2 • 100 Formula A–J (10 Sec) • Vocal Delivery Cue • Receipt 01 Lock • 0 BPM Slider</div>
       </div>
     </div>
     <div class="row">
@@ -322,7 +326,7 @@
         <div class="dna-subbox" id="syllable-engine-box">
           <div class="dna-subhead">
             <div class="row">
-              <span class="badge">Syllable Engine v1.0 (A–J)</span>
+              <span class="badge">Syllable Engine v1.0 (100 Formula A–J)</span>
               <span class="mini-summary" id="syll-metrics-summary">D=0.00 • T=0.00s</span>
             </div>
             <div class="row">
@@ -356,13 +360,8 @@
                   <option value="LOCK">LOCK (Kunci Pola)</option>
                 </select>
               </label>
-              <label>Formula A–J (Verse/Default)
-                <select id="syl-letter-select">
-                  <option value="A">A</option><option value="B">B</option><option value="C">C</option>
-                  <option value="D">D</option><option value="E">E</option><option value="F">F</option>
-                  <option value="G">G</option><option value="H">H</option><option value="I">I</option>
-                  <option value="J">J</option>
-                </select>
+              <label>Formula A–J (Karakter &amp; Delivery)
+                <select id="syl-letter-select"></select>
               </label>
               <label>Rhyme &amp; Bar Map
                 <div class="row" style="flex-wrap:nowrap;">
@@ -388,7 +387,7 @@
                 </label>
                 <label style="flex-direction:row; align-items:center; gap:5px; margin:0;">
                   <input type="checkbox" id="toggle-syl-prompt" style="width:auto;" checked />
-                  <span>Rhyme di Prompt AI</span>
+                  <span>Rhyme &amp; Delivery di Prompt AI</span>
                 </label>
                 <label style="flex-direction:row; align-items:center; gap:5px; margin:0;">
                   <input type="checkbox" id="toggle-bar-lock" style="width:auto;" />
@@ -651,15 +650,29 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.1";
-    const STUDIO_BUILD_NO = "#4.1";
-    const STORAGE_KEY = "beatdrenaline_studio_v41_clean";
+    const STUDIO_VERSION = "v4.2";
+    const STUDIO_BUILD_NO = "#4.2";
+    const STORAGE_KEY = "beatdrenaline_studio_v42_clean";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
     const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
     const STYLE_CHAR_SOFT_LIMIT = 1000;
     const LOOP_SECTIONS = ["Intro", "Verse", "Chorus", "Bridge", "Solo", "Outro"];
     const DEFAULT_LOOP_MAP = { Intro: 2, Verse: 2, Chorus: 2, Bridge: 1, Solo: 2, Outro: 1 };
+
+    const FORMULA_META = {
+      A: { name: "Sparse", desc: "Sedikit suku kata, banyak ruang vokal", cue: "sparse vocal phrasing, wide space" },
+      B: { name: "Relaxed", desc: "Santai, cocok untuk baritone", cue: "relaxed baritone delivery, laid-back pocket" },
+      C: { name: "Melodic", desc: "Mengalir dan melodis", cue: "flowing melodic phrasing, smooth contour" },
+      D: { name: "Anthemic", desc: "Chorus besar dan mudah diingat", cue: "anthemic hook delivery, stadium recall" },
+      E: { name: "Rhythmic", desc: "Rap dengan ritme teratur", cue: "steady rhythmic rap cadence" },
+      F: { name: "Percussive", desc: "Rap padat dan menghentak", cue: "percussive tight rap, punchy accents" },
+      G: { name: "Tension", desc: "Membangun ketegangan vokal", cue: "rising vocal tension, tight build" },
+      H: { name: "Aggressive", desc: "Teriakan dan energi tinggi", cue: "aggressive high-energy shout delivery" },
+      I: { name: "Emotional", desc: "Ekspresif dan emosional", cue: "expressive emotional vocal delivery" },
+      J: { name: "Dynamic", desc: "Perubahan kepadatan antarbaris", cue: "dynamic shifting cadence across lines" }
+    };
+    const FORMULA_LETTERS = Object.keys(FORMULA_META);
 
     const RECEIPT_01_LOCKED = {
       id: "DeLzy reciept 01",
@@ -668,32 +681,49 @@
       baseline: "v6.1-wild · Pro · Style Influence 70% · Weirdness 60% · Variation 1-level"
     };
 
-    const SYLLABLE_PATTERNS_90 = {
+    // 100 Formula (10 section x 10 variasi A-J)
+    const SYLLABLE_PATTERNS_100 = {
       Intro: {
-        A:[3,4,3,6], B:[2,4,5,4], C:[4,6,4,7], D:[0,3,0,5], E:[2,2,4,4],
-        F:[3,5,6,5], G:[5,4,6,7], H:[1,3,2,4], I:[4,4,6,8], J:[2,5,3,7]
+        A:[2,2,3,2], B:[2,4,5,4], C:[4,6,4,7], D:[6,6,8,4], E:[2,2,4,4],
+        F:[3,5,6,5], G:[4,6,8,10], H:[1,3,2,4], I:[5,6,8,5], J:[3,6,10,5]
       },
       Verse: {
-        A:[10,12,10,12,12,14,10,12], B:[8,10,12,14,10,12,14,16], C:[12,12,14,14,10,10,12,12],
-        D:[9,11,13,15,9,11,13,15], E:[8,8,10,10,8,8,10,10], F:[12,10,12,10,14,12,14,12],
-        G:[6,10,8,12,6,10,8,12], H:[14,14,12,12,14,14,16,16], I:[10,8,12,8,10,8,12,8],
+        A:[6,8,6,8,6,8,6,8], B:[8,10,12,14,10,12,14,16], C:[10,12,10,12,12,14,10,12],
+        D:[8,10,12,10,8,10,12,10], E:[8,10,8,10,10,12,10,12], F:[12,14,12,16,12,14,14,16],
+        G:[6,8,10,12,8,10,12,14], H:[14,14,12,12,14,14,16,16], I:[8,10,12,9,10,12,10,8],
         J:[8,12,14,10,8,12,14,16]
       },
+      "Pre-Chorus": {
+        A:[3,4,4,5], B:[4,5,6,7], C:[5,6,8,9], D:[6,7,8,10], E:[4,6,6,8],
+        F:[6,8,6,10], G:[5,7,9,11], H:[8,8,10,12], I:[4,6,7,9], J:[4,7,8,12]
+      },
       Chorus: {
-        A:[6,6,8,4], B:[5,7,8,5], C:[7,7,9,4], D:[4,6,6,4], E:[5,5,5,5],
-        F:[8,8,10,6], G:[6,8,6,8], H:[4,4,8,4], I:[7,9,7,5], J:[6,10,8,4]
+        A:[4,4,6,4], B:[5,6,6,5], C:[5,7,8,5], D:[6,6,8,4], E:[5,5,5,5],
+        F:[8,8,10,6], G:[7,9,7,5], H:[4,4,8,4], I:[7,7,9,4], J:[6,10,8,4]
+      },
+      "Post-Chorus": {
+        A:[1,1,3,1], B:[2,2,4,2], C:[4,4,3,3], D:[3,5,3,5], E:[3,3,3,3],
+        F:[2,3,2,3], G:[2,4,2,4], H:[4,2,4,2], I:[5,5,4,4], J:[3,2,5,2]
+      },
+      Breakdown: {
+        A:[1,2,1,3], B:[2,2,3,2], C:[1,3,1,4], D:[1,1,1,1], E:[2,3,4,1],
+        F:[3,4,2,4], G:[1,4,1,4], H:[2,4,2,5], I:[3,3,1,5], J:[4,2,4,2]
       },
       Bridge: {
-        A:[6,8,9,10], B:[5,7,9,11], C:[8,8,10,12], D:[6,7,8,9], E:[4,6,4,8],
-        F:[10,8,6,12], G:[5,5,7,9], H:[8,10,8,12], I:[6,10,6,10], J:[4,8,10,12]
+        A:[4,6,4,8], B:[5,5,7,9], C:[6,8,9,10], D:[8,10,8,12], E:[6,7,8,9],
+        F:[10,8,6,12], G:[5,7,9,11], H:[8,8,10,12], I:[6,10,6,10], J:[4,8,10,12]
       },
       Solo: {
-        A:[0,0,2,0], B:[2,0,2,0], C:[0,3,0,3], D:[2,2,2,2], E:[0,0,4,0],
-        F:[3,0,3,0], G:[1,1,1,1], H:[0,4,0,4], I:[2,4,2,4], J:[0,2,0,5]
+        A:[0,0,0,0], B:[2,0,2,0], C:[0,3,0,3], D:[2,2,2,2], E:[3,0,3,0],
+        F:[1,1,1,1], G:[0,4,0,4], H:[0,2,0,5], I:[2,4,2,4], J:[0,0,2,0]
+      },
+      Hook: {
+        A:[2,2,2,4], B:[3,3,4,3], C:[4,4,6,4], D:[4,4,4,4], E:[3,4,3,4],
+        F:[4,6,4,6], G:[3,5,4,6], H:[4,4,6,6], I:[5,5,6,5], J:[2,6,4,6]
       },
       Outro: {
-        A:[4,3,2,1], B:[3,5,3,2], C:[2,4,2,0], D:[5,4,3,0], E:[2,2,2,2],
-        F:[6,5,3,2], G:[3,2,4,1], H:[1,3,1,0], I:[4,6,4,2], J:[2,5,3,0]
+        A:[1,3,1,0], B:[2,2,2,2], C:[3,5,3,2], D:[4,3,2,1], E:[3,2,4,1],
+        F:[5,4,3,0], G:[2,4,2,0], H:[2,5,3,0], I:[6,5,3,2], J:[4,6,4,2]
       }
     };
 
@@ -774,13 +804,6 @@
       { value: "Defiant", label: "Defiant" }, { value: "Triumphant", label: "Triumphant" },
       { value: "Cathartic", label: "Cathartic" }, { value: "Uplifting", label: "Uplifting" }, { value: "Hopeful", label: "Hopeful" }
     ];
-    const MOOD_AUTO_MAP = {
-      Dark: { primary: "m", secondary: "5" }, Raw: { primary: "5", secondary: "m" },
-      Aggressive: { primary: "5", secondary: "m" }, Emotional: { primary: "m", secondary: "add9" },
-      Defiant: { primary: "5", secondary: "m" }, Triumphant: { primary: "maj", secondary: "5" },
-      Cathartic: { primary: "m", secondary: "5" }, Uplifting: { primary: "maj", secondary: "add9" },
-      Hopeful: { primary: "maj", secondary: "sus2" }, "": { primary: "5", secondary: "" }
-    };
 
     const BASE_VOCALS = [
       "Default", "Mid Baritone (Scott)", "Rhythmic Rap (Mike)", "Low Baritone (Scott)", "Raspy High Belt (Chester)",
@@ -807,29 +830,49 @@
     const TAG_1_PRESETS = {
       Intro: [{ label: "— Kosong —", prompt: "" }, { label: "Low Baritone Cue", prompt: "low baritone cue, no vocal runs" }, { label: "Dry Rap Pickup", prompt: "dry rap pickup, no vocal runs" }],
       Verse: [{ label: "— Kosong —", prompt: "" }, { label: "Rap Groove", prompt: "rap groove, no vocal runs" }, { label: "Half-Time Rap", prompt: "half-time rap, no vocal runs" }],
+      "Pre-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Build Lift", prompt: "rising vocal lift, no vocal runs" }],
       Chorus: [{ label: "— Kosong —", prompt: "" }, { label: "Chest Belt Entry", prompt: "high baritone belt, no vocal runs" }, { label: "Anthem Chant", prompt: "anthem chest belt, no vocal runs" }],
+      "Post-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Chant Tag", prompt: "repetitive vocal chant, no vocal runs" }],
+      Breakdown: [{ label: "— Kosong —", prompt: "" }, { label: "Impact Shout", prompt: "heavy impact shout, no vocal runs" }],
       Bridge: [{ label: "— Kosong —", prompt: "" }, { label: "Tension Lift", prompt: "tension lift, no vocal runs" }, { label: "Crowd Chant", prompt: "crowd chant, no vocal runs" }],
       Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Instrumental Lead", prompt: "guitar lead, no vocal runs" }],
+      Hook: [{ label: "— Kosong —", prompt: "" }, { label: "Signature Hook", prompt: "signature hook chant, no vocal runs" }],
       Outro: [{ label: "— Kosong —", prompt: "" }, { label: "Hard Stop", prompt: "hard stop on final chord" }, { label: "Baritone Cutoff", prompt: "baritone cutoff, no vocal runs" }]
     };
     const TAG_2_PRESETS = {
       Intro: [{ label: "— Kosong —", prompt: "" }, { label: "Slot 1 — Arp Verse", prompt: "filtered arpeggio pulse, sub-heavy low-end, deep sub bass" }],
       Verse: [{ label: "— Kosong —", prompt: "" }, { label: "Tight Dry Snare", prompt: "tight dry snare, ghost notes, dry rap pocket" }],
+      "Pre-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Riser Build", prompt: "drum roll riser, rising tension swell" }],
       Chorus: [{ label: "— Kosong —", prompt: "" }, { label: "Ide A — Riff-Lock", prompt: "locked groove riff, sub-heavy low-end, deep sub bass" }],
+      "Post-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Groove Echo", prompt: "echoed riff tag, sub-heavy low-end" }],
+      Breakdown: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }],
       Bridge: [{ label: "— Kosong —", prompt: "" }, { label: "Slot 2 — Arp Bridge", prompt: "arpeggio tension swell, sub-heavy low-end, deep sub bass" }],
       Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }],
+      Hook: [{ label: "— Kosong —", prompt: "" }, { label: "Hook Lock", prompt: "locked hook riff, tight kick pocket" }],
       Outro: [{ label: "— Kosong —", prompt: "" }, { label: "Cutoff Impact", prompt: "stop-start drums, abrupt drum cutoff, hard stop" }]
     };
     const ONE_CLICK_PRESETS = {
       Intro: { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Intro[1].prompt, tag2: TAG_2_PRESETS.Intro[1].prompt },
       Verse: { vocal: "Mid Baritone (Scott)", mood: "Raw", tag: TAG_1_PRESETS.Verse[1].prompt, tag2: TAG_2_PRESETS.Verse[1].prompt },
+      "Pre-Chorus": { vocal: "Mid Baritone (Scott)", mood: "Emotional", tag: TAG_1_PRESETS["Pre-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Pre-Chorus"][1].prompt },
       Chorus: { vocal: "Raspy High Belt (Chester)", mood: "Aggressive", tag: TAG_1_PRESETS.Chorus[1].prompt, tag2: TAG_2_PRESETS.Chorus[1].prompt },
+      "Post-Chorus": { vocal: "Shouted Rap Hook (Mike)", mood: "Aggressive", tag: TAG_1_PRESETS["Post-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Post-Chorus"][1].prompt },
+      Breakdown: { vocal: "Fry Scream Climax (Chester)", mood: "Aggressive", tag: TAG_1_PRESETS.Breakdown[1].prompt, tag2: TAG_2_PRESETS.Breakdown[1].prompt },
       Bridge: { vocal: "Raspy High Belt (Chester)", mood: "Emotional", tag: TAG_1_PRESETS.Bridge[1].prompt, tag2: TAG_2_PRESETS.Bridge[1].prompt },
       Solo: { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Solo[1].prompt, tag2: TAG_2_PRESETS.Solo[1].prompt },
+      Hook: { vocal: "Shouted Rap Hook (Mike)", mood: "Defiant", tag: TAG_1_PRESETS.Hook[1].prompt, tag2: TAG_2_PRESETS.Hook[1].prompt },
       Outro: { vocal: "Mid Baritone (Scott)", mood: "Defiant", tag: TAG_1_PRESETS.Outro[1].prompt, tag2: TAG_2_PRESETS.Outro[1].prompt }
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function formatFormulaLabel(letter) {
+      const k = FORMULA_META[letter] ? letter : "A";
+      return `${k} — ${FORMULA_META[k].name}`;
+    }
+    function getFormulaMeta(letter) {
+      return FORMULA_META[letter] || FORMULA_META.A;
+    }
 
     function countWordSyllablesEN(word) {
       const w = String(word || "").toLowerCase().replace(/[^a-z']/g, "");
@@ -941,7 +984,7 @@
         antiSus4: raw.antiSus4 !== undefined ? Boolean(raw.antiSus4) : true,
         stripHelperTags: raw.stripHelperTags !== undefined ? Boolean(raw.stripHelperTags) : true,
         mode: ["AUTO","MANUAL","RANDOM","HYBRID","CUSTOM","LOCK"].includes(raw.mode) ? raw.mode : "AUTO",
-        letter: ["A","B","C","D","E","F","G","H","I","J"].includes(raw.letter) ? raw.letter : "A",
+        letter: FORMULA_LETTERS.includes(raw.letter) ? raw.letter : "A",
         overridePattern: Boolean(raw.overridePattern),
         rhyme: raw.rhyme || "end+internal",
         includeRhymeInPrompt: raw.includeRhymeInPrompt !== undefined ? Boolean(raw.includeRhymeInPrompt) : true,
@@ -989,29 +1032,17 @@
         punctEnabled: src.punctEnabled !== undefined ? Boolean(src.punctEnabled) : true,
         punctMarks: Array.isArray(src.punctMarks) ? src.punctMarks.filter(m => PUNCT_MARKS.includes(m)) : [",", "-"],
         blocks: Array.isArray(src.blocks) && src.blocks.length
-          ? src.blocks.map((b, i) => ({ ...b, syllPattern: b.syllPattern || "A", collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
+          ? src.blocks.map((b, i) => ({ ...b, syllPattern: FORMULA_LETTERS.includes(b.syllPattern) ? b.syllPattern : "A", collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
           : formToTypes(formCode).map((t, i) => makeBlock(t, i, false))
       };
     }
 
-    function createZeroTrack(index = 1) {
+    function createZeroTrack() {
       const formCode = "DEFAULT";
       return snapshotTrack({
         id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        title: "",
-        bpm: 0,
-        key: "A",
-        mode: "",
-        bandId: "",
-        style28Code: "01",
-        form: formCode,
-        take: "A",
-        autoMood: "",
-        autoStory: "",
-        autoSelectedChords: "",
-        autoCollapsed: true,
-        autoLoopEnabled: false,
-        recBarsEnabled: false,
+        title: "", bpm: 0, key: "A", mode: "", bandId: "", style28Code: "01", form: formCode, take: "A",
+        autoMood: "", autoStory: "", autoSelectedChords: "", autoCollapsed: true, autoLoopEnabled: false, recBarsEnabled: false,
         blocks: formToTypes(formCode).map((t, i) => makeBlock(t, i, true, true))
       });
     }
@@ -1027,7 +1058,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v40_clean");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v41_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1056,21 +1087,22 @@
     function resolveSectionTargets(block, formCode = "DEFAULT") {
       const sec = block.type || "Verse";
       if (sec === "Solo" && !state.syllState.overridePattern) return { mode: "instrumental", letter: "A", targets: [0] };
-      const pool = SYLLABLE_PATTERNS_90[sec] || SYLLABLE_PATTERNS_90.Verse;
-      const letters = Object.keys(pool);
+      const pool = SYLLABLE_PATTERNS_100[sec] || SYLLABLE_PATTERNS_100.Verse;
       const ss = normalizeSyllState(state.syllState);
-      let letter = block.syllPattern || ss.letter || "A";
-      if (ss.mode === "LOCK") letter = block.syllPattern || ss.letter || "A";
-      else if (ss.mode === "RANDOM") letter = letters[Math.floor(Math.random() * letters.length)];
+      let letter = FORMULA_LETTERS.includes(block.syllPattern) ? block.syllPattern : (ss.letter || "A");
+      if (ss.mode === "LOCK") letter = FORMULA_LETTERS.includes(block.syllPattern) ? block.syllPattern : (ss.letter || "A");
+      else if (ss.mode === "RANDOM") letter = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)];
       else if (ss.mode === "MANUAL" || ss.overridePattern) letter = ss.letter || "A";
       else if (ss.mode === "AUTO" || ss.mode === "HYBRID") {
-        if (sec === "Chorus") letter = formCode.includes("S") ? "B" : "A";
-        else if (sec === "Verse") letter = (state.autoMood === "Aggressive") ? "H" : "A";
+        if (sec === "Chorus") letter = formCode.includes("S") ? "D" : "C";
+        else if (sec === "Verse") letter = (state.autoMood === "Aggressive") ? "H" : "E";
+        else if (sec === "Breakdown") letter = "H";
+        else if (sec === "Pre-Chorus") letter = "G";
         else letter = "A";
       }
       const rawTargets = pool[letter] || pool.A;
       const vMod = VOCAL_MODIFIERS[block.vocal] ?? 1.0;
-      const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(18, Math.round(n * (ss.mode === "AUTO" ? Math.min(1.2, Math.max(0.75, vMod)) : 1)))));
+      const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(20, Math.round(n * (ss.mode === "AUTO" ? Math.min(1.2, Math.max(0.75, vMod)) : 1)))));
       return { mode: "lyric", letter, targets };
     }
 
@@ -1095,8 +1127,10 @@
 
     function buildSyllablePromptSnippet() {
       const ss = normalizeSyllState(state.syllState);
+      const meta = getFormulaMeta(ss.letter);
       const parts = [
-        `SyllableEngine=v1.0 (${ss.mode}:${ss.letter}, soft +-2)`,
+        `SyllableEngine=v1.0 (100-Bank ${ss.mode}:${formatFormulaLabel(ss.letter)}, soft +-2)`,
+        `Delivery="${meta.desc}" (${meta.cue})`,
         `BarMap=${ss.barMap}${ss.lockBar ? " (LOCKED)" : ""}`
       ];
       if (ss.includeRhymeInPrompt) parts.push(`Rhyme=${ss.rhyme}`);
@@ -1111,7 +1145,7 @@
       $("toggle-anti-sus4").checked = ss.antiSus4;
       $("toggle-strip-helper").checked = ss.stripHelperTags;
       $("syl-mode-select").value = ss.mode;
-      $("syl-letter-select").value = ss.letter;
+      $("syl-letter-select").innerHTML = FORMULA_LETTERS.map(k => `<option value="${k}" ${ss.letter === k ? "selected" : ""}>${formatFormulaLabel(k)}</option>`).join("");
       $("syl-rhyme-select").value = ss.rhyme;
       $("syl-barmap-select").value = ss.barMap;
       $("toggle-syl-override").checked = ss.overridePattern;
@@ -1241,7 +1275,7 @@
       const activeTrk = (state.tracks || []).find(t => t.id === state.activeTrackId);
       $("sum-tracks").textContent = activeTrk ? `Aktif: ${activeTrk.title || "(Kosong)"}` : "";
       const bandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
-      $("sum-dna").textContent = `${state.title || "(kosong)"} • ${Number(state.bpm) || 0} BPM • ${state.key || "-"} ${state.mode || ""} • ${bandObj ? bandObj.band : "Receipt 01"}`;
+      $("sum-dna").textContent = `${state.title || "(kosong)"} • ${Number(state.bpm) || 0} BPM • ${formatFormulaLabel(state.syllState.letter)} • ${bandObj ? bandObj.band : "Receipt 01"}`;
       const preset = state.customPresets.find(p => p.id === state.activePresetId);
       $("sum-style").textContent = preset ? `Preset: ${preset.name}` : "Custom Style";
       $("block-count").textContent = state.blocks.length;
@@ -1330,13 +1364,10 @@
     function buildStoryInstruction() { return state.autoStory ? `Isi Hati: "${state.autoStory}".` : ""; }
     function syncLangUI() { ["auto","id","en"].forEach(m => $(`lang-${m}`)?.classList.toggle("active", (state.autoLang || "auto") === m)); }
     function shiftChordText(text, semi) { return String(text || "").replace(/\b([A-G][#b]?)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?\b/g, (_, r, s = "") => { const i = KEYS.indexOf(r); return i === -1 ? r + s : KEYS[(i + semi + 120) % 12] + s; }); }
-    function resolveAutoVariation(mood, v) {
-      const pick = (v && v !== "auto") ? v : ((MOOD_AUTO_MAP[mood] || MOOD_AUTO_MAP[""]).primary || "5");
-      return (state.syllState.antiSus4 && pick === "sus4") ? "5" : pick;
-    }
 
     function getAll8ChordSlots(root, mode, mood, autoVar, bars, rot, seed) {
-      const effVar = resolveAutoVariation(mood, autoVar), recBars = getEffectiveRecBars();
+      const effVar = (state.syllState.antiSus4 && autoVar === "sus4") ? "5" : (autoVar && autoVar !== "auto" ? autoVar : "5");
+      const recBars = getEffectiveRecBars();
       const base = ["i5 - bVI5 - bIII5 - bVII5", "i5 - bVII5 - i5 - bVI5", "i - bVI - bIII - bVII", "i5 - i5 - bVI5 - bVII5"];
       return base.flatMap((prog, idx) => {
         const ch = fitChordsToBars(progressionToChords(prog, root || "A", effVar), recBars);
@@ -1394,11 +1425,13 @@
     }
 
     function mergedBlockTags(b) {
+      const fMeta = getFormulaMeta(b.syllPattern || state.syllState.letter || "A");
+      const deliveryCue = state.syllState.includeRhymeInPrompt ? fMeta.cue : "";
       if (state.controlMode === "auto-ai" && !b.tagManualOverride) {
         const t2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
-        return dedupCommaList([state.autoTag1, t2Obj.cue].filter(Boolean).join(", "));
+        return dedupCommaList([state.autoTag1, t2Obj.cue, deliveryCue].filter(Boolean).join(", "));
       }
-      return dedupCommaList([resolveTagItem(b.type, "tag1", b.tag).prompt, resolveTagItem(b.type, "tag2", b.tag2).prompt].filter(Boolean).join(", "));
+      return dedupCommaList([resolveTagItem(b.type, "tag1", b.tag).prompt, resolveTagItem(b.type, "tag2", b.tag2).prompt, deliveryCue].filter(Boolean).join(", "));
     }
 
     function renderTracks() {
@@ -1442,6 +1475,7 @@
       state.blocks.forEach((b, i) => {
         const blockLabel = `#${i + 1} ${labels[i].label}`;
         const sylInfo = resolveSectionTargets(b, state.form || "DEFAULT");
+        const fMeta = getFormulaMeta(sylInfo.letter);
         const lines = String(b.lyrics || "").split("\n").map(l => l.trim()).filter(Boolean);
         const lineChecks = lines.map((line, li) => {
           const actual = countLineSyllables(line);
@@ -1450,7 +1484,7 @@
         }).join(" ");
 
         const el = document.createElement("div"); el.className = "block" + (b.collapsed ? " collapsed" : ""); el.dataset.section = b.type;
-        const patOpts = ["A","B","C","D","E","F","G","H","I","J"].map(k => `<option value="${k}" ${(b.syllPattern || "A") === k ? "selected" : ""}>Pola ${k}</option>`).join("");
+        const patOpts = FORMULA_LETTERS.map(k => `<option value="${k}" ${(b.syllPattern || "A") === k ? "selected" : ""}>${formatFormulaLabel(k)}</option>`).join("");
         const vocalOpts = vocals.map(v => `<option value="${v}" ${b.vocal === v ? "selected" : ""}>${v}</option>`).join("");
         const moodOpts = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${b.mood === m.value ? "selected" : ""}>${m.label}</option>`).join("");
         const tag1Opts = TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse; const tag2Opts = TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse;
@@ -1470,7 +1504,7 @@
           </div>
           <div class="block-body">
             <div class="syl-meter">
-              <span>${sylInfo.mode === "instrumental" ? "Instrumental (0 syl)" : `Target ${sylInfo.letter}: [${sylInfo.targets.join("-")}] (±2)`}</span>
+              <span>${sylInfo.mode === "instrumental" ? "Instrumental (0 syl)" : `${formatFormulaLabel(sylInfo.letter)} • [${sylInfo.targets.join("-")}] (±2) — ${fMeta.desc}`}</span>
               <div class="row">${lineChecks || `<span class="mini-summary">Belum ada lirik</span>`}</div>
             </div>
             <div class="grid-2">
@@ -1491,7 +1525,7 @@
         picker1.querySelectorAll(".tag-opt").forEach(btn => btn.onclick = () => { b.tag = btn.dataset.prompt; picker1.classList.remove("open"); save(); renderBlocks(); renderOutput(); });
         picker2.querySelectorAll(".tag-opt").forEach(btn => btn.onclick = () => { b.tag2 = btn.dataset.prompt; picker2.classList.remove("open"); save(); renderBlocks(); renderOutput(); });
 
-        el.querySelector('[data-c="syllpat"]').onchange = e => { b.syllPattern = e.target.value; save(); renderBlocks(); };
+        el.querySelector('[data-c="syllpat"]').onchange = e => { b.syllPattern = e.target.value; save(); renderBlocks(); renderOutput(); };
         el.querySelectorAll('[data-field="vocal"], [data-field="mood"], [data-field="chords"], [data-field="lyrics"]').forEach(inp => inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => { b[inp.dataset.field] = inp.value; save(); renderOutput(); if (inp.dataset.field === "lyrics") renderSyllableEngineUI(); }));
         el.querySelector('[data-act="tag-override"]').onclick = () => { b.tagManualOverride = !b.tagManualOverride; save(); renderBlocks(); renderOutput(); };
         el.querySelector('[data-act="lock-lyrics"]').onclick = () => { b.lyricsLocked = !b.lyricsLocked; save(); renderBlocks(); };
@@ -1507,12 +1541,13 @@
 
     function buildBlockPrompt(b, i) {
       const sylInfo = resolveSectionTargets(b, state.form || "DEFAULT");
+      const fMeta = getFormulaMeta(sylInfo.letter);
       return [
         `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form}`,
         buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(),
         buildSyllablePromptSnippet(),
-        `Blok #${i + 1} [${b.type} | ${b.vocal} | ${b.mood} | Tags: ${mergedBlockTags(b)}]`,
-        `Target Syllable (${sylInfo.letter}): ${sylInfo.mode === "instrumental" ? "0 (instrumental)" : sylInfo.targets.join("-")}`,
+        `Blok #${i + 1} [${b.type} | ${b.vocal} | ${b.mood} | Delivery: ${fMeta.desc} | Tags: ${mergedBlockTags(b)}]`,
+        `Target Syllable (${formatFormulaLabel(sylInfo.letter)}): ${sylInfo.mode === "instrumental" ? "0 (instrumental)" : sylInfo.targets.join("-")}`,
         `Chords: ${b.chords || "-"}`,
         `Draft:\n${stripHelperTags(b.lyrics) || "(kosong)"}`
       ].filter(Boolean).join("\n");
@@ -1568,11 +1603,11 @@
     $("toggle-anti-sus4").onchange = e => { state.syllState.antiSus4 = e.target.checked; save(); renderAutoMoodPanel(); };
     $("toggle-strip-helper").onchange = e => { state.syllState.stripHelperTags = e.target.checked; save(); renderOutput(); };
     $("syl-mode-select").onchange = e => { state.syllState.mode = e.target.value; save(); renderSyllableEngineUI(); renderBlocks(); };
-    $("syl-letter-select").onchange = e => { state.syllState.letter = e.target.value; state.blocks.forEach(b => b.syllPattern = e.target.value); save(); renderSyllableEngineUI(); renderBlocks(); };
+    $("syl-letter-select").onchange = e => { state.syllState.letter = e.target.value; state.blocks.forEach(b => b.syllPattern = e.target.value); save(); renderSyllableEngineUI(); renderBlocks(); renderOutput(); };
     $("syl-rhyme-select").onchange = e => { state.syllState.rhyme = e.target.value; save(); renderSyllableEngineUI(); };
     $("syl-barmap-select").onchange = e => { state.syllState.barMap = e.target.value; save(); renderSyllableEngineUI(); };
     $("toggle-syl-override").onchange = e => { state.syllState.overridePattern = e.target.checked; save(); renderSyllableEngineUI(); renderBlocks(); };
-    $("toggle-syl-prompt").onchange = e => { state.syllState.includeRhymeInPrompt = e.target.checked; save(); renderSyllableEngineUI(); };
+    $("toggle-syl-prompt").onchange = e => { state.syllState.includeRhymeInPrompt = e.target.checked; save(); renderSyllableEngineUI(); renderOutput(); };
     $("toggle-bar-lock").onchange = e => { state.syllState.lockBar = e.target.checked; save(); renderSyllableEngineUI(); };
 
     // Scorecard events
@@ -1581,7 +1616,7 @@
     });
     $("btn-save-take-log").onclick = () => {
       const total = calcScorecardTotal(state.scorecard);
-      pushPatchLog("SCORECARD", `Take ${state.take}`, `Skor ${total}/100 • Pola ${state.syllState.letter} • ${state.bpm} BPM`);
+      pushPatchLog("SCORECARD", `Take ${state.take}`, `Skor ${total}/100 • ${formatFormulaLabel(state.syllState.letter)} • ${state.bpm} BPM`);
       save(); toastMsg(`Skor Take ${state.take}: ${total}/100 disimpan ke log`);
     };
 
@@ -1632,7 +1667,7 @@
     $("btn-add-track").onclick = () => {
       pushUndo("+ Track (Zero)");
       syncActiveTrackToList();
-      const fresh = createZeroTrack(state.tracks.length + 1);
+      const fresh = createZeroTrack();
       state.tracks.push(fresh);
       pushPatchLog("TRACK", "ADD", `Track #${state.tracks.length} dibuat (zero & minimize)`);
       switchTrack(fresh.id, true);
@@ -1659,10 +1694,7 @@
         scorecard: normalizeScorecard(nextTrack.scorecard)
       });
       pushPatchLog("TRACK", "DEL", `Menghapus "${removed?.title || "(Kosong)"}"`);
-      syncStyle28BandFromState();
-      save();
-      syncUI();
-      toastMsg("Track berhasil dihapus");
+      syncStyle28BandFromState(); save(); syncUI(); toastMsg("Track berhasil dihapus");
     };
 
     $("track-title").oninput = e => { if (!isSyncing) { state.title = e.target.value; save(); } };
@@ -1675,21 +1707,21 @@
     $("track-form").onchange = e => { state.form = e.target.value; save(); updateSummaries(); };
     $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.autoStory = ""; syncBpmUI(); save(); syncUI(); };
     $("btn-build-form").onclick = () => { pushUndo("Bangun Blok"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false)); save(); renderBlocks(); renderOutput(); };
-    $("btn-random-all").onclick = () => { if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif"); const pick = arr => arr[Math.floor(Math.random() * arr.length)]; state.blocks.forEach(b => { b.syllPattern = pick(["A","B","C","D","E","F","G","H","I","J"]); }); save(); renderBlocks(); };
+    $("btn-random-all").onclick = () => { if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif"); state.blocks.forEach(b => { b.syllPattern = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)]; }); save(); renderBlocks(); renderOutput(); };
     function shiftKey(d) { pushUndo("Shift Key"); const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + d + 12) % 12]; state.blocks.forEach(b => b.chords = shiftChordText(b.chords, d)); save(); syncUI(); }
     $("btn-key-down").onclick = () => shiftKey(-1); $("btn-key-up").onclick = () => shiftKey(1);
 
     $("btn-copy-prompt-ai").onclick = () => {
       const blocksText = state.blocks.map((b, i) => {
         const s = resolveSectionTargets(b, state.form);
-        return `${i + 1}. [${b.type}] Pola ${s.letter} target [${s.targets.join("-")}] (±2) | Chords: ${b.chords} | Tags: ${mergedBlockTags(b)}`;
+        return `${i + 1}. [${b.type}] ${formatFormulaLabel(s.letter)} target [${s.targets.join("-")}] (±2) | Chords: ${b.chords} | Tags: ${mergedBlockTags(b)}`;
       }).join("\n");
       copyTextSafe([
         `Track: "${state.title}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form}`,
         buildSyllablePromptSnippet(), buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(),
         `Style: ${$("out-style").value}`, `Exclude: ${state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude : "none"}`,
         blocksText
-      ].filter(Boolean).join("\n"), "Prompt AI + Syllable Engine disalin");
+      ].filter(Boolean).join("\n"), "Prompt AI + 100 Formula A–J disalin");
     };
     $("btn-toggle-paste-ai").onclick = () => { const p = $("paste-ai-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
     $("btn-close-paste-ai").onclick = () => $("paste-ai-panel").style.display = "none";
@@ -1714,7 +1746,7 @@
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe(stripHelperTags($("out-lyrics").value), "Lyrics bersih disalin");
 
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "beatdrenaline-v4.1.json"; a.click(); };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "beatdrenaline-v4.2.json"; a.click(); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
