@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE Studio v4.3 — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.4 — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14; --panel: #131822; --panel-2: #19202d; --border: #2a3446;
@@ -16,7 +16,7 @@
       --p-rose-bg: #472532; --p-rose-bd: #fda4af; --p-rose-tx: #ffe4e6;
       --p-butter-bg: #443b22; --p-butter-bd: #fde047; --p-butter-tx: #fef9c3;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.38; overflow-x: hidden; }
     header { position: sticky; top: 0; z-index: 40; background: rgba(11,14,20,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .brand-box { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -33,7 +33,7 @@
     .card-body { margin-top: 8px; }
     .card.collapsed .card-body, .block.collapsed .block-body { display: none; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
     .grid-main { display: grid; grid-template-columns: 1.2fr 1.2fr; gap: 10px; align-items: start; }
     @media (max-width: 980px) { .grid-main { grid-template-columns: 1fr; } }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #cbd5e1; }
@@ -62,6 +62,51 @@
     .patch-log-list { margin-top: 6px; padding: 8px; max-height: 140px; overflow-y: auto; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; display: grid; gap: 4px; color: var(--muted); }
     .toast { position: fixed; right: 12px; bottom: 12px; z-index: 60; background: var(--p-sky-bg); border: 1px solid var(--p-sky-bd); color: var(--p-sky-tx); padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; opacity: 0; transition: 0.18s ease; pointer-events: none; }
     .toast.show { opacity: 1; }
+
+    /* Scroll-Snap Wheel Box */
+    .wheel-box {
+      position: relative;
+      width: 100%;
+      height: 104px;
+      background: var(--bg);
+      border: 1px solid var(--p-sky-bd);
+      border-radius: 9px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .wheel-box.compact { height: 96px; }
+    .wheel-box::before {
+      content: "";
+      position: sticky;
+      display: block;
+      top: 36px;
+      height: 32px;
+      margin-bottom: -32px;
+      border-top: 1px solid var(--p-butter-bd);
+      border-bottom: 1px solid var(--p-butter-bd);
+      background: rgba(253, 224, 71, 0.09);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .wheel-pad { height: 36px; flex-shrink: 0; }
+    .wheel-item {
+      height: 32px;
+      line-height: 32px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      scroll-snap-align: center;
+      cursor: pointer;
+      transition: color 0.12s, font-weight 0.12s;
+    }
+    .wheel-item.active { color: var(--p-butter-tx); font-weight: 800; }
+    .wheel-drawer { display: none; margin-top: 6px; }
+    .wheel-drawer.open { display: block; }
   </style>
 </head>
 <body>
@@ -72,9 +117,9 @@
         <path d="M16 44H24L29 22L37 58L45 18L53 60L59 35H65" stroke="#c4b5fd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <div>
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.3</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.4</span></div>
         <div class="brand-by">By. DeLZY CL</div>
-        <div class="brand-sub">Vocal 1 / Vocal 2 / Chorus • Dropdown Rekomendasi Chord • Formula A–J</div>
+        <div class="brand-sub">Wheel Box 100 Formula (F001–F100) • Vocal 1 / Vocal 2 / Chorus • Chord Dropdown</div>
       </div>
     </div>
     <div class="row">
@@ -104,28 +149,44 @@
       <div class="card-body">
         <div class="grid-2">
           <label>Judul Lagu <input id="track-title" type="text" /></label>
-          <label>BPM <input id="track-bpm" type="number" min="60" max="200" /></label>
-          <label>Key &amp; Mode
-            <div class="row" style="flex-wrap:nowrap;">
-              <select id="track-key"></select>
-              <select id="track-mode">
-                <option value="Minor">Minor</option><option value="Major">Major</option>
-                <option value="Dorian">Dorian</option><option value="Phrygian">Phrygian</option><option value="Mixolydian">Mixolydian</option>
-              </select>
+          <div>
+            <label>BPM (Wheel)</label>
+            <div id="wheel-bpm" class="wheel-box compact"></div>
+          </div>
+          <div class="grid-2" style="gap:6px;">
+            <div>
+              <label>Key (Wheel)</label>
+              <div id="wheel-key" class="wheel-box compact"></div>
             </div>
-          </label>
-          <label>Form <select id="track-form"></select></label>
+            <div>
+              <label>Mode (Wheel)</label>
+              <div id="wheel-mode" class="wheel-box compact"></div>
+            </div>
+          </div>
+          <div>
+            <label>Form (Wheel)</label>
+            <div id="wheel-form" class="wheel-box compact"></div>
+          </div>
         </div>
 
         <div class="dna-subbox">
           <div class="row" style="justify-content:space-between;">
-            <span class="badge">Vocal Cast (Dipakai di Blok &amp; Prompt)</span>
+            <span class="badge">Vocal Cast (Wheel + Sinkron Blok)</span>
             <span class="mini-summary">Kontras rap vs belt/baritone</span>
           </div>
           <div class="grid-3">
-            <label>Vocal 1 (Verse / Rap Lead) <select id="vocal-1-select"></select></label>
-            <label>Vocal 2 (Pre-Chorus / Bridge / Alt) <select id="vocal-2-select"></select></label>
-            <label>Chorus Vocal (Hook / Anthem) <select id="vocal-chorus-select"></select></label>
+            <div>
+              <label>Vocal 1 (Verse / Rap Lead)</label>
+              <div id="wheel-v1" class="wheel-box compact"></div>
+            </div>
+            <div>
+              <label>Vocal 2 (Pre-Chorus / Bridge / Alt)</label>
+              <div id="wheel-v2" class="wheel-box compact"></div>
+            </div>
+            <div>
+              <label>Chorus Vocal (Hook / Anthem)</label>
+              <div id="wheel-vc" class="wheel-box compact"></div>
+            </div>
           </div>
         </div>
 
@@ -137,7 +198,7 @@
 
         <div class="row" style="margin-top:8px;">
           <button type="button" id="btn-build-form" class="primary">Bangun Ulang Blok</button>
-          <button type="button" id="btn-random-all" class="lavender">Random Karakter A–J</button>
+          <button type="button" id="btn-random-all" class="lavender">Random 100 Formula</button>
           <button type="button" id="btn-key-down" class="peach">-1 Key</button>
           <button type="button" id="btn-key-up" class="peach">+1 Key</button>
           <button type="button" id="btn-copy-prompt-ai" class="ok">Copy Prompt AI</button>
@@ -176,11 +237,14 @@
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>Style Presets (28 Bank)</h2><span class="mini-summary" id="sum-style"></span></div>
+      <div class="card-head"><h2>Style Presets (28 Bank — Wheel)</h2><span class="mini-summary" id="sum-style"></span></div>
       <div class="card-body">
         <div class="grid-2">
           <label>Filter Band <select id="style28-band"></select></label>
-          <label>Pilih 1 dari 28 Style <select id="style28-select"></select></label>
+          <div>
+            <label>Wheel 1 dari 28 Style</label>
+            <div id="wheel-style28" class="wheel-box compact"></div>
+          </div>
         </div>
         <div class="row" style="margin-top:6px;">
           <button type="button" id="btn-apply-style28" class="ok">Pakai Style</button>
@@ -194,7 +258,12 @@
     <div class="grid-main">
       <section class="card">
         <div class="card-head"><h2>Blocks (<span id="block-count">0</span>)</h2><span class="mini-summary" id="sum-blocks"></span></div>
-        <div class="card-body"><div id="blocks-container"></div></div>
+        <div class="card-body">
+          <div class="mini-summary" style="margin-bottom:8px;">
+            100 Formula = 10 Karakter (A–J) × 10 Varian (01–10). Klik tombol <b>Roll Formula</b> di tiap blok untuk membuka jendela wheel.
+          </div>
+          <div id="blocks-container"></div>
+        </div>
       </section>
       <section class="card">
         <div class="card-head"><h2>Suno Output</h2>
@@ -220,8 +289,10 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v43_full";
+    const STORAGE_KEY = "beatdrenaline_studio_v44_wheel100";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const MODES = ["Minor","Major","Dorian","Phrygian","Mixolydian"];
+    const BPMS = Array.from({ length: 141 }, (_, i) => 60 + i);
     const RECEIPT_01 = "Modern Nu Metal Rap, Alternative Metal, heavy syncopated drop-tuned distorted guitar riffs, catchy palm-muted rhythmic riffs, punchy acoustic drums, deep tight bass, powerful kick and snare, groovy hip-hop percussion, gritty expressive male baritone rap vocals, rhythmic aggressive rap verses, melodic soaring shout chorus, addictive repetitive vocal hook, gang vocal chants, clean arpeggio guitar accents, explosive half-time breakdown, dramatic dynamic transitions, polished modern heavy production, memorable melodic identity.";
     const VOCAL_OPTIONS = [
       "Sharp Percussive Rap (Mike-style)",
@@ -231,10 +302,42 @@
       "Clean Melodic Double-Track",
       "Aggressive Gang Chant"
     ];
-    const FORMULA_CHARS = {
-      A: "Steady Lock", B: "Escalator", C: "Twin Pair", D: "Odd Surge", E: "Chant Pulse",
-      F: "Wave Swing", G: "Snap Gap", H: "Rap Machine Gun", I: "Split Contrast", J: "Stairway Surge"
-    };
+    const BASE_10 = [
+      { code:"A", name:"Steady Lock", base:[10,12,10,12] },
+      { code:"B", name:"Escalator", base:[8,10,12,14] },
+      { code:"C", name:"Twin Pair", base:[12,12,10,10] },
+      { code:"D", name:"Odd Surge", base:[9,11,13,15] },
+      { code:"E", name:"Chant Pulse", base:[6,6,8,8] },
+      { code:"F", name:"Wave Swing", base:[12,9,12,9] },
+      { code:"G", name:"Snap Gap", base:[7,11,7,12] },
+      { code:"H", name:"Rap Machine Gun", base:[14,14,16,14] },
+      { code:"I", name:"Split Contrast", base:[12,6,14,6] },
+      { code:"J", name:"Stairway Surge", base:[8,11,14,16] }
+    ];
+    const VAR_10 = [
+      { code:"01", label:"Lock", delta:[0,0,0,0] },
+      { code:"02", label:"Lift +1", delta:[0,1,1,2] },
+      { code:"03", label:"Cut -1", delta:[-1,0,-1,0] },
+      { code:"04", label:"Syncopated", delta:[1,-1,2,-1] },
+      { code:"05", label:"Double", delta:[2,2,0,2] },
+      { code:"06", label:"Drop", delta:[-2,-2,0,-4] },
+      { code:"07", label:"Stagger", delta:[0,2,-1,1] },
+      { code:"08", label:"Tight", delta:[-1,-1,-1,-1] },
+      { code:"09", label:"Wide", delta:[2,0,2,0] },
+      { code:"10", label:"Finale", delta:[1,2,3,4] }
+    ];
+    const FORMULAS_100 = BASE_10.flatMap((arch, ai) =>
+      VAR_10.map((v, vi) => {
+        const id = `F${String(ai * 10 + vi + 1).padStart(3, "0")}`;
+        return {
+          id,
+          arch: arch.code,
+          varCode: v.code,
+          name: `${arch.name} — ${v.label}`,
+          pattern: arch.base.map((n, i) => Math.max(1, n + v.delta[i]))
+        };
+      })
+    );
     const BAND_META = [
       { id:"LP01", band:"Linkin Park", codes:["01","02","03","04"], mode:"Minor", prog:{ intro:"i5 - bVI5 - bIII5 - bVII5", verse:"i5 - i5 - bVI5 - bVII5", chorus:"i - bIII - bVII - bVI", bridge:"bVI - bVII - i - i", solo:"i5 - bVI5 - bIII5 - bVII5", outro:"i5 - bVI5 - i5" } },
       { id:"LB02", band:"Limp Bizkit", codes:["05","06","07","08"], mode:"Dorian", prog:{ intro:"i5 - bVII5 - i5 - bVI5", verse:"i5 - bVII5 - i5 - i5", chorus:"i - bVI - bVII - i", bridge:"bIII5 - bVII5 - i5 - i5", solo:"i5 - bVII5 - bVI5 - i5", outro:"i5 - bVII5 - i5" } },
@@ -274,11 +377,44 @@
     const $ = id => document.getElementById(id);
     const undoStack = [];
     const formToSeq = code => (FORM_DEFS.find(f => f.code === code) || FORM_DEFS[1]).seq;
-    const formulaLabel = k => `${k} — ${FORMULA_CHARS[k] || FORMULA_CHARS.A}`;
     const stripHelper = s => String(s || "").replace(/\s*\(\d+\s*s(?:yl)?\)/gi, "").trim();
+    const findFormula = id => FORMULAS_100.find(f => f.id === id) || FORMULAS_100[0];
 
     function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
     function copyText(txt, msg) { navigator.clipboard?.writeText(txt).catch(() => {}); toast(msg || "Disalin"); }
+
+    function mountWheelPicker(el, items, activeValue, onChange) {
+      if (!el) return;
+      const H = 32;
+      el.innerHTML =
+        `<div class="wheel-pad"></div>` +
+        items.map(it => `<div class="wheel-item" data-val="${String(it.value).replace(/"/g,"&quot;")}" title="${String(it.label).replace(/"/g,"&quot;")}">${it.label}</div>`).join("") +
+        `<div class="wheel-pad"></div>`;
+      const nodes = [...el.querySelectorAll(".wheel-item")];
+      const startIdx = Math.max(0, items.findIndex(it => String(it.value) === String(activeValue)));
+      let currentVal = items[startIdx]?.value;
+      el.scrollTop = startIdx * H;
+
+      const paint = idx => nodes.forEach((n, i) => n.classList.toggle("active", i === idx));
+      paint(startIdx);
+
+      let timer;
+      el.onscroll = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const idx = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollTop / H)));
+          paint(idx);
+          const chosen = items[idx];
+          if (chosen && String(chosen.value) !== String(currentVal)) {
+            currentVal = chosen.value;
+            onChange(chosen.value, chosen);
+          }
+        }, 90);
+      };
+      nodes.forEach((n, i) => {
+        n.onclick = () => el.scrollTo({ top: i * H, behavior: "smooth" });
+      });
+    }
 
     function romanToSemi(tok) {
       const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)/);
@@ -318,9 +454,11 @@
     function makeBlock(type, i, trackRef) {
       const eng = STYLE_28_CHORD_ENGINE[trackRef?.style28Code || "01"] || STYLE_28_CHORD_ENGINE["01"];
       const initChords = progToChords(eng[type.toLowerCase()] || eng.verse, trackRef?.key || "A", trackRef?.autoVar || "5");
+      const defaultFormula = type === "Chorus" ? "F021" : (type === "Verse" && i === 3 ? "F078" : "F001");
+      const f = findFormula(defaultFormula);
       return {
-        id: `${type}-${Date.now()}-${i}`, type, collapsed: false, lyricsLocked: false,
-        syllPattern: type === "Chorus" ? "C" : "A",
+        id: `${type}-${Date.now()}-${i}`, type, collapsed: false, lyricsLocked: false, rollerOpen: false,
+        formulaId: f.id, syllPattern: f.arch, formulaVar: f.varCode,
         vocalRole: type === "Chorus" ? "Chorus" : (type === "Bridge" ? "Vocal 2" : "Vocal 1"),
         mood: type === "Chorus" ? "Aggressive" : "Raw",
         tag1: "no vocal runs, minimal vibrato",
@@ -386,17 +524,29 @@
         $("track-tabs").appendChild(b);
       });
       $("track-title").value = state.title;
-      $("track-bpm").value = state.bpm;
-      $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${k===state.key?"selected":""}>${k}</option>`).join("");
-      $("track-mode").value = state.mode;
-      $("track-form").innerHTML = FORM_DEFS.map(f => `<option value="${f.code}" ${f.code===state.form?"selected":""}>${f.code} (${f.seq.join("-")})</option>`).join("");
       $("track-band").innerHTML = BAND_META.map(b => `<option value="${b.id}" ${b.id===state.bandId?"selected":""}>${b.band}</option>`).join("");
 
       const vc = state.vocalCast || (state.vocalCast = { vocal1: VOCAL_OPTIONS[0], vocal2: VOCAL_OPTIONS[2], chorus: VOCAL_OPTIONS[3] });
-      const vOpts = VOCAL_OPTIONS.map(v => `<option value="${v}">${v}</option>`).join("");
-      $("vocal-1-select").innerHTML = vOpts; $("vocal-1-select").value = vc.vocal1;
-      $("vocal-2-select").innerHTML = vOpts; $("vocal-2-select").value = vc.vocal2;
-      $("vocal-chorus-select").innerHTML = vOpts; $("vocal-chorus-select").value = vc.chorus;
+
+      // Wheels DNA & Vocal Cast
+      mountWheelPicker($("wheel-bpm"), BPMS.map(n => ({ value: n, label: `${n} BPM` })), state.bpm, v => { state.bpm = Number(v); save(); syncSummaryAndOutput(); });
+      mountWheelPicker($("wheel-key"), KEYS.map(k => ({ value: k, label: k })), state.key, v => { state.key = v; save(); syncAll(); });
+      mountWheelPicker($("wheel-mode"), MODES.map(m => ({ value: m, label: m })), state.mode, v => { state.mode = v; save(); syncSummaryAndOutput(); });
+      mountWheelPicker($("wheel-form"), FORM_DEFS.map(f => ({ value: f.code, label: `${f.code} (${f.seq.join("-")})` })), state.form, v => {
+        pushUndo(`Form -> ${v}`);
+        state.form = v;
+        const pool = [...state.blocks];
+        state.blocks = formToSeq(state.form).map((sec, i) => {
+          const idx = pool.findIndex(x => x.type === sec);
+          return idx !== -1 ? pool.splice(idx, 1)[0] : makeBlock(sec, i, state);
+        });
+        save(); syncAll();
+      });
+
+      const vItems = VOCAL_OPTIONS.map(v => ({ value: v, label: v }));
+      mountWheelPicker($("wheel-v1"), vItems, vc.vocal1, v => { vc.vocal1 = v; save(); renderOutput(); });
+      mountWheelPicker($("wheel-v2"), vItems, vc.vocal2, v => { vc.vocal2 = v; save(); renderOutput(); });
+      mountWheelPicker($("wheel-vc"), vItems, vc.chorus, v => { vc.chorus = v; save(); renderOutput(); });
 
       const recs = getChordRecommendations();
       if (!state.autoSelectedChords || !recs.some(r => r.chords === state.autoSelectedChords)) state.autoSelectedChords = recs[0]?.chords || "";
@@ -406,7 +556,13 @@
       const cur = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
       $("style28-band").innerHTML = `<option value="">Semua Band (28)</option>` + bands.map(b => `<option value="${b}" ${$("style28-band").value===b?"selected":""}>${b}</option>`).join("");
       const list = $("style28-band").value ? STYLE_28_PRESETS.filter(p => p.band === $("style28-band").value) : STYLE_28_PRESETS;
-      $("style28-select").innerHTML = list.map(p => `<option value="${p.code}" ${p.code===state.style28Code?"selected":""}>[${p.code}] ${p.band} — ${p.name}</option>`).join("");
+      mountWheelPicker($("wheel-style28"), list.map(p => ({ value: p.code, label: `[${p.code}] ${p.band} — ${p.name}` })), state.style28Code, v => {
+        state.style28Code = v;
+        const p = STYLE_28_PRESETS.find(x => x.code === v);
+        if (p) { state.bandId = p.bandId; state.mode = p.mode; }
+        save(); syncSummaryAndOutput();
+      });
+
       $("style-prompt").value = state.lockReceipt01 ? RECEIPT_01 : state.stylePrompt;
       $("btn-lock-receipt01").textContent = state.lockReceipt01 ? "Receipt 01: LOCKED" : "Lock Receipt 01";
       $("sum-style").textContent = `[${cur.code}] ${cur.band}`;
@@ -420,15 +576,16 @@
       });
 
       $("block-count").textContent = state.blocks.length;
-      $("sum-blocks").textContent = `${state.form}`;
+      $("sum-blocks").textContent = `${state.form} • 100 Formula Wheel`;
       const box = $("blocks-container"); box.innerHTML = "";
       state.blocks.forEach((b, idx) => {
+        const f = findFormula(b.formulaId);
         const el = document.createElement("div"); el.className = "block" + (b.collapsed ? " collapsed" : "");
         el.innerHTML = `
           <div class="block-head">
             <div class="row">
               <span class="badge">#${idx+1} ${b.type}</span>
-              <select data-p="pat" style="width:auto;padding:2px 6px;font-size:11px;">${Object.keys(FORMULA_CHARS).map(k=>`<option value="${k}" ${b.syllPattern===k?"selected":""}>${formulaLabel(k)}</option>`).join("")}</select>
+              <button type="button" data-a="roll" class="primary">${f.id} • ${f.name} [${f.pattern.join("-")}] ▾</button>
               <select data-p="role" style="width:auto;padding:2px 6px;font-size:11px;">
                 <option value="Vocal 1" ${b.vocalRole==="Vocal 1"?"selected":""}>Vocal 1</option>
                 <option value="Vocal 2" ${b.vocalRole==="Vocal 2"?"selected":""}>Vocal 2</option>
@@ -439,6 +596,9 @@
               <button type="button" data-a="lock" class="butter">${b.lyricsLocked?"Unlock":"Lock"}</button>
               <button type="button" data-a="tog">${b.collapsed?"+":"−"}</button>
             </div>
+          </div>
+          <div class="wheel-drawer${b.rollerOpen ? " open" : ""}" data-role="drawer">
+            <div class="wheel-box" data-role="f100-wheel"></div>
           </div>
           <div class="block-body">
             <div class="grid-3">
@@ -452,7 +612,33 @@
             </div>
             <textarea data-p="lyrics" rows="3">${b.lyrics||""}</textarea>
           </div>`;
-        el.querySelector('[data-p="pat"]').onchange = e => { b.syllPattern = e.target.value; save(); renderOutput(); };
+
+        const rollBtn = el.querySelector('[data-a="roll"]');
+        const drawer = el.querySelector('[data-role="drawer"]');
+        const wheelEl = el.querySelector('[data-role="f100-wheel"]');
+
+        rollBtn.onclick = () => {
+          b.rollerOpen = !b.rollerOpen;
+          drawer.classList.toggle("open", b.rollerOpen);
+          if (b.rollerOpen) {
+            mountWheelPicker(
+              wheelEl,
+              FORMULAS_100.map(x => ({ value: x.id, label: `${x.id} • ${x.name} [${x.pattern.join("-")}]` })),
+              b.formulaId || "F001",
+              val => {
+                const chosen = findFormula(val);
+                b.formulaId = chosen.id;
+                b.syllPattern = chosen.arch;
+                b.formulaVar = chosen.varCode;
+                rollBtn.textContent = `${chosen.id} • ${chosen.name} [${chosen.pattern.join("-")}] ▾`;
+                save();
+                renderOutput();
+              }
+            );
+          }
+          save();
+        };
+
         el.querySelector('[data-p="role"]').onchange = e => { b.vocalRole = e.target.value; save(); renderOutput(); };
         el.querySelector('[data-p="mood"]').oninput = e => { b.mood = e.target.value; save(); };
         el.querySelector('[data-p="tag1"]').oninput = e => { b.tag1 = e.target.value; save(); };
@@ -467,19 +653,25 @@
       renderOutput();
     }
 
+    function syncSummaryAndOutput() {
+      const cur = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
+      $("sum-style").textContent = `[${cur.code}] ${cur.band}`;
+      $("sum-dna").textContent = `${state.title} • ${state.bpm} BPM • ${state.key} ${state.mode}`;
+      renderOutput();
+    }
+
     function renderOutput() {
       const base = state.lockReceipt01 ? RECEIPT_01 : (state.stylePrompt || RECEIPT_01);
       const lift = state.take === "B" ? ", explosive final lift" : "";
       $("out-style").value = `${state.bpm ? state.bpm + " BPM, " : ""}${base}${lift}`;
-      $("out-lyrics").value = state.blocks.map(b =>
-        `[${b.type} | ${b.vocalRole}: ${resolveVocalForBlock(b)} | Formula ${b.syllPattern}]\n[Chords: ${b.chords} (${b.bars||4} bars)]\n${stripHelper(b.lyrics)}`
-      ).join("\n\n");
+      $("out-lyrics").value = state.blocks.map(b => {
+        const f = findFormula(b.formulaId);
+        return `[${b.type} | ${b.vocalRole}: ${resolveVocalForBlock(b)} | ${f.id} ${f.arch}-${f.varCode} (${f.pattern.join("-")})]\n[Chords: ${b.chords} (${b.bars||4} bars)]\n${stripHelper(b.lyrics)}`;
+      }).join("\n\n");
     }
 
-    $("vocal-1-select").onchange = e => { state.vocalCast.vocal1 = e.target.value; save(); renderOutput(); };
-    $("vocal-2-select").onchange = e => { state.vocalCast.vocal2 = e.target.value; save(); renderOutput(); };
-    $("vocal-chorus-select").onchange = e => { state.vocalCast.chorus = e.target.value; save(); renderOutput(); };
     $("chord-rec-dropdown").onchange = e => { state.autoSelectedChords = e.target.value; save(); };
+    $("style28-band").onchange = () => syncAll();
     $("btn-auto-rotate").onclick = () => { state.autoRot = (state.autoRot + 1) % 6; save(); syncAll(); };
     $("btn-apply-chorus").onclick = () => { state.blocks.filter(b=>b.type==="Chorus").forEach(b=>b.chords=state.autoSelectedChords); save(); syncAll(); toast("Chord diterapkan ke Chorus"); };
     $("btn-apply-verse").onclick = () => { state.blocks.filter(b=>b.type==="Verse").forEach(b=>b.chords=state.autoSelectedChords); save(); syncAll(); toast("Chord diterapkan ke Verse"); };
@@ -492,10 +684,10 @@
       save(); syncAll(); toast(`Preset ${b.band} diterapkan`);
     };
     $("btn-apply-style28").onclick = () => {
-      const p = STYLE_28_PRESETS.find(x => x.code === $("style28-select").value); if (!p) return;
+      const p = STYLE_28_PRESETS.find(x => x.code === state.style28Code); if (!p) return;
       pushUndo(`Style [${p.code}]`);
-      state.style28Code = p.code; state.bandId = p.bandId; state.mode = p.mode; state.lockReceipt01 = false; state.stylePrompt = p.style;
-      save(); syncAll();
+      state.bandId = p.bandId; state.mode = p.mode; state.lockReceipt01 = false; state.stylePrompt = p.style;
+      save(); syncAll(); toast(`Style [${p.code}] dipakai`);
     };
     $("btn-save-custom-preset").onclick = () => {
       const name = prompt("Nama preset chip:", state.title || "Custom Style");
@@ -503,24 +695,18 @@
       app.savedPresets.push({ id:"p-"+Date.now(), name, style: $("style-prompt").value });
       save(); syncAll(); toast("Preset tersimpan");
     };
-    $("track-form").onchange = e => {
-      pushUndo(`Form -> ${e.target.value}`);
-      state.form = e.target.value;
-      const pool = [...state.blocks];
-      state.blocks = formToSeq(state.form).map((sec, i) => {
-        const idx = pool.findIndex(x => x.type === sec);
-        return idx !== -1 ? pool.splice(idx, 1)[0] : makeBlock(sec, i, state);
-      });
-      save(); syncAll();
-    };
     $("btn-build-form").onclick = () => { pushUndo("Bangun Ulang"); state.blocks = formToSeq(state.form).map((t,i)=>makeBlock(t,i,state)); save(); syncAll(); };
-    $("btn-random-all").onclick = () => { const ks = Object.keys(FORMULA_CHARS); state.blocks.forEach(b=>b.syllPattern=ks[Math.floor(Math.random()*ks.length)]); save(); syncAll(); };
+    $("btn-random-all").onclick = () => {
+      pushUndo("Random 100 Formula");
+      state.blocks.forEach(b => {
+        const f = FORMULAS_100[Math.floor(Math.random() * FORMULAS_100.length)];
+        b.formulaId = f.id; b.syllPattern = f.arch; b.formulaVar = f.varCode;
+      });
+      save(); syncAll(); toast("100 Formula diacak per blok");
+    };
     $("btn-key-down").onclick = () => { state.key = KEYS[(KEYS.indexOf(state.key)+11)%12]; save(); syncAll(); };
     $("btn-key-up").onclick = () => { state.key = KEYS[(KEYS.indexOf(state.key)+1)%12]; save(); syncAll(); };
-    $("track-title").oninput = e => { state.title = e.target.value; save(); syncAll(); };
-    $("track-bpm").oninput = e => { state.bpm = Number(e.target.value)||0; save(); renderOutput(); };
-    $("track-key").onchange = e => { state.key = e.target.value; save(); syncAll(); };
-    $("track-mode").onchange = e => { state.mode = e.target.value; save(); renderOutput(); };
+    $("track-title").oninput = e => { state.title = e.target.value; save(); syncSummaryAndOutput(); };
     $("auto-mood-bars").onchange = e => { state.autoBars = Number(e.target.value); save(); syncAll(); };
     $("auto-mood-var").onchange = e => { state.autoVar = e.target.value; save(); syncAll(); };
     $("btn-lock-receipt01").onclick = () => { state.lockReceipt01 = !state.lockReceipt01; save(); syncAll(); };
@@ -549,7 +735,7 @@
     $("btn-add-track").onclick = () => { const t = makeTrack(`Track ${app.tracks.length+1}`); app.tracks.push(t); state = t; app.activeTrackId = t.id; save(); syncAll(); };
     $("btn-dup-track").onclick = () => { const t = JSON.parse(JSON.stringify(state)); t.id = "trk-"+Date.now(); t.title += " (Copy)"; app.tracks.push(t); state = t; app.activeTrackId = t.id; save(); syncAll(); };
     $("btn-del-track").onclick = () => { if (app.tracks.length<=1) return; app.tracks = app.tracks.filter(x=>x.id!==state.id); state = app.tracks[0]; app.activeTrackId = state.id; save(); syncAll(); };
-    $("btn-export").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(app,null,2)],{type:"application/json"})); a.download = "beatdrenaline-v4-3.json"; a.click(); };
+    $("btn-export").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(app,null,2)],{type:"application/json"})); a.download = "beatdrenaline-v4-4.json"; a.click(); };
     $("btn-copy-json").onclick = () => copyText(JSON.stringify(app,null,2), "JSON disalin");
     $("file-import").onchange = async e => { const f = e.target.files?.[0]; if (!f) return; app = JSON.parse(await f.text()); state = app.tracks.find(t=>t.id===app.activeTrackId)||app.tracks[0]; save(); syncAll(); };
     $("btn-undo").onclick = () => { if (!undoStack.length) return; app = JSON.parse(undoStack.pop()); state = app.tracks.find(t=>t.id===app.activeTrackId)||app.tracks[0]; $("btn-undo").textContent=`Undo (${undoStack.length})`; $("btn-undo").disabled=!undoStack.length; syncAll(); };
