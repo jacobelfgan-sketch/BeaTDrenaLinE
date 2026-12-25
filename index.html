@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BeaTDrenaLinE Studio v4.0 Full — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.1 — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14; --panel: #131822; --panel-2: #19202d; --border: #2a3446;
@@ -34,7 +34,7 @@
     .card-body { margin-top: 8px; }
     .card.collapsed .card-body, .block.collapsed .block-body, .dna-subbox.collapsed .dna-subbody { display: none; }
     .btn-mini { padding: 2px 9px; font-size: 12px; background: var(--p-lavender-bg); border-color: var(--p-lavender-bd); color: var(--p-lavender-tx); }
-    .mini-summary { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+    .mini-summary { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
     .grid-main { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 10px; align-items: start; }
@@ -44,7 +44,6 @@
     .bpm-slider-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; display: grid; gap: 4px; }
     .bpm-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
     textarea { resize: vertical; min-height: 84px; }
-    textarea.tag-field { min-height: 52px; line-height: 1.35; }
     #style-prompt { min-height: 120px; }
     #out-style { min-height: 135px; font-size: 14px; }
     #out-lyrics { min-height: 420px; font-size: 14px; }
@@ -61,12 +60,22 @@
     .dna-subbody { display: grid; gap: 7px; }
     .vocal-sync-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
     .loop-grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+    .loop-cell.is-hidden { display: none; }
     .auto-rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .auto-rec-btn { text-align: left; white-space: normal; padding: 7px 8px; font-size: 11px; display: grid; gap: 2px; }
+    @media (max-width: 680px) { .auto-rec-grid { grid-template-columns: 1fr; } }
+    .auto-rec-btn { text-align: left; white-space: normal; padding: 7px 9px; font-size: 11.5px; display: grid; gap: 2px; line-height: 1.32; }
+    .rec-contour { font-size: 10.5px; color: #fde047; font-weight: 700; }
+    .rec-roman { font-size: 10.5px; color: var(--muted); }
     .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--p-neutral-bd); background: var(--p-neutral-bg); color: var(--p-neutral-tx); font-size: 11.5px; cursor: pointer; font-weight: 700; }
     .chip.active { background: var(--p-sky-bg); border-color: var(--p-sky-bd); color: var(--p-sky-tx); }
     .block { background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid var(--p-lavender-bd); border-radius: 9px; padding: 10px; margin-bottom: 8px; display: grid; gap: 6px; }
+    .block[data-section="Intro"] { border-left-color: #38bdf8; }
+    .block[data-section="Verse"] { border-left-color: #34d399; }
+    .block[data-section="Chorus"] { border-left-color: #fbbf24; }
+    .block[data-section="Bridge"] { border-left-color: #c084fc; }
+    .block[data-section="Solo"] { border-left-color: #fb7185; }
+    .block[data-section="Outro"] { border-left-color: #94a3b8; }
     .block-body { display: grid; gap: 7px; }
     .block-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
     .badge { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--p-lavender-bg); border: 1px solid var(--p-lavender-bd); color: var(--p-lavender-tx); font-weight: 800; }
@@ -76,7 +85,6 @@
     .syl-warn { background: var(--p-butter-bg); border-color: var(--p-butter-bd); color: var(--p-butter-tx); }
     .syl-over { background: var(--p-rose-bg); border-color: var(--p-rose-bd); color: var(--p-rose-tx); }
     .syl-inst { background: var(--p-sky-bg); border-color: var(--p-sky-bd); color: var(--p-sky-tx); }
-    .warn-box { font-size: 11px; color: var(--p-butter-tx); background: var(--p-butter-bg); border: 1px solid var(--p-butter-bd); padding: 6px 9px; border-radius: 7px; }
     .style-meter { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
     .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin-top: 8px; }
     .patch-log-list { margin-top: 6px; padding: 8px; max-height: 150px; overflow-y: auto; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; display: grid; gap: 4px; color: var(--muted); }
@@ -95,9 +103,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div>
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.0 Full</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.1</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span>DeLZY CL</div>
-        <div class="brand-sub">28 Presets + Chord Engine • Multi-Block Paste AI • Band Chips • Receipt 01 Lock</div>
+        <div class="brand-sub">Auto-Sync Form &amp; Loop • Contour Naik/Turun Chord • 28 Presets • Receipt 01 Lock</div>
       </div>
     </div>
     <div class="row">
@@ -146,7 +154,7 @@
               </select>
             </div>
           </label>
-          <label>Form <select id="track-form"></select></label>
+          <label>Form (Otomatis Sinkron Blok &amp; Loop) <select id="track-form"></select></label>
         </div>
 
         <div class="row" style="margin-top:8px;">
@@ -156,7 +164,7 @@
         </div>
 
         <div class="row" style="margin-top:8px;">
-          <button type="button" id="btn-build-form" class="primary">Bangun Blok</button>
+          <button type="button" id="btn-build-form" class="primary">Bangun Ulang Blok</button>
           <button type="button" id="btn-random-all" class="lavender">Random Pola A–J</button>
           <button type="button" id="btn-key-down" class="peach">-1 Key</button>
           <button type="button" id="btn-key-up" class="peach">+1 Key</button>
@@ -165,7 +173,7 @@
         </div>
 
         <div id="paste-ai-panel" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
-          <label>Tempel Hasil AI (otomatis memecah [Verse 1], [Chorus 1], [Bridge], [Solo], [Outro])
+          <label>Tempel Hasil AI (otomatis memecah [Intro], [Verse 1], [Chorus 1], [Verse 2], [Chorus 2], [Bridge], [Solo], [Outro])
             <textarea id="paste-ai-input" rows="6" placeholder="[Verse 1]&#10;Line 1&#10;&#10;[Chorus 1]&#10;Hook 1"></textarea>
           </label>
           <div class="row" style="margin-top:6px;">
@@ -194,10 +202,8 @@
 
         <div class="dna-subbox">
           <div class="dna-subhead">
-            <div class="row"><span class="badge">Chord &amp; Vocal Deck (28-Style Engine)</span><span class="mini-summary" id="chord-engine-summary"></span></div>
+            <div class="row"><span class="badge">Chord &amp; Vocal Deck (Arah Naik/Turun Nada)</span><span class="mini-summary" id="chord-engine-summary"></span></div>
             <div class="row">
-              <button type="button" id="mode-manual" class="butter">Manual</button>
-              <button type="button" id="mode-auto-ai" class="primary active">Auto AI</button>
               <button type="button" id="btn-auto-rotate" class="lavender">Rotasi Slot</button>
             </div>
           </div>
@@ -207,20 +213,28 @@
               <label>Mood <select id="auto-mood-select"></select></label>
               <label>Variasi <select id="auto-mood-var"></select></label>
             </div>
-            <label>8 Slot Chord (dari STYLE_28_CHORD_ENGINE)<select id="auto-chord-slot-select"></select></label>
+            <label>Pilih Slot Chord (Lengkap dengan Fungsi &amp; Gerak Nada)
+              <select id="auto-chord-slot-select"></select>
+            </label>
             <div id="auto-mood-recs" class="auto-rec-grid"></div>
             <div class="row">
               <button type="button" id="btn-apply-chorus" class="peach">Ke Chorus</button>
               <button type="button" id="btn-apply-verse" class="lavender">Ke Verse</button>
               <button type="button" id="btn-apply-all" class="primary">Ke Semua</button>
             </div>
-            <div class="loop-grid-6">
-              <label>Intro <select id="auto-loop-intro"></select></label>
-              <label>Verse <select id="auto-loop-verse"></select></label>
-              <label>Chorus <select id="auto-loop-chorus"></select></label>
-              <label>Bridge <select id="auto-loop-bridge"></select></label>
-              <label>Solo <select id="auto-loop-solo"></select></label>
-              <label>Outro <select id="auto-loop-outro"></select></label>
+            <div class="vocal-sync-box">
+              <div class="row" style="justify-content:space-between;">
+                <strong>Loop Bagian Aktif (Sesuai Form <span id="loop-form-badge">IVCVCO</span>)</strong>
+                <span class="mini-summary" id="loop-active-summary"></span>
+              </div>
+              <div class="loop-grid-6">
+                <label class="loop-cell" data-loop-sec="Intro">Intro <select id="auto-loop-intro"></select></label>
+                <label class="loop-cell" data-loop-sec="Verse">Verse <select id="auto-loop-verse"></select></label>
+                <label class="loop-cell" data-loop-sec="Chorus">Chorus <select id="auto-loop-chorus"></select></label>
+                <label class="loop-cell" data-loop-sec="Bridge">Bridge <select id="auto-loop-bridge"></select></label>
+                <label class="loop-cell" data-loop-sec="Solo">Solo <select id="auto-loop-solo"></select></label>
+                <label class="loop-cell" data-loop-sec="Outro">Outro <select id="auto-loop-outro"></select></label>
+              </div>
             </div>
           </div>
         </div>
@@ -249,7 +263,10 @@
 
     <div class="grid-main">
       <section class="card" id="sec-blocks">
-        <div class="card-head"><h2>Blocks (<span id="block-count">0</span>)</h2><button type="button" class="btn-mini" data-sec-toggle="blocks">−</button></div>
+        <div class="card-head">
+          <div class="row"><h2>Blocks (<span id="block-count">0</span>)</h2><span class="mini-summary" id="sum-blocks"></span></div>
+          <button type="button" class="btn-mini" data-sec-toggle="blocks">−</button>
+        </div>
         <div class="card-body"><div id="blocks-container"></div></div>
       </section>
       <section class="card" id="sec-output">
@@ -287,7 +304,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "beatdrenaline_studio_v40_full";
+    const STORAGE_KEY = "beatdrenaline_studio_v41_full";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const LOOP_SECTIONS = ["Intro","Verse","Chorus","Bridge","Solo","Outro"];
     const RECEIPT_01 = "Modern Nu Metal Rap, Alternative Metal, heavy syncopated drop-tuned distorted guitar riffs, catchy palm-muted rhythmic riffs, punchy acoustic drums, deep tight bass, powerful kick and snare, groovy hip-hop percussion, gritty expressive male baritone rap vocals, rhythmic aggressive rap verses, melodic soaring shout chorus, addictive repetitive vocal hook, gang vocal chants, clean arpeggio guitar accents, explosive half-time breakdown, dramatic dynamic transitions, polished modern heavy production, memorable melodic identity.";
@@ -316,7 +333,18 @@
       style: `${b.band} ${SUB_ARCHETYPES[i][0]}, ${SUB_ARCHETYPES[i][1]}`
     })));
 
-    const STYLE_28_CHORD_ENGINE = Object.fromEntries(BAND_META.flatMap(b => b.codes.map((code, i) => [
+    const SLOT_META_ROLES = [
+      { role: "Verse Groove", fallbackContour: "Tahan Berat → Turun Gelap" },
+      { role: "Chorus Anthem", fallbackContour: "Naik Terbuka → Meledak" },
+      { role: "Bridge Tension", fallbackContour: "Menanjak Tegang → Gantung" },
+      { role: "Intro Hook", fallbackContour: "Turun-Naik Riff Pembuka" },
+      { role: "Outro Cut", fallbackContour: "Turun Mengunci / Hard Stop" },
+      { role: "Solo Drive", fallbackContour: "Naik Tinggi → Klimaks Lead" },
+      { role: "Pre-Chorus Lift", fallbackContour: "Tahan Bawah → Dorong Naik" },
+      { role: "Breakdown Pivot", fallbackContour: "Jatuh Berat → Pantul Naik" }
+    ];
+
+    const STYLE_28_CHORD_ENGINE = Object.fromEntries(BAND_META.flatMap(b => b.codes.map(code => [
       code,
       {
         mode: b.mode,
@@ -325,7 +353,8 @@
         bridge: b.prog.bridge,
         slots: [
           b.prog.verse, b.prog.chorus, b.prog.bridge, b.prog.intro,
-          b.prog.outro, b.prog.solo, `${b.prog.verse.split("-").slice(0,2).join("-")} - ${b.prog.chorus.split("-").slice(-2).join("-")}`,
+          b.prog.outro, b.prog.solo,
+          `${b.prog.verse.split("-").slice(0,2).join("-")} - ${b.prog.chorus.split("-").slice(-2).join("-")}`,
           `${b.prog.bridge.split("-").slice(0,2).join("-")} - ${b.prog.verse.split("-").slice(-2).join("-")}`
         ]
       }
@@ -345,14 +374,15 @@
       { code:"IVCVCO", seq:["Intro","Verse","Chorus","Verse","Chorus","Outro"] },
       { code:"IVCBO", seq:["Intro","Verse","Chorus","Bridge","Outro"] },
       { code:"IVCVBO", seq:["Intro","Verse","Chorus","Verse","Bridge","Outro"] },
-      { code:"IVCVBSCO", seq:["Intro","Verse","Chorus","Verse","Bridge","Solo","Chorus","Outro"] }
+      { code:"IVCVBSCO", seq:["Intro","Verse","Chorus","Verse","Bridge","Solo","Chorus","Outro"] },
+      { code:"IVCVCBCO", seq:["Intro","Verse","Chorus","Verse","Chorus","Bridge","Chorus","Outro"] }
     ];
 
     const $ = id => document.getElementById(id);
     const undoStack = [];
-    let chipMode = "saved"; // "saved" | "band4"
+    let chipMode = "saved";
 
-    function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2300); }
+    function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400); }
     function copyText(txt, msg) { navigator.clipboard?.writeText(txt).catch(() => {}); toast(msg || "Disalin"); }
     function stripHelper(s) { return String(s || "").replace(/\s*\(\d+\s*s(?:yl)?\)/gi, "").trim(); }
     function countLineSyl(line) {
@@ -364,6 +394,30 @@
       }, 0);
     }
 
+    function romanToSemi(tok) {
+      const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)/);
+      if (!m) return 0;
+      const deg = { i:0, ii:2, iii:4, iv:5, v:7, vi:9, vii:11 };
+      let s = deg[m[2].toLowerCase()] ?? 0;
+      if (m[1] === "b") s -= 1;
+      if (m[1] === "#") s += 1;
+      return s;
+    }
+
+    function describeContour(progStr) {
+      const parts = String(progStr || "").split("-").map(s => s.trim()).filter(Boolean);
+      if (parts.length < 2) return "Riff Statis Berat";
+      const semis = parts.map(romanToSemi);
+      const dirs = [];
+      for (let i = 1; i < semis.length; i++) {
+        const diff = semis[i] - semis[i - 1];
+        if (diff > 0) dirs.push("Naik ↑");
+        else if (diff < 0) dirs.push("Turun ↓");
+        else dirs.push("Tahan =");
+      }
+      return dirs.join(" → ");
+    }
+
     function transposeRoman(tok, root, fallbackVar) {
       const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
       if (!m) return tok;
@@ -371,7 +425,7 @@
       let semi = deg[m[2].toLowerCase()] ?? 0;
       if (m[1] === "b") semi -= 1; if (m[1] === "#") semi += 1;
       const note = KEYS[(KEYS.indexOf(root || "A") + semi + 120) % 12];
-      let sfx = m[4] || "";
+      let sfx = m[3] || "";
       if (state.antiSus4 && sfx === "sus4") sfx = "5";
       if (sfx) return `${note}${sfx}`;
       return fallbackVar === "5" ? `${note}5` : (m[2] !== m[2].toUpperCase() ? `${note}m` : note);
@@ -385,31 +439,45 @@
     }
 
     function makeBlock(type, i) {
+      const eng = STYLE_28_CHORD_ENGINE[state?.style28Code || "01"] || STYLE_28_CHORD_ENGINE["01"];
+      const rawProg = eng[type.toLowerCase()] || eng.verse;
+      const initChords = progToChords(rawProg, state?.key || "A", state?.autoVar || "5");
       return {
         id: `${type}-${Date.now()}-${i}`, type, collapsed: false, lyricsLocked: false,
         syllPattern: "A", vocal: type === "Chorus" ? "Raspy High Belt" : "Mid Baritone",
         mood: type === "Chorus" ? "Aggressive" : "Raw",
         tag: "no vocal runs, minimal vibrato", tag2: "sub-heavy low-end, tight snare pocket",
         bars: type === "Solo" ? 8 : 4, chordLoop: 1,
-        chords: "Am | F | C | G",
+        chords: initChords || "Am5 | F5 | C5 | G5",
         lyrics: type === "Solo" ? "(instrumental lead)" : `[${type} draft line 1]\n[${type} draft line 2]`
       };
     }
 
+    function formToSeq(code) { return (FORM_DEFS.find(f => f.code === code) || FORM_DEFS[1]).seq; }
+
     function makeTrack(title = "Track 1") {
-      return {
+      const trk = {
         id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2,5),
-        title, bpm: 110, key: "A", mode: "Minor", form: "IVCBO", take: "A",
+        title, bpm: 110, key: "A", mode: "Minor", form: "IVCVCO", take: "A",
         bandId: "LP01", style28Code: "01", stylePrompt: RECEIPT_01,
         lockReceipt01: true, antiSus4: true, stripHelper: true,
         controlMode: "auto-ai", sylMode: "AUTO", sylLetter: "A", sylRhyme: "end+internal",
         autoMood: "Aggressive", autoVar: "5", autoBars: 4, autoRot: 0, autoSelectedChords: "",
         autoLoop: { Intro:2, Verse:2, Chorus:2, Bridge:1, Solo:2, Outro:1 },
         scorecard: { chorus:85, melody:85, groove:85, riff:85, rap:85, arr:85 },
-        blocks: formToSeq("IVCBO").map(makeBlock)
+        blocks: []
       };
+      trk.blocks = formToSeq(trk.form).map((t, i) => ({
+        id: `${t}-${Date.now()}-${i}`, type: t, collapsed: false, lyricsLocked: false,
+        syllPattern: "A", vocal: t === "Chorus" ? "Raspy High Belt" : "Mid Baritone",
+        mood: t === "Chorus" ? "Aggressive" : "Raw",
+        tag: "no vocal runs, minimal vibrato", tag2: "sub-heavy low-end, tight snare pocket",
+        bars: t === "Solo" ? 8 : 4, chordLoop: 1,
+        chords: t === "Chorus" ? "Am5 | C5 | G5 | F5" : "Am5 | Am5 | F5 | G5",
+        lyrics: t === "Solo" ? "(instrumental lead)" : `[${t} draft line 1]\n[${t} draft line 2]`
+      }));
+      return trk;
     }
-    function formToSeq(code) { return (FORM_DEFS.find(f => f.code === code) || FORM_DEFS[2]).seq; }
 
     let app = {
       activeTrackId: "",
@@ -432,10 +500,33 @@
       const bars = Number(state.autoBars) || 4;
       const effVar = (state.antiSus4 && state.autoVar === "sus4") ? "5" : (state.autoVar || "5");
       const rot = Number(state.autoRot) || 0;
-      return eng.slots.map((prog, idx) => {
+      return eng.slots.map((_, idx) => {
         const rotatedIdx = (idx + rot) % eng.slots.length;
-        const ch = fitBars(progToChords(eng.slots[rotatedIdx], state.key, effVar), bars);
-        return { slot: idx + 1, label: `Style ${state.style28Code} • Slot ${idx + 1}`, chords: ch };
+        const romanProg = eng.slots[rotatedIdx];
+        const meta = SLOT_META_ROLES[rotatedIdx] || SLOT_META_ROLES[0];
+        const contour = describeContour(romanProg);
+        const ch = fitBars(progToChords(romanProg, state.key, effVar), bars);
+        return {
+          slot: idx + 1,
+          role: meta.role,
+          contour,
+          roman: romanProg,
+          label: `#${idx + 1} ${meta.role} (${contour})`,
+          chords: ch
+        };
+      });
+    }
+
+    function syncBlocksWithForm(keepExistingLyrics = true) {
+      const targetSeq = formToSeq(state.form);
+      const oldPool = [...state.blocks];
+      state.blocks = targetSeq.map((secType, i) => {
+        const foundIdx = oldPool.findIndex(b => b.type === secType);
+        if (keepExistingLyrics && foundIdx !== -1) {
+          const reused = oldPool.splice(foundIdx, 1)[0];
+          return reused;
+        }
+        return makeBlock(secType, i);
       });
     }
 
@@ -464,8 +555,7 @@
       const box = $("preset-chips"); box.innerHTML = "";
       if (chipMode === "band4") {
         const cur = STYLE_28_PRESETS.find(p => p.code === state.style28Code) || STYLE_28_PRESETS[0];
-        const four = STYLE_28_PRESETS.filter(p => p.band === cur.band);
-        four.forEach(p => {
+        STYLE_28_PRESETS.filter(p => p.band === cur.band).forEach(p => {
           const btn = document.createElement("button"); btn.type = "button"; btn.className = "chip" + (p.code === state.style28Code ? " active" : "");
           btn.textContent = `[${p.code}] ${p.name}`;
           btn.onclick = () => { applyStyle28(p.code); renderChips(); };
@@ -498,27 +588,46 @@
 
     function renderChordDeck() {
       const eng = STYLE_28_CHORD_ENGINE[state.style28Code] || STYLE_28_CHORD_ENGINE["01"];
-      $("chord-engine-summary").textContent = `Engine [${state.style28Code}] (${eng.mode}) • Verse: ${eng.verse}`;
+      $("chord-engine-summary").textContent = `Key ${state.key} ${eng.mode} • Style [${state.style28Code}]`;
       const slots = getAll8ChordSlots();
-      if (!state.autoSelectedChords && slots[0]) state.autoSelectedChords = slots[0].chords;
-      $("auto-chord-slot-select").innerHTML = slots.map(s => `<option value="${s.chords}" ${s.chords === state.autoSelectedChords ? "selected" : ""}>${s.label}: ${s.chords}</option>`).join("");
+      if (!state.autoSelectedChords || !slots.some(s => s.chords === state.autoSelectedChords)) {
+        state.autoSelectedChords = slots[0]?.chords || "";
+      }
+      $("auto-chord-slot-select").innerHTML = slots.map(s =>
+        `<option value="${s.chords}" ${s.chords === state.autoSelectedChords ? "selected" : ""}>${s.label} — ${s.chords} [${s.roman}]</option>`
+      ).join("");
       const grid = $("auto-mood-recs"); grid.innerHTML = "";
       slots.forEach(s => {
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "auto-rec-btn" + (s.chords === state.autoSelectedChords ? " primary active" : "");
-        btn.innerHTML = `<strong>${s.label}</strong><span class="mono">${s.chords}</span>`;
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "auto-rec-btn" + (s.chords === state.autoSelectedChords ? " primary active" : "");
+        btn.innerHTML = `<strong>#${s.slot} ${s.role}</strong><span class="rec-contour">${s.contour}</span><span class="mono">${s.chords}</span><span class="rec-roman">Derajat: ${s.roman}</span>`;
         btn.onclick = () => { state.autoSelectedChords = s.chords; save(); renderChordDeck(); };
         grid.appendChild(btn);
       });
+
+      const activeSecSet = new Set(formToSeq(state.form));
+      $("loop-form-badge").textContent = state.form;
+      $("loop-active-summary").textContent = `${activeSecSet.size} jenis bagian aktif`;
       LOOP_SECTIONS.forEach(sec => {
+        const cell = document.querySelector(`[data-loop-sec="${sec}"]`);
+        const isActive = activeSecSet.has(sec);
+        if (cell) cell.classList.toggle("is-hidden", !isActive);
         const sel = $(`auto-loop-${sec.toLowerCase()}`);
         sel.innerHTML = [1,2,3,4].map(n => `<option value="${n}" ${(state.autoLoop[sec] || 1) === n ? "selected" : ""}>${n}x</option>`).join("");
+        sel.disabled = !isActive;
       });
     }
 
     function renderBlocks() {
       $("block-count").textContent = state.blocks.length;
+      $("sum-blocks").textContent = `${state.form} (${state.blocks.map(b => b.type[0]).join("")})`;
       const box = $("blocks-container"); box.innerHTML = "";
+      const secCounts = {}, secSeen = {};
+      state.blocks.forEach(b => secCounts[b.type] = (secCounts[b.type] || 0) + 1);
+
       state.blocks.forEach((b, idx) => {
+        secSeen[b.type] = (secSeen[b.type] || 0) + 1;
+        const secLabel = secCounts[b.type] > 1 ? `${b.type} ${secSeen[b.type]}` : b.type;
         const targets = (SYLLABLE_PATTERNS[b.type] || SYLLABLE_PATTERNS.Verse)[b.syllPattern || "A"];
         const lines = String(b.lyrics || "").split("\n").filter(Boolean);
         const pills = lines.map((l, li) => {
@@ -527,9 +636,10 @@
           return `<span class="syl-pill ${cls}">L${li+1}:${act}/${tgt}s</span>`;
         }).join(" ");
         const el = document.createElement("div"); el.className = "block" + (b.collapsed ? " collapsed" : "");
+        el.dataset.section = b.type;
         el.innerHTML = `
           <div class="block-head">
-            <div class="row"><span class="badge">#${idx+1} ${b.type}</span><select data-p="pat" style="width:auto;padding:2px 6px;font-size:11px;">${"ABCDEFGHIJ".split("").map(k=>`<option value="${k}" ${b.syllPattern===k?"selected":""}>Pola ${k}</option>`).join("")}</select></div>
+            <div class="row"><span class="badge">#${idx+1} ${secLabel}</span><select data-p="pat" style="width:auto;padding:2px 6px;font-size:11px;">${"ABCDEFGHIJ".split("").map(k=>`<option value="${k}" ${b.syllPattern===k?"selected":""}>Pola ${k}</option>`).join("")}</select></div>
             <div class="row"><button type="button" data-a="lock" class="butter">${b.lyricsLocked?"Unlock":"Lock"}</button><button type="button" data-a="tog" class="btn-mini">${b.collapsed?"+":"−"}</button></div>
           </div>
           <div class="block-body">
@@ -552,9 +662,13 @@
       const finalStyle = `${state.bpm ? state.bpm + " BPM, " : ""}${base}${lift}`;
       $("out-style").value = finalStyle;
       $("style-meter").textContent = `${finalStyle.length} / 1000 chars • Exclude: ${EXCLUDE_ANTI_FLAT}`;
-      const out = state.blocks.map((b, i) => {
+      const secCounts = {}, secSeen = {};
+      state.blocks.forEach(b => secCounts[b.type] = (secCounts[b.type] || 0) + 1);
+      const out = state.blocks.map(b => {
+        secSeen[b.type] = (secSeen[b.type] || 0) + 1;
+        const secLabel = secCounts[b.type] > 1 ? `${b.type} ${secSeen[b.type]}` : b.type;
         const loopTag = (state.autoLoop[b.type] || 1) > 1 ? ` (x${state.autoLoop[b.type]})` : "";
-        return `[${b.type} ${i+1}${loopTag}]\n[Chords: ${b.chords}]\n${state.stripHelper ? stripHelper(b.lyrics) : b.lyrics}`;
+        return `[${secLabel}${loopTag}]\n[Chords: ${b.chords}]\n${state.stripHelper ? stripHelper(b.lyrics) : b.lyrics}`;
       }).join("\n\n");
       $("out-lyrics").value = out;
       const sc = state.scorecard;
@@ -570,7 +684,7 @@
       $("track-bpm-slider").value = state.bpm || 110;
       $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${k===state.key?"selected":""}>${k}</option>`).join("");
       $("track-mode").value = state.mode;
-      $("track-form").innerHTML = FORM_DEFS.map(f => `<option value="${f.code}" ${f.code===state.form?"selected":""}>${f.code}</option>`).join("");
+      $("track-form").innerHTML = FORM_DEFS.map(f => `<option value="${f.code}" ${f.code===state.form?"selected":""}>${f.code} (${f.seq.join("-")})</option>`).join("");
       $("track-band").innerHTML = BAND_META.map(b => `<option value="${b.id}" ${b.id===state.bandId?"selected":""}>${b.band}</option>`).join("");
       $("toggle-lock-receipt").checked = state.lockReceipt01;
       $("btn-lock-receipt01").classList.toggle("active", state.lockReceipt01);
@@ -587,18 +701,34 @@
       $("take-a").classList.toggle("active", state.take === "A");
       $("take-b").classList.toggle("active", state.take === "B");
       ["chorus","melody","groove","riff","rap","arr"].forEach(k => $(`sc-${k}`).value = state.scorecard[k]);
+      $("sum-dna").textContent = `${state.title} • ${state.bpm} BPM • ${state.key} ${state.mode} • ${state.form}`;
       renderTracks(); renderStyle28(); renderChips(); renderChordDeck(); renderBlocks(); renderOutput(); renderLogs();
     }
 
     // Events
+    $("track-form").onchange = e => {
+      pushUndo(`Form -> ${e.target.value}`);
+      state.form = e.target.value;
+      syncBlocksWithForm(true);
+      log("FORM-SYNC", `Form diganti ke ${state.form} (${state.blocks.length} blok aktif, Bridge/Solo tersembunyi jika tidak dipakai)`);
+      save(); syncAll();
+      toast(`Form ${state.form} aktif (${state.blocks.length} blok)`);
+    };
+    $("btn-build-form").onclick = () => {
+      pushUndo("Bangun Ulang Blok");
+      state.blocks = formToSeq(state.form).map(makeBlock);
+      save(); syncAll();
+      toast(`Blok ${state.form} dibangun ulang`);
+    };
+
     $("btn-apply-style28").onclick = () => applyStyle28($("style28-select").value);
     $("btn-load-band-chips").onclick = () => { chipMode = "band4"; renderChips(); toast("4 style band dimuat ke chip"); };
     $("btn-restore-saved-chips").onclick = () => { chipMode = "saved"; renderChips(); toast("Chip preset tersimpan aktif"); };
     $("btn-auto-rotate").onclick = () => { state.autoRot = (state.autoRot + 1) % 8; save(); renderChordDeck(); };
     $("auto-chord-slot-select").onchange = e => { state.autoSelectedChords = e.target.value; save(); renderChordDeck(); };
-    $("btn-apply-chorus").onclick = () => { state.blocks.filter(b=>b.type==="Chorus").forEach(b=>b.chords=state.autoSelectedChords); save(); renderBlocks(); renderOutput(); };
-    $("btn-apply-verse").onclick = () => { state.blocks.filter(b=>b.type==="Verse").forEach(b=>b.chords=state.autoSelectedChords); save(); renderBlocks(); renderOutput(); };
-    $("btn-apply-all").onclick = () => { state.blocks.forEach(b=>b.chords=state.autoSelectedChords); save(); renderBlocks(); renderOutput(); };
+    $("btn-apply-chorus").onclick = () => { state.blocks.filter(b=>b.type==="Chorus").forEach(b=>b.chords=state.autoSelectedChords); save(); renderBlocks(); renderOutput(); toast("Chord diterapkan ke Chorus"); };
+    $("btn-apply-verse").onclick = () => { state.blocks.filter(b=>b.type==="Verse").forEach(b=>b.chords=state.autoSelectedChords); save(); renderBlocks(); renderOutput(); toast("Chord diterapkan ke Verse"); };
+    $("btn-apply-all").onclick = () => { state.blocks.forEach(b=>b.chords=state.autoSelectedChords); save(); renderBlocks(); renderOutput(); toast("Chord diterapkan ke semua blok"); };
 
     $("btn-toggle-paste-ai").onclick = () => { const p = $("paste-ai-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
     $("btn-close-paste-ai").onclick = () => $("paste-ai-panel").style.display = "none";
@@ -624,7 +754,6 @@
       save(); renderBlocks(); renderOutput(); toast("Multi-blok AI diterapkan");
     };
 
-    $("btn-build-form").onclick = () => { pushUndo("Bangun Form"); state.blocks = formToSeq(state.form).map(makeBlock); save(); renderBlocks(); renderOutput(); };
     $("btn-random-all").onclick = () => { state.blocks.forEach(b => b.syllPattern = "ABCDEFGHIJ"[Math.floor(Math.random()*10)]); save(); renderBlocks(); };
     $("btn-key-down").onclick = () => { state.key = KEYS[(KEYS.indexOf(state.key)+11)%12]; save(); syncAll(); };
     $("btn-key-up").onclick = () => { state.key = KEYS[(KEYS.indexOf(state.key)+1)%12]; save(); syncAll(); };
@@ -633,7 +762,6 @@
     $("bpm-clear").onclick = () => { state.bpm = 0; save(); syncAll(); };
     $("track-key").onchange = e => { state.key = e.target.value; save(); renderChordDeck(); };
     $("track-mode").onchange = e => { state.mode = e.target.value; save(); };
-    $("track-form").onchange = e => { state.form = e.target.value; save(); };
     $("toggle-lock-receipt").onchange = e => { state.lockReceipt01 = e.target.checked; save(); syncAll(); };
     $("btn-lock-receipt01").onclick = () => { state.lockReceipt01 = !state.lockReceipt01; save(); syncAll(); };
     $("toggle-anti-sus4").onchange = e => { state.antiSus4 = e.target.checked; save(); renderChordDeck(); };
@@ -653,11 +781,11 @@
     $("btn-add-track").onclick = () => { const t = makeTrack(`Track ${app.tracks.length+1}`); app.tracks.push(t); state = t; app.activeTrackId = t.id; save(); syncAll(); };
     $("btn-dup-track").onclick = () => { const t = JSON.parse(JSON.stringify(state)); t.id = "trk-"+Date.now(); t.title += " (Copy)"; app.tracks.push(t); state = t; app.activeTrackId = t.id; save(); syncAll(); };
     $("btn-del-track").onclick = () => { if (app.tracks.length<=1) return; app.tracks = app.tracks.filter(x=>x.id!==state.id); state = app.tracks[0]; app.activeTrackId = state.id; save(); syncAll(); };
-    $("btn-export").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(app,null,2)],{type:"application/json"})); a.download = "beatdrenaline-v4-full.json"; a.click(); };
+    $("btn-export").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(app,null,2)],{type:"application/json"})); a.download = "beatdrenaline-v4-1.json"; a.click(); };
     $("btn-copy-json").onclick = () => copyText(JSON.stringify(app,null,2), "JSON disalin");
     $("file-import").onchange = async e => { const f = e.target.files?.[0]; if (!f) return; app = JSON.parse(await f.text()); state = app.tracks.find(t=>t.id===app.activeTrackId)||app.tracks[0]; save(); syncAll(); };
     $("btn-undo").onclick = () => { if (!undoStack.length) return; app = JSON.parse(undoStack.pop()); state = app.tracks.find(t=>t.id===app.activeTrackId)||app.tracks[0]; $("btn-undo").textContent=`Undo (${undoStack.length})`; $("btn-undo").disabled=!undoStack.length; syncAll(); };
-    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToSeq(state.form).map(makeBlock); save(); renderBlocks(); renderOutput(); };
+    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToSeq(state.form).map(makeBlock); save(); syncAll(); };
     $("btn-clear-log").onclick = () => { app.logs = []; renderLogs(); };
     document.querySelectorAll("[data-sec-toggle]").forEach(btn => btn.onclick = () => $(`sec-${btn.dataset.secToggle}`).classList.toggle("collapsed"));
 
