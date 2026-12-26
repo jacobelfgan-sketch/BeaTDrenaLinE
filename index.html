@@ -120,6 +120,7 @@
       width: 100%; min-width: 0; background: var(--panel-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 16px; font-family: inherit;
     }
+    select { min-height: 40px; }
     input[type="range"] { padding: 2px 0; accent-color: var(--accent); cursor: pointer; }
     .bpm-slider-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; display: grid; gap: 4px; }
     .bpm-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text); }
@@ -726,6 +727,7 @@
     const STUDIO_BUILD_NO = "#4.7.1";
     const STORAGE_KEY = "beatdrenaline_studio_v471_patched";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const MODES = ["", "Minor", "Major", "Dorian", "Phrygian", "Mixolydian"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
     const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
     const STYLE_CHAR_SOFT_LIMIT = 1000;
@@ -991,6 +993,35 @@
       };
     }
 
+    function transposeRomanToken(tok, rootKey, fallbackVar, mode = "Minor", antiSus4 = true) {
+      const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(?:\(([^)]+)\))?(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
+      if (!m) return tok;
+      const isMinorScale = !mode || /minor|phrygian|dorian/i.test(mode);
+      const degMap = isMinorScale ? { i: 0, ii: 2, iii: 3, iv: 5, v: 7, vi: 8, vii: 10 } : { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
+      let semi = degMap[m[2].toLowerCase()] ?? 0;
+      if (m[1] === "b") semi -= 1; if (m[1] === "#") semi += 1;
+      const note = KEYS[(Math.max(0, KEYS.indexOf(rootKey || "A")) + semi + 120) % 12];
+      let suffix = m[4] || m[3] || "";
+      if (antiSus4 && suffix === "sus4") suffix = "5";
+      if (suffix) return `${note}${suffix}`;
+      if (fallbackVar === "5") return `${note}5`; if (fallbackVar === "m") return `${note}m`; if (fallbackVar === "maj") return note;
+      return m[2] !== m[2].toUpperCase() ? `${note}m` : note;
+    }
+    function progressionToChords(progStr, rootKey, fallbackVar, mode = "Minor", antiSus4 = true) {
+      return String(progStr || "").split("-").map(tok => transposeRomanToken(tok, rootKey, fallbackVar, mode, antiSus4)).filter(Boolean).join(" | ");
+    }
+    function fitChordsToBars(chordsStr, targetBars) {
+      const parts = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean);
+      return parts.length ? Array.from({ length: Math.max(1, targetBars) }, (_, i) => parts[i % parts.length]).join(" | ") : "";
+    }
+    function buildDefaultRiffs(root = "A", mode = "Minor", bars = 4, antiSus4 = true) {
+      const item = MODE_BANK_5.find(m => m.mode === mode) || MODE_BANK_5[0];
+      return {
+        riffUtama: fitChordsToBars(progressionToChords(item.utama, root, mode === "Major" ? "maj" : "m", mode, antiSus4), bars),
+        riffReff: fitChordsToBars(progressionToChords(item.reff, root, "5", mode, antiSus4), bars)
+      };
+    }
+
     function normalizeVerseSync(raw) { return { v1Nyala: Boolean(raw?.v1Nyala), v2Nyala: Boolean(raw?.v2Nyala) }; }
     function normalizeSyllState(raw = {}) {
       return {
@@ -1013,30 +1044,24 @@
     }
     function calcScorecardTotal(sc) { const s = normalizeScorecard(sc); return Math.round(s.chorus * 0.25 + s.melody * 0.20 + s.groove * 0.20 + s.riff * 0.15 + s.rap * 0.10 + s.arr * 0.10); }
 
-    function buildDefaultRiffs(root = "A", mode = "Minor", bars = 4) {
-      const item = MODE_BANK_5.find(m => m.mode === mode) || MODE_BANK_5[0];
-      return {
-        riffUtama: fitChordsToBars(progressionToChords(item.utama, root, mode === "Major" ? "maj" : "m", mode), bars),
-        riffReff: fitChordsToBars(progressionToChords(item.reff, root, "5", mode), bars)
-      };
-    }
-
     function snapshotTrack(src = {}) {
       const parsedRecBars = Number(src.recBars);
       const bpmNum = Number(src.bpm);
-      const formCode = src.form ?? "DEFAULT";
-      const rootKey = src.key ?? "A";
-      const modeVal = src.mode ?? "Minor";
+      const formCode = FORM_DEFS.some(f => f.code === src.form) ? src.form : "DEFAULT";
+      const rootKey = KEYS.includes(src.key) ? src.key : "A";
+      const modeVal = MODES.includes(src.mode) ? src.mode : "Minor";
       const barsVal = Number(src.autoBars) || 4;
-      const defaults = buildDefaultRiffs(rootKey, modeVal, barsVal);
+      const syllNorm = normalizeSyllState(src.syllState);
+      const defaults = buildDefaultRiffs(rootKey, modeVal || "Minor", barsVal, syllNorm.antiSus4);
+      const bandValid = BANDS_7_PRESET.presets.some(p => p.id === src.bandId) ? src.bandId : "LP01";
       return {
         id: src.id || ("trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5)),
         title: src.title ?? "", bpm: Number.isFinite(bpmNum) ? Math.max(0, bpmNum) : 0,
-        key: rootKey, mode: modeVal, bandId: src.bandId ?? "LP01", style28Code: src.style28Code ?? "00",
+        key: rootKey, mode: modeVal, bandId: bandValid, style28Code: src.style28Code ?? "00",
         form: formCode, take: src.take === "B" ? "B" : "A",
         stylePrompt: src.stylePrompt ?? RECEIPT_01_LOCKED.style, activePresetId: src.activePresetId ?? "receipt-01",
         autoTag1: src.autoTag1 ?? AUTO_AI_TAG1_NEUTRAL, autoTag2Key: src.autoTag2Key ?? "slot1",
-        verseSync: normalizeVerseSync(src.verseSync), syllState: normalizeSyllState(src.syllState), scorecard: normalizeScorecard(src.scorecard),
+        verseSync: normalizeVerseSync(src.verseSync), syllState: syllNorm, scorecard: normalizeScorecard(src.scorecard),
         autoMood: src.autoMood ?? "Aggressive", autoStory: src.autoStory ?? "", autoLang: ["id","en"].includes(src.autoLang) ? src.autoLang : "auto",
         autoVar: src.autoVar ?? "auto", autoBars: barsVal,
         riffUtama: src.riffUtama ?? defaults.riffUtama,
@@ -1259,12 +1284,12 @@
     function renderRiffBank5() {
       const grid = $("riff-bank-5-grid"); if (!grid) return;
       const bars = getEffectiveRecBars();
-      const root = state.key || "A";
+      const root = KEYS.includes(state.key) ? state.key : "A";
       const offset = Number(state.riffBankOffset) || 0;
       const ordered = MODE_BANK_5.map((_, idx) => MODE_BANK_5[(idx + offset) % MODE_BANK_5.length]);
       grid.innerHTML = ordered.map(item => {
-        const utama = fitChordsToBars(progressionToChords(item.utama, root, item.mode === "Major" ? "maj" : "m", item.mode), bars);
-        const reff = fitChordsToBars(progressionToChords(item.reff, root, "5", item.mode), bars);
+        const utama = fitChordsToBars(progressionToChords(item.utama, root, item.mode === "Major" ? "maj" : "m", item.mode, state.syllState.antiSus4), bars);
+        const reff = fitChordsToBars(progressionToChords(item.reff, root, "5", item.mode, state.syllState.antiSus4), bars);
         const isActive = state.mode === item.mode;
         return `
           <button type="button" class="riff-bank-card ${isActive ? "active" : ""}" data-riff-mode="${escapeHtml(item.mode)}" data-utama="${escapeHtml(utama)}" data-reff="${escapeHtml(reff)}">
@@ -1374,8 +1399,35 @@
       updateFormSyncWarning();
     }
 
-    function renderFormOptions() { $("track-form").innerHTML = FORM_DEFS.map(f => `<option value="${f.code}" ${state.form === f.code ? "selected" : ""}>${f.code} (${f.seq.join("-")})</option>`).join(""); }
-    function renderBandOptions() { $("track-band").innerHTML = `<option value="">— Pilih 7 Band —</option>` + BANDS_7_PRESET.presets.map(p => `<option value="${p.id}" ${state.bandId === p.id ? "selected" : ""}>${escapeHtml(p.band)} (${escapeHtml(p.name)})</option>`).join(""); }
+    function renderKeyOptions() {
+      const sel = $("track-key"); if (!sel) return;
+      const cur = KEYS.includes(state.key) ? state.key : "A";
+      state.key = cur;
+      sel.innerHTML = KEYS.map(k => `<option value="${k}">${k}</option>`).join("");
+      sel.value = cur;
+    }
+    function renderModeOptions() {
+      const sel = $("track-mode"); if (!sel) return;
+      const labels = { "": "— Kosong —", Minor: "Minor (m)", Major: "Major", Dorian: "Dorian", Phrygian: "Phrygian", Mixolydian: "Mixolydian" };
+      const cur = MODES.includes(state.mode) ? state.mode : "";
+      state.mode = cur;
+      sel.innerHTML = MODES.map(m => `<option value="${m}">${labels[m]}</option>`).join("");
+      sel.value = cur;
+    }
+    function renderFormOptions() {
+      const sel = $("track-form"); if (!sel) return;
+      sel.innerHTML = FORM_DEFS.map(f => `<option value="${f.code}">${f.code} (${f.seq.join("-")})</option>`).join("");
+      const valid = FORM_DEFS.some(f => f.code === state.form) ? state.form : "DEFAULT";
+      state.form = valid;
+      sel.value = valid;
+    }
+    function renderBandOptions() {
+      const sel = $("track-band"); if (!sel) return;
+      sel.innerHTML = `<option value="">— Pilih 7 Band —</option>` + BANDS_7_PRESET.presets.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.band)} (${escapeHtml(p.name)})</option>`).join("");
+      const valid = BANDS_7_PRESET.presets.some(p => p.id === state.bandId) ? state.bandId : "";
+      state.bandId = valid;
+      sel.value = valid;
+    }
 
     function renderBandStylesPanel() {
       const panel = $("band-styles-panel"); if (!panel) return;
@@ -1417,22 +1469,6 @@
       save(); syncUI(); toastMsg(`${appendMode ? "Digabung" : "Dipakai"}: [${item.code}] ${item.name}`);
     }
 
-    function transposeRomanToken(tok, rootKey, fallbackVar, mode = "Minor") {
-      const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(?:\(([^)]+)\))?(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
-      if (!m) return tok;
-      const isMinorScale = !mode || /minor|phrygian|dorian/i.test(mode);
-      const degMap = isMinorScale ? { i: 0, ii: 2, iii: 3, iv: 5, v: 7, vi: 8, vii: 10 } : { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
-      let semi = degMap[m[2].toLowerCase()] ?? 0;
-      if (m[1] === "b") semi -= 1; if (m[1] === "#") semi += 1;
-      const note = KEYS[(Math.max(0, KEYS.indexOf(rootKey || "A")) + semi + 120) % 12];
-      let suffix = m[4] || m[3] || "";
-      if (state.syllState.antiSus4 && suffix === "sus4") suffix = "5";
-      if (suffix) return `${note}${suffix}`;
-      if (fallbackVar === "5") return `${note}5`; if (fallbackVar === "m") return `${note}m`; if (fallbackVar === "maj") return note;
-      return m[2] !== m[2].toUpperCase() ? `${note}m` : note;
-    }
-    function progressionToChords(progStr, rootKey, fallbackVar, mode = "Minor") { return String(progStr || "").split("-").map(tok => transposeRomanToken(tok, rootKey, fallbackVar, mode)).filter(Boolean).join(" | "); }
-    function fitChordsToBars(chordsStr, targetBars) { const parts = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean); return parts.length ? Array.from({ length: Math.max(1, targetBars) }, (_, i) => parts[i % parts.length]).join(" | ") : ""; }
     function getEffectiveRecBars() { return state.recBarsEnabled ? Number(state.recBars) || 4 : (Number(state.autoBars) || 4); }
 
     function applyBandPreset(bandId) {
@@ -1444,12 +1480,12 @@
       state.autoVar = effVar; state.autoSelectedChords = "";
       if (!state.syllState.lockReceipt01) state.stylePrompt = expandStyle(`${band.tags}, ${band.guitar}, ${band.drum}, ${band.dj}`);
       const prog = band.progression || {};
-      const defs = buildDefaultRiffs(state.key || "A", state.mode || "Minor", getEffectiveRecBars());
-      state.riffUtama = prog.verse ? fitChordsToBars(progressionToChords(prog.verse, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor"), getEffectiveRecBars()) : defs.riffUtama;
-      state.riffReff = prog.chorus ? fitChordsToBars(progressionToChords(prog.chorus, state.key || "A", "5", state.mode || "Minor"), getEffectiveRecBars()) : defs.riffReff;
+      const defs = buildDefaultRiffs(state.key || "A", state.mode || "Minor", getEffectiveRecBars(), state.syllState.antiSus4);
+      state.riffUtama = prog.verse ? fitChordsToBars(progressionToChords(prog.verse, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4), getEffectiveRecBars()) : defs.riffUtama;
+      state.riffReff = prog.chorus ? fitChordsToBars(progressionToChords(prog.chorus, state.key || "A", "5", state.mode || "Minor", state.syllState.antiSus4), getEffectiveRecBars()) : defs.riffReff;
       state.blocks.forEach(b => {
         const rawProg = prog[b.type.toLowerCase()] || prog.verse || "";
-        if (rawProg) { b.prevChords = b.chords || ""; b.chords = progressionToChords(rawProg, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor"); b.chordRoot = state.key || "A"; }
+        if (rawProg) { b.prevChords = b.chords || ""; b.chords = progressionToChords(rawProg, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4); b.chordRoot = state.key || "A"; }
       });
       if (state.autoVocalEnabled) applyAutoVocalsToBlocks();
       if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
@@ -1498,7 +1534,7 @@
       return defs.map((_, idx) => {
         const item = defs[(idx + Math.max(0, offset)) % defs.length];
         const progForVar = effectiveVar === "5" ? item.prog.replace(/\b(b|#)?([ivIV]+)\b/g, "$1$25") : item.prog;
-        const ch = fitChordsToBars(progressionToChords(progForVar, root || "A", effectiveVar, mode || (isMinorLike ? "Minor" : "Major")), recBars);
+        const ch = fitChordsToBars(progressionToChords(progForVar, root || "A", effectiveVar, mode || (isMinorLike ? "Minor" : "Major"), state.syllState.antiSus4), recBars);
         return { slot: idx + 1, name: `${item.name} (${effectiveVar || "mix"})`, chords: ch };
       });
     }
@@ -1713,10 +1749,7 @@
     function syncUI() {
       isSyncing = true;
       $("track-title").value = state.title ?? ""; syncBpmUI();
-      $("track-key").innerHTML = KEYS.map(k => `<option value="${k}" ${state.key === k ? "selected" : ""}>${k}</option>`).join("");
-      $("track-key").value = state.key || "A";
-      $("track-mode").value = state.mode || "";
-      renderFormOptions(); renderBandOptions(); renderStyle28Controls();
+      renderKeyOptions(); renderModeOptions(); renderFormOptions(); renderBandOptions(); renderStyle28Controls();
       const activePreset = state.customPresets.find(p => p.id === state.activePresetId);
       if (activePreset) $("preset-name").value = activePreset.name;
       $("style-prompt").value = state.syllState.lockReceipt01 ? RECEIPT_01_LOCKED.style : (state.stylePrompt ?? "");
