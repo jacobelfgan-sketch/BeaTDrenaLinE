@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v4.7.1 (#4.7.1) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.7.2 (#4.7.2) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -163,11 +163,32 @@
     .v-toggle.is-nyala { color: #dcfce7; background: #144332; border-color: #86efac; box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.45); }
     .v-toggle.is-redup { color: #6b7280; background: #11151d; border-color: #2a3446; }
 
+    .trans-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .trans-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      transition: all 0.14s ease;
+    }
+    .trans-btn.is-nyala {
+      background: #1e3a4c;
+      border-color: #7dd3fc;
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.45);
+    }
+    .trans-btn.is-redup {
+      background: #11151d;
+      border-color: #2a3446;
+      color: #6b7280;
+      opacity: 0.7;
+    }
+
     .dna-subbox { margin-top: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; display: grid; gap: 8px; }
     .dna-subhead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
     .dna-subbody { display: grid; gap: 7px; }
     .vocal-sync-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
-    .loop-grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+    .loop-grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; }
     .riff-bank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
     .riff-bank-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; display: grid; gap: 3px; text-align: left; }
     .riff-bank-card.active { border-color: var(--p-sky-bd); box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.4); }
@@ -259,9 +280,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.7.1</span> <span class="ver-pill">#4.7.1</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.7.2</span> <span class="ver-pill">#4.7.2</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Patched from v4.7 • Riff Utama &amp; Riff Reff • Bank 5 Mode • Toggle Apply • Paste AI Chord</div>
+        <div class="brand-sub">Auto Loop 0.5x Step • Tombol Transisi Nyala/Redup • Riff Utama &amp; Reff • Bank 5 Mode</div>
       </div>
     </div>
     <div class="row">
@@ -428,8 +449,8 @@
         <div class="dna-subbox" id="auto-mood-box">
           <div class="dna-subhead">
             <div class="row">
-              <span class="badge">Chord &amp; Vocal Deck (v4.7.1)</span>
-              <span class="mini-summary" id="auto-mood-summary">8 Slot Chord • Riff Utama &amp; Reff • Bank 5 Mode</span>
+              <span class="badge">Chord &amp; Vocal Deck (v4.7.2)</span>
+              <span class="mini-summary" id="auto-mood-summary">Loop 0.5x Step • Transisi Nyala/Redup • Bank 5 Mode</span>
             </div>
             <div class="row">
               <button type="button" id="mode-manual" class="butter">Mode Manual</button>
@@ -460,7 +481,7 @@
 
             <div class="vocal-sync-box">
               <div class="row" style="justify-content: space-between;">
-                <strong style="color:var(--accent);">Riff Utama &amp; Riff Reff (v4.7.1)</strong>
+                <strong style="color:var(--accent);">Riff Utama &amp; Riff Reff (v4.7.2)</strong>
                 <div class="row">
                   <button type="button" id="btn-rotate-riff-bank" class="lavender" style="padding:2px 8px; font-size:10.5px;">Putar Bank 5 Mode</button>
                   <button type="button" id="btn-apply-riff-verse" class="ok" style="padding:2px 8px; font-size:10.5px;">Riff Utama → Verse</button>
@@ -514,11 +535,12 @@
               <div class="row" style="justify-content: space-between;">
                 <label style="flex-direction:row; align-items:center; gap:6px; margin:0;">
                   <input type="checkbox" id="auto-loop-toggle" style="width:auto;" />
-                  <span>Toggle Auto Loop per Bagian (1x–4x)</span>
+                  <span>Toggle Auto Loop per Bagian (0.5x Step • 0.5x–4x)</span>
                 </label>
                 <div class="row">
                   <button type="button" id="btn-loop-preset-balanced" class="lavender" style="padding:2px 7px; font-size:10.5px;">Preset 2x</button>
                   <button type="button" id="btn-loop-preset-v3s3" class="ok" style="padding:2px 7px; font-size:10.5px;">Verse 3x + Solo 3x</button>
+                  <button type="button" id="btn-loop-preset-15turn" class="butter" style="padding:2px 7px; font-size:10.5px;">1.5x Turn</button>
                   <span class="mini-summary" id="auto-loop-status">Nonaktif</span>
                 </div>
               </div>
@@ -529,6 +551,13 @@
                 <label>Bridge Loop <select id="auto-loop-bridge"></select></label>
                 <label>Solo Loop <select id="auto-loop-solo"></select></label>
                 <label>Outro Loop <select id="auto-loop-outro"></select></label>
+              </div>
+              <div style="margin-top:4px; display:grid; gap:4px;">
+                <div class="row" style="justify-content:space-between;">
+                  <span class="mini-summary" style="max-width:none;">Transisi Slot 0.5x (Klik Nyala / Redup — bebas pilih):</span>
+                  <span class="mini-summary" id="loop-trans-summary">Turnaround</span>
+                </div>
+                <div class="trans-grid" id="loop-transition-buttons"></div>
               </div>
             </div>
 
@@ -723,16 +752,26 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.7.1";
-    const STUDIO_BUILD_NO = "#4.7.1";
-    const STORAGE_KEY = "beatdrenaline_studio_v471_patched";
+    const STUDIO_VERSION = "v4.7.2";
+    const STUDIO_BUILD_NO = "#4.7.2";
+    const STORAGE_KEY = "beatdrenaline_studio_v472_patched";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const MODES = ["", "Minor", "Major", "Dorian", "Phrygian", "Mixolydian"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
     const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
     const STYLE_CHAR_SOFT_LIMIT = 1000;
     const LOOP_SECTIONS = ["Intro", "Verse", "Chorus", "Bridge", "Solo", "Outro"];
+    const LOOP_OPTIONS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
     const DEFAULT_LOOP_MAP = { Intro: 2, Verse: 2, Chorus: 2, Bridge: 1, Solo: 2, Outro: 1 };
+
+    const TRANSITION_BUTTONS = [
+      { id: "lift1", label: "Lift +1", cue: "upward chord lift, rising tension" },
+      { id: "swell", label: "Swell", cue: "rising swell into next section" },
+      { id: "drop1", label: "Drop -1", cue: "downward tension drop, dark pull" },
+      { id: "cut", label: "Dead Stop", cue: "abrupt drum cut, dead stop" },
+      { id: "halftime", label: "Half-Time", cue: "half-time slam transition" },
+      { id: "turn", label: "Turnaround", cue: "turnaround chord into hook" }
+    ];
 
     const MODE_BANK_5 = [
       { mode: "Minor", label: "Minor (m)", utama: "i - i - bVI - bVII", reff: "i - bIII - bVII - bVI" },
@@ -941,7 +980,44 @@
       return words.reduce((sum, w) => sum + countWordSyllablesEN(w), 0);
     }
     function stripHelperTags(text) { return String(text || "").replace(/\s*\(\d+\s*s(?:yl)?\)/gi, "").replace(/\s*\[(?:Syllable|Target|Pattern)[^\]]*\]/gi, "").trim(); }
-    function normalizeLoopMap(raw) { const out = { ...DEFAULT_LOOP_MAP }; if (raw && typeof raw === "object") LOOP_SECTIONS.forEach(sec => { const v = Number(raw[sec]); if (v >= 1 && v <= 4) out[sec] = v; }); return out; }
+
+    function normalizeLoopVal(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 1;
+      return Math.max(0.5, Math.min(4, Math.round(n * 2) / 2));
+    }
+    function normalizeLoopMap(raw) {
+      const out = { ...DEFAULT_LOOP_MAP };
+      if (raw && typeof raw === "object") {
+        LOOP_SECTIONS.forEach(sec => { if (raw[sec] !== undefined) out[sec] = normalizeLoopVal(raw[sec]); });
+      }
+      return out;
+    }
+    function normalizeLoopTransitions(raw) {
+      const validIds = new Set(TRANSITION_BUTTONS.map(t => t.id));
+      if (!Array.isArray(raw)) return ["turn"];
+      return [...new Set(raw.filter(id => validIds.has(id)))];
+    }
+    function getActiveTransitionItems(ids = state.loopTransitions) {
+      const set = new Set(normalizeLoopTransitions(ids));
+      return TRANSITION_BUTTONS.filter(t => set.has(t.id));
+    }
+    function expandChordsWithTransitions(chordsStr, baseBars, loopMult, activeIds = state.loopTransitions) {
+      const base = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (!base.length) return "";
+      const mult = normalizeLoopVal(loopMult);
+      const total = Math.max(1, Math.round((Number(baseBars) || base.length) * mult));
+      const out = Array.from({ length: total }, (_, i) => base[i % base.length]);
+      if (mult % 1 !== 0) {
+        const picks = getActiveTransitionItems(activeIds);
+        if (picks.length) {
+          const markers = picks.map(t => `[${t.label}]`).join(" ");
+          out[total - 1] = `${out[total - 1]} ${markers}`.trim();
+        }
+      }
+      return out.join(" | ");
+    }
+
     function getActiveFormSections() { const fromBlocks = new Set((state.blocks || []).map(b => b.type).filter(Boolean)); return fromBlocks.size ? fromBlocks : new Set(formToTypes(state.form || "DEFAULT")); }
     function copyTextSafe(text, okMsg) {
       const val = String(text || "");
@@ -1068,7 +1144,9 @@
         riffReff: src.riffReff ?? defaults.riffReff,
         riffBankOffset: Number(src.riffBankOffset) || 0,
         recBarsEnabled: Boolean(src.recBarsEnabled), recBars: REC_BAR_OPTIONS.includes(parsedRecBars) ? parsedRecBars : 4,
-        autoLoopEnabled: Boolean(src.autoLoopEnabled), autoLoopMap: normalizeLoopMap(src.autoLoopMap),
+        autoLoopEnabled: Boolean(src.autoLoopEnabled),
+        autoLoopMap: normalizeLoopMap(src.autoLoopMap),
+        loopTransitions: normalizeLoopTransitions(src.loopTransitions),
         autoRot: Number(src.autoRot) || 0, autoSeed: Number(src.autoSeed) || 1,
         autoSelectedChords: src.autoSelectedChords ?? "", autoCollapsed: Boolean(src.autoCollapsed),
         autoVocalEnabled: src.autoVocalEnabled !== undefined ? Boolean(src.autoVocalEnabled) : true,
@@ -1078,7 +1156,7 @@
         punctEnabled: src.punctEnabled !== undefined ? Boolean(src.punctEnabled) : true,
         punctMarks: Array.isArray(src.punctMarks) ? src.punctMarks.filter(m => PUNCT_MARKS.includes(m)) : [",", "-"],
         blocks: Array.isArray(src.blocks) && src.blocks.length
-          ? src.blocks.map((b, i) => ({ ...b, syllPattern: FORMULA_LETTERS.includes(b.syllPattern) ? b.syllPattern : "A", collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", prevChords: b.prevChords ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
+          ? src.blocks.map((b, i) => ({ ...b, syllPattern: FORMULA_LETTERS.includes(b.syllPattern) ? b.syllPattern : "A", collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", prevChords: b.prevChords ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: normalizeLoopVal(b.chordLoop ?? 1), chordSeed: Number(b.chordSeed) || (i + 1) }))
           : formToTypes(formCode).map((t, i) => makeBlock(t, i, false))
       };
     }
@@ -1104,7 +1182,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v47_clean") || localStorage.getItem("beatdrenaline_studio_v46_clean");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v471_patched") || localStorage.getItem("beatdrenaline_studio_v47_clean") || localStorage.getItem("beatdrenaline_studio_v46_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1307,7 +1385,7 @@
           state.riffReff = btn.dataset.reff;
           state.autoSelectedChords = "";
           $("track-mode").value = state.mode;
-          pushPatchLog("RIFF v4.7.1", state.mode, `Utama: ${state.riffUtama} | Reff: ${state.riffReff}`);
+          pushPatchLog("RIFF v4.7.2", state.mode, `Utama: ${state.riffUtama} | Reff: ${state.riffReff}`);
           save(); renderAutoMoodPanel(); toastMsg(`Bank ${state.mode} diterapkan ke Riff Utama & Reff`);
         };
       });
@@ -1317,13 +1395,15 @@
       const list = target === "all" ? state.blocks : state.blocks.filter(b => b.type === target);
       if (!list.length) return toastMsg(`Blok ${label} tidak ada`);
       pushUndo(`Terapkan ${label}`);
+      const map = normalizeLoopMap(state.autoLoopMap);
       list.forEach(b => {
         b.prevChords = b.chords || "";
-        if (target === "all") b.chords = b.type === "Chorus" ? (state.riffReff || state.riffUtama) : (state.riffUtama || b.chords);
-        else if (target === "Chorus") b.chords = state.riffReff || b.chords;
-        else b.chords = state.riffUtama || b.chords;
+        const raw = target === "all" ? (b.type === "Chorus" ? (state.riffReff || state.riffUtama) : (state.riffUtama || b.chords)) : (target === "Chorus" ? (state.riffReff || b.chords) : (state.riffUtama || b.chords));
+        const mult = state.autoLoopEnabled ? normalizeLoopVal(map[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+        b.chordLoop = mult;
+        b.chords = expandChordsWithTransitions(raw, b.bars || getEffectiveRecBars(), mult, state.loopTransitions);
       });
-      pushPatchLog("RIFF v4.7.1", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
+      pushPatchLog("RIFF v4.7.2", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
       save(); renderBlocks(); renderOutput(); toastMsg(`${label} diterapkan ke blok`);
     }
 
@@ -1350,8 +1430,40 @@
       if (!state.autoLoopEnabled) return 0;
       const map = normalizeLoopMap(state.autoLoopMap), activeSections = getActiveFormSections();
       let updated = 0;
-      state.blocks.forEach(b => { if (activeSections.has(b.type) && map[b.type]) { b.chordLoop = map[b.type]; updated++; } });
+      state.blocks.forEach(b => {
+        if (activeSections.has(b.type) && map[b.type]) {
+          const mult = normalizeLoopVal(map[b.type]);
+          b.chordLoop = mult;
+          if (b.chords) {
+            const baseSource = b.prevChords || b.chords.replace(/\s*\[[^\]]+\]/g, "");
+            b.chords = expandChordsWithTransitions(baseSource, b.bars || getEffectiveRecBars(), mult, state.loopTransitions);
+          }
+          updated++;
+        }
+      });
       return updated;
+    }
+
+    function renderLoopTransitionButtons() {
+      const box = $("loop-transition-buttons"); if (!box) return;
+      const activeIds = normalizeLoopTransitions(state.loopTransitions);
+      state.loopTransitions = activeIds;
+      box.innerHTML = TRANSITION_BUTTONS.map(t => {
+        const isNyala = activeIds.includes(t.id);
+        return `<button type="button" class="trans-btn ${isNyala ? "is-nyala" : "is-redup"}" data-trans-id="${escapeHtml(t.id)}" title="${escapeHtml(t.cue)}">${escapeHtml(t.label)} (${isNyala ? "Nyala" : "Redup"})</button>`;
+      }).join("");
+      const activeLabels = getActiveTransitionItems(activeIds).map(t => t.label);
+      if ($("loop-trans-summary")) $("loop-trans-summary").textContent = activeLabels.length ? activeLabels.join(" • ") : "Semua Redup";
+      box.querySelectorAll("[data-trans-id]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.transId;
+          const cur = normalizeLoopTransitions(state.loopTransitions);
+          state.loopTransitions = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+          if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
+          pushPatchLog("LOOP 0.5x", "TRANS", `Aktif: ${getActiveTransitionItems(state.loopTransitions).map(t => t.label).join(", ") || "None"}`);
+          save(); renderLoopTransitionButtons(); renderBlocks(); renderOutput();
+        };
+      });
     }
 
     function renderAutoLoopPanel() {
@@ -1360,11 +1472,17 @@
       const idMap = { Intro: "auto-loop-intro", Verse: "auto-loop-verse", Chorus: "auto-loop-chorus", Bridge: "auto-loop-bridge", Solo: "auto-loop-solo", Outro: "auto-loop-outro" };
       LOOP_SECTIONS.forEach(sec => {
         const sel = $(idMap[sec]); if (!sel) return;
-        const inForm = activeSections.has(sec), cur = map[sec] || 1;
-        sel.innerHTML = [1,2,3,4].map(n => `<option value="${n}" ${cur === n ? "selected" : ""}>${n}x Loop</option>`).join("");
+        const inForm = activeSections.has(sec), cur = normalizeLoopVal(map[sec] ?? 1);
+        sel.innerHTML = LOOP_OPTIONS.map(n => {
+          const tag = n % 1 !== 0 ? " (Turn)" : "";
+          return `<option value="${n}" ${cur === n ? "selected" : ""}>${n}x Loop${tag}</option>`;
+        }).join("");
         sel.disabled = !enabled || !inForm;
       });
-      $("auto-loop-status").textContent = enabled ? LOOP_SECTIONS.filter(s => activeSections.has(s)).map(s => `${s[0]}:${map[s] || 1}x`).join(" ") : "Nonaktif";
+      $("auto-loop-status").textContent = enabled
+        ? LOOP_SECTIONS.filter(s => activeSections.has(s)).map(s => `${s[0]}:${normalizeLoopVal(map[s] ?? 1)}x`).join(" ")
+        : "Nonaktif";
+      renderLoopTransitionButtons();
     }
 
     function applySectionCollapseUI() {
@@ -1483,9 +1601,17 @@
       const defs = buildDefaultRiffs(state.key || "A", state.mode || "Minor", getEffectiveRecBars(), state.syllState.antiSus4);
       state.riffUtama = prog.verse ? fitChordsToBars(progressionToChords(prog.verse, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4), getEffectiveRecBars()) : defs.riffUtama;
       state.riffReff = prog.chorus ? fitChordsToBars(progressionToChords(prog.chorus, state.key || "A", "5", state.mode || "Minor", state.syllState.antiSus4), getEffectiveRecBars()) : defs.riffReff;
+      const map = normalizeLoopMap(state.autoLoopMap);
       state.blocks.forEach(b => {
         const rawProg = prog[b.type.toLowerCase()] || prog.verse || "";
-        if (rawProg) { b.prevChords = b.chords || ""; b.chords = progressionToChords(rawProg, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4); b.chordRoot = state.key || "A"; }
+        if (rawProg) {
+          b.prevChords = b.chords || "";
+          const baseCh = progressionToChords(rawProg, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4);
+          const mult = state.autoLoopEnabled ? normalizeLoopVal(map[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+          b.chordLoop = mult;
+          b.chords = expandChordsWithTransitions(baseCh, b.bars || getEffectiveRecBars(), mult, state.loopTransitions);
+          b.chordRoot = state.key || "A";
+        }
       });
       if (state.autoVocalEnabled) applyAutoVocalsToBlocks();
       if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
@@ -1577,6 +1703,7 @@
       const recBars = getEffectiveRecBars(), tag2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
       const targets = state.blocks.filter(filterFn);
       if (!targets.length) return toastMsg(`Blok ${label} tidak ada di form aktif`);
+      const map = normalizeLoopMap(state.autoLoopMap);
       const activeChords = state.autoSelectedChords ? fitChordsToBars(state.autoSelectedChords, recBars) : "";
       const alreadyOn = activeChords ? targets.every(b => (b.chords || "").trim() === activeChords) : false;
 
@@ -1588,7 +1715,13 @@
       } else {
         targets.forEach(b => {
           b.prevChords = b.chords || "";
-          if (activeChords) { b.chords = activeChords; b.bars = recBars; b.chordRoot = state.key || "A"; }
+          const mult = state.autoLoopEnabled ? normalizeLoopVal(map[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+          b.chordLoop = mult;
+          if (activeChords) {
+            b.chords = expandChordsWithTransitions(activeChords, recBars, mult, state.loopTransitions);
+            b.bars = recBars;
+            b.chordRoot = state.key || "A";
+          }
           b.mood = state.autoMood; if (!b.tagManualOverride) b.tag2 = tag2Obj.cue;
         });
         applyAutoVocalsToBlocks(); applyAutoLoopsToBlocks();
@@ -1601,11 +1734,13 @@
     function mergedBlockTags(b) {
       const fMeta = getFormulaMeta(b.syllPattern || state.syllState.letter || "A");
       const deliveryCue = state.syllState.includeRhymeInPrompt ? fMeta.cue : "";
+      const loopMult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+      const transCue = (loopMult % 1 !== 0) ? getActiveTransitionItems(state.loopTransitions).map(t => t.cue).join(", ") : "";
       if (state.controlMode === "auto-ai" && !b.tagManualOverride) {
         const t2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
-        return dedupCommaList([state.autoTag1, t2Obj.cue, deliveryCue].filter(Boolean).join(", "));
+        return dedupCommaList([state.autoTag1, t2Obj.cue, deliveryCue, transCue].filter(Boolean).join(", "));
       }
-      return dedupCommaList([resolveTagItem(b.type, "tag1", b.tag).prompt, resolveTagItem(b.type, "tag2", b.tag2).prompt, deliveryCue].filter(Boolean).join(", "));
+      return dedupCommaList([resolveTagItem(b.type, "tag1", b.tag).prompt, resolveTagItem(b.type, "tag2", b.tag2).prompt, deliveryCue, transCue].filter(Boolean).join(", "));
     }
 
     function renderTracks() {
@@ -1647,6 +1782,10 @@
           return `<span class="syl-pill ${getSyllableBadgeClass(actual, target)}">L${li + 1}: ${actual}/${target}s</span>`;
         }).join(" ");
 
+        const loopMult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+        const barCount = Math.max(1, Math.round((Number(b.bars) || 4) * loopMult));
+        const transNote = loopMult % 1 !== 0 ? ` • ${getActiveTransitionItems(state.loopTransitions).map(t => t.label).join("/") || "Turn"}` : "";
+
         const el = document.createElement("div"); el.className = "block" + (b.collapsed ? " collapsed" : ""); el.dataset.section = b.type;
         const patOpts = FORMULA_LETTERS.map(k => `<option value="${k}" ${(b.syllPattern || "A") === k ? "selected" : ""}>${escapeHtml(formatFormulaLabel(k))}</option>`).join("");
         const vocalOpts = vocals.map(v => `<option value="${escapeHtml(v)}" ${b.vocal === v ? "selected" : ""}>${escapeHtml(v)}</option>`).join("");
@@ -1677,7 +1816,7 @@
               <label>Tag 1 — Vocal <textarea data-field="tag" class="tag-field js-manual-tag" data-override="${b.tagManualOverride ? "1" : "0"}" rows="2" ${isManualTagEditable ? "" : "disabled"}>${escapeHtml(b.tag || "")}</textarea><div class="tag-picker" data-picker="1">${tagButtons1}</div></label>
               <label>Tag 2 — Aransemen <textarea data-field="tag2" class="tag-field js-manual-tag" data-override="${b.tagManualOverride ? "1" : "0"}" rows="2" ${isManualTagEditable ? "" : "disabled"}>${escapeHtml(b.tag2 || "")}</textarea><div class="tag-picker" data-picker="2">${tagButtons2}</div></label>
             </div>
-            <label>Chords <input data-field="chords" type="text" value="${escapeHtml(b.chords || "")}" /></label>
+            <label>Chords (${loopMult}x • ${barCount} bar${escapeHtml(transNote)}) <input data-field="chords" type="text" value="${escapeHtml(b.chords || "")}" /></label>
             <label>Lyrics ${b.lyricsLocked ? "(TERKUNCI)" : ""} <textarea data-field="lyrics" rows="4">${escapeHtml(b.lyrics || "")}</textarea></label>
           </div>
         `;
@@ -1710,9 +1849,10 @@
     function buildBlockPrompt(b, i) {
       const sylInfo = resolveSectionTargets(b, state.form || "DEFAULT");
       const fMeta = getFormulaMeta(sylInfo.letter);
+      const loopMult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
       return [
         `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form}`,
-        `Riff Utama: ${state.riffUtama || "-"} | Riff Reff: ${state.riffReff || "-"}`,
+        `Riff Utama: ${state.riffUtama || "-"} | Riff Reff: ${state.riffReff || "-"} | Loop: ${loopMult}x`,
         buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(), buildSyllablePromptSnippet(),
         `Blok #${i + 1} [${b.type} | ${b.vocal} | ${b.mood} | ${sylInfo.source} | Delivery: ${fMeta.desc} | Tags: ${mergedBlockTags(b)}]`,
         `Target Syllable (${formatFormulaLabel(sylInfo.letter)}): ${sylInfo.mode === "instrumental" ? "0 (instrumental)" : sylInfo.targets.join("-")}`,
@@ -1802,10 +1942,17 @@
     $("auto-vocal-v1").onchange = e => { state.autoVocalV1 = e.target.value; applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
     $("auto-vocal-v2").onchange = e => { state.autoVocalV2 = e.target.value; applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
     $("auto-vocal-chorus").onchange = e => { state.autoVocalChorus = e.target.value; applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
-    $("auto-loop-toggle").onchange = e => { state.autoLoopEnabled = e.target.checked; if (state.autoLoopEnabled) applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderOutput(); };
-    LOOP_SECTIONS.forEach(sec => { $(`auto-loop-${sec.toLowerCase()}`).onchange = e => { state.autoLoopMap[sec] = Number(e.target.value) || 1; if (state.autoLoopEnabled) applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderOutput(); }; });
-    $("btn-loop-preset-balanced").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro:2, Verse:2, Chorus:2, Bridge:1, Solo:2, Outro:1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderOutput(); };
-    $("btn-loop-preset-v3s3").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro:2, Verse:3, Chorus:2, Bridge:1, Solo:3, Outro:1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderOutput(); };
+    $("auto-loop-toggle").onchange = e => { state.autoLoopEnabled = e.target.checked; if (state.autoLoopEnabled) applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); };
+    LOOP_SECTIONS.forEach(sec => {
+      $(`auto-loop-${sec.toLowerCase()}`).onchange = e => {
+        state.autoLoopMap[sec] = normalizeLoopVal(e.target.value);
+        if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
+        save(); renderAutoLoopPanel(); renderBlocks(); renderOutput();
+      };
+    });
+    $("btn-loop-preset-balanced").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro:2, Verse:2, Chorus:2, Bridge:1, Solo:2, Outro:1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); };
+    $("btn-loop-preset-v3s3").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro:2, Verse:3, Chorus:2, Bridge:1, Solo:3, Outro:1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); };
+    $("btn-loop-preset-15turn").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro:1.5, Verse:1.5, Chorus:1.5, Bridge:1.5, Solo:1.5, Outro:1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); toastMsg("Preset 1.5x Turn aktif"); };
     $("auto-mood-story").oninput = e => { if (!isSyncing) { state.autoStory = e.target.value; save(); } };
     $("punct-toggle").onchange = e => { state.punctEnabled = e.target.checked; save(); renderAutoMoodPanel(); };
     $("btn-punct-safe").onclick = () => { state.punctEnabled = true; state.punctMarks = [",","-"]; save(); renderAutoMoodPanel(); };
@@ -1899,7 +2046,8 @@
       const blocksText = state.blocks.map((b, i) => {
         const s = resolveSectionTargets(b, state.form);
         const label = getNumberedBlockLabels(state.blocks)[i]?.label || b.type;
-        return `${i + 1}. [${label}] ${formatFormulaLabel(s.letter)} target [${s.targets.join("-")}] (±2) | Chords: ${b.chords || "-"} | Tags: ${mergedBlockTags(b)}`;
+        const loopMult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+        return `${i + 1}. [${label}] ${formatFormulaLabel(s.letter)} target [${s.targets.join("-")}] (±2) | Loop ${loopMult}x | Chords: ${b.chords || "-"} | Tags: ${mergedBlockTags(b)}`;
       }).join("\n");
       const excludeText = state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude : "none";
       const promptText = [
@@ -1965,7 +2113,7 @@
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe(stripHelperTags($("out-lyrics").value), "Lyrics bersih disalin");
 
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "beatdrenaline-v4.7.1.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "beatdrenaline-v4.7.2.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
