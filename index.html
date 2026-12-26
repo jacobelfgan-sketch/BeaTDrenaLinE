@@ -1360,8 +1360,20 @@
       `).join("");
 
       $("btn-close-band-styles")?.addEventListener("click", () => { showAllBandStyles = false; renderBandStylesPanel(); });
-      panel.querySelectorAll("[data-pick-style]").forEach(b => { b.onclick = () => applyStyle28Preset(b.dataset.pickStyle, false); });
-      panel.querySelectorAll("[data-append-style]").forEach(b => { b.onclick = () => applyStyle28Preset(b.dataset.appendStyle, true); });
+      panel.querySelectorAll("[data-pick-style]").forEach(b => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          showAllBandStyles = false;
+          applyStyle28Preset(b.dataset.pickStyle, false);
+        };
+      });
+      panel.querySelectorAll("[data-append-style]").forEach(b => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          showAllBandStyles = false;
+          applyStyle28Preset(b.dataset.appendStyle, true);
+        };
+      });
     }
 
     function renderStyle28Controls() {
@@ -1382,6 +1394,7 @@
     function applyStyle28Preset(code, appendMode = false) {
       const item = STYLE_28_PRESETS.find(p => p.code === code) || STYLE_28_PRESETS[0];
       pushUndo(`${appendMode ? "Gabung" : "Style"} [${item.code}]`);
+      showAllBandStyles = false;
       state.style28Code = item.code;
       selectedStyle28Band = item.band;
       state.syllState.lockReceipt01 = false;
