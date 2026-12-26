@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v4.6 (#4.6) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.7 (#4.7) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -132,7 +132,7 @@
     button, .btn-chip {
       background: var(--p-neutral-bg); color: var(--p-neutral-tx); border: 1px solid var(--p-neutral-bd);
       border-radius: 8px; padding: 6px 10px; font-size: 11.5px; cursor: pointer; font-weight: 700; white-space: nowrap;
-      transition: transform 0.08s ease, filter 0.12s ease; display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.08s ease, filter 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease; display: inline-flex; align-items: center; justify-content: center;
     }
     button:hover:not(:disabled), .btn-chip:hover { filter: brightness(1.12); transform: translateY(-1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -143,6 +143,20 @@
     button.butter, .btn-chip.butter { background: var(--p-butter-bg); border-color: var(--p-butter-bd); color: var(--p-butter-tx); }
     button.danger, .btn-chip.danger { background: var(--p-rose-bg); border-color: var(--p-rose-bd); color: var(--p-rose-tx); }
     button.active { outline: 2px solid var(--p-butter-bd); box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22); }
+
+    .apply-toggle { font-weight: 800; transition: all 0.15s ease; }
+    .apply-toggle.is-off {
+      opacity: 0.46;
+      color: #8b9bb4;
+      background: #11151d;
+      border-color: #2a3446;
+      box-shadow: none;
+    }
+    .apply-toggle.is-on {
+      opacity: 1;
+      outline: 2px solid var(--p-butter-bd);
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.25);
+    }
 
     .v-toggle { font-weight: 800; transition: all 0.15s ease; }
     .v-toggle.is-nyala { color: #dcfce7; background: #144332; border-color: #86efac; box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.45); }
@@ -241,9 +255,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.6</span> <span class="ver-pill">#4.6</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.7</span> <span class="ver-pill">#4.7</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Update #4.6 • 6-Tone Vocal Deck • Chord Fix • Auto-Clean</div>
+        <div class="brand-sub">Update #4.7 • 4–10 Bar • Chord Mode Fix • Toggle Apply • Paste AI Chord</div>
       </div>
     </div>
     <div class="row">
@@ -441,11 +455,11 @@
             </div>
 
             <div class="grid-3">
-              <label>Bar
+              <label>Bar (4–10)
                 <select id="auto-mood-bars">
-                  <option value="4">4 Bar</option>
-                  <option value="6">6 Bar</option>
-                  <option value="8">8 Bar</option>
+                  <option value="4">4 Bar</option><option value="5">5 Bar</option><option value="6">6 Bar</option>
+                  <option value="7">7 Bar</option><option value="8">8 Bar</option><option value="9">9 Bar</option>
+                  <option value="10">10 Bar</option>
                 </select>
               </label>
               <label>Mood AI
@@ -531,11 +545,25 @@
                 <button type="button" id="lang-en" class="primary">EN</button>
               </div>
             </div>
+
             <div class="row">
-              <button type="button" id="btn-apply-chorus" class="peach">Terapkan ke Chorus</button>
-              <button type="button" id="btn-apply-verse" class="lavender">Terapkan ke Verse</button>
-              <button type="button" id="btn-apply-all" class="primary">Terapkan ke Semua</button>
+              <button type="button" id="btn-apply-verse" class="lavender apply-toggle is-off">Terapkan ke Verse</button>
+              <button type="button" id="btn-apply-prechorus" class="butter apply-toggle is-off">Terapkan ke Pre-Chorus</button>
+              <button type="button" id="btn-apply-chorus" class="peach apply-toggle is-off">Terapkan ke Chorus</button>
+              <button type="button" id="btn-apply-all" class="primary apply-toggle is-off">Terapkan ke Semua</button>
+            </div>
+            <div class="row">
               <button type="button" id="btn-copy-auto-chord" class="ok">Copy AI Chord</button>
+              <button type="button" id="btn-toggle-paste-chord" class="butter">Paste AI Chord</button>
+            </div>
+            <div id="paste-chord-panel" style="display:none; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: none; gap: 6px;">
+              <label style="margin:0;">Tempel Chord dari AI (contoh: <span class="mono">Am | F | C | G</span> atau <span class="mono">G#m - E - B - F#</span>)
+                <input id="paste-chord-input" type="text" placeholder="Am | F | C | G" />
+              </label>
+              <div class="row" style="margin-top:6px;">
+                <button type="button" id="btn-apply-paste-chord" class="primary">Masuk ke Slot &amp; Target Aktif</button>
+                <button type="button" id="btn-close-paste-chord">Tutup</button>
+              </div>
             </div>
           </div>
         </div>
@@ -670,9 +698,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.6";
-    const STUDIO_BUILD_NO = "#4.6";
-    const STORAGE_KEY = "beatdrenaline_studio_v46_clean";
+    const STUDIO_VERSION = "v4.7";
+    const STUDIO_BUILD_NO = "#4.7";
+    const STORAGE_KEY = "beatdrenaline_studio_v47_clean";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
     const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
@@ -748,65 +776,19 @@
       }
     };
 
-    // 6 Nada per Karakter (Low -> Mid -> Wide -> Tension -> High Power -> Climax)
     const BASE_VOCALS = [
       "Default",
-      // Scott (Baritone / Post-Grunge)
-      "Low Baritone (Scott)",
-      "Mid Baritone (Scott)",
-      "Wide Chest (Scott)",
-      "Tension Lift (Scott)",
-      "High Power Belt (Scott)",
-      "Dynamic Vibrato (Scott)",
-      // Mike (Rap / Cadence)
-      "Dry Double-Time (Mike)",
-      "Rhythmic Rap (Mike)",
-      "Wide Rap Layer (Mike)",
-      "Rap MC (Mike)",
-      "High Power Shout (Mike)",
-      "Chant Cadence (Mike)",
-      // Chester (High / Climax)
-      "Low Grit (Chester)",
-      "Raspy Mid (Chester)",
-      "Wide Scream (Chester)",
-      "Tension Lift (Chester)",
-      "High Power Belt (Chester)",
-      "Fry Scream Climax (Chester)",
-      // Anne (Vokal Wanita / Hook)
-      "Breath Verse (Anne)",
-      "Clean Hook (Anne)",
-      "Wide Harmony (Anne)",
-      "Head-Voice Lift (Anne)",
-      "High Power Hook (Anne)",
-      "Echo Tag (Anne)"
+      "Low Baritone (Scott)", "Mid Baritone (Scott)", "Wide Chest (Scott)", "Tension Lift (Scott)", "High Power Belt (Scott)", "Dynamic Vibrato (Scott)",
+      "Dry Double-Time (Mike)", "Rhythmic Rap (Mike)", "Wide Rap Layer (Mike)", "Rap MC (Mike)", "High Power Shout (Mike)", "Chant Cadence (Mike)",
+      "Low Grit (Chester)", "Raspy Mid (Chester)", "Wide Scream (Chester)", "Tension Lift (Chester)", "High Power Belt (Chester)", "Fry Scream Climax (Chester)",
+      "Breath Verse (Anne)", "Clean Hook (Anne)", "Wide Harmony (Anne)", "Head-Voice Lift (Anne)", "High Power Hook (Anne)", "Echo Tag (Anne)"
     ];
 
     const VOCAL_MODIFIERS = {
-      "Default": 1.0,
-      "Low Baritone (Scott)": 0.75,
-      "Mid Baritone (Scott)": 0.90,
-      "Wide Chest (Scott)": 0.90,
-      "Tension Lift (Scott)": 0.95,
-      "High Power Belt (Scott)": 0.85,
-      "Dynamic Vibrato (Scott)": 0.85,
-      "Dry Double-Time (Mike)": 1.45,
-      "Rhythmic Rap (Mike)": 1.25,
-      "Wide Rap Layer (Mike)": 1.15,
-      "Rap MC (Mike)": 1.40,
-      "High Power Shout (Mike)": 1.15,
-      "Chant Cadence (Mike)": 1.10,
-      "Low Grit (Chester)": 0.80,
-      "Raspy Mid (Chester)": 0.92,
-      "Wide Scream (Chester)": 0.78,
-      "Tension Lift (Chester)": 0.90,
-      "High Power Belt (Chester)": 0.80,
-      "Fry Scream Climax (Chester)": 0.70,
-      "Breath Verse (Anne)": 1.00,
-      "Clean Hook (Anne)": 0.90,
-      "Wide Harmony (Anne)": 0.88,
-      "Head-Voice Lift (Anne)": 0.85,
-      "High Power Hook (Anne)": 0.82,
-      "Echo Tag (Anne)": 0.95
+      "Default": 1.0, "Low Baritone (Scott)": 0.75, "Mid Baritone (Scott)": 0.90, "Wide Chest (Scott)": 0.90, "Tension Lift (Scott)": 0.95, "High Power Belt (Scott)": 0.85, "Dynamic Vibrato (Scott)": 0.85,
+      "Dry Double-Time (Mike)": 1.45, "Rhythmic Rap (Mike)": 1.25, "Wide Rap Layer (Mike)": 1.15, "Rap MC (Mike)": 1.40, "High Power Shout (Mike)": 1.15, "Chant Cadence (Mike)": 1.10,
+      "Low Grit (Chester)": 0.80, "Raspy Mid (Chester)": 0.92, "Wide Scream (Chester)": 0.78, "Tension Lift (Chester)": 0.90, "High Power Belt (Chester)": 0.80, "Fry Scream Climax (Chester)": 0.70,
+      "Breath Verse (Anne)": 1.00, "Clean Hook (Anne)": 0.90, "Wide Harmony (Anne)": 0.88, "Head-Voice Lift (Anne)": 0.85, "High Power Hook (Anne)": 0.82, "Echo Tag (Anne)": 0.95
     };
 
     const VOCAL_CUE_MAP = {
@@ -854,9 +836,7 @@
       { key: "slot2", label: "Slot 2 — Arp Bridge", cue: "arpeggio tension swell, sub-heavy low-end, deep sub bass" }
     ];
 
-    function expandStyle(bandFlavor) {
-      return `${USER_STYLE_BASE} ${bandFlavor}`;
-    }
+    function expandStyle(bandFlavor) { return `${USER_STYLE_BASE} ${bandFlavor}`; }
 
     const STYLE_28_PRESETS = [
       { code: "00", band: "DeLzy", name: "2000s Post-Grunge Nu-Metal Base", style: USER_STYLE_BASE },
@@ -866,42 +846,36 @@
       { code: "04", band: "Linkin Park", name: "Dual Vocal Contrast", style: expandStyle("Alternating rap MC cadence and soaring baritone hooks, gang vocal chants, tight low-end.") },
       { code: "05", band: "Linkin Park", name: "Arena Closure Riff", style: expandStyle("Wide stereo guitars, repetitive hook lock, explosive final chord stop.") },
       { code: "06", band: "Linkin Park", name: "Staccato Groove Cut", style: expandStyle("Stop-start syncopated riffs, dry snare pocket, clean arpeggio accents.") },
-
       { code: "07", band: "Limp Bizkit", name: "Funk Groove Nu Metal", style: expandStyle("Bouncy hip-hop bass groove, swaggering pocket, instrumental DJ turntable scratches.") },
       { code: "08", band: "Limp Bizkit", name: "Turntable Bounce", style: expandStyle("Heavy turntable scratches, punchy acoustic drums, groovy percussion, wide chorus.") },
       { code: "09", band: "Limp Bizkit", name: "Swag Riff Lock", style: expandStyle("Bouncy power chord slides, palm-muted chugs, gang vocal chants.") },
       { code: "10", band: "Limp Bizkit", name: "Slap Bass Impact", style: expandStyle("Driving bassline, tight groove lock, explosive half-time drop.") },
       { code: "11", band: "Limp Bizkit", name: "Hip-Hop Pocket Rock", style: expandStyle("Groovy hip-hop percussion, dry expressive rap flow, anthemic chorus hook.") },
       { code: "12", band: "Limp Bizkit", name: "Mosh Pit Bounce", style: expandStyle("Bouncy drop-tuned chords, explosive gang vocals, high-energy transitions.") },
-
       { code: "13", band: "Creed", name: "Melodic Groove Post Grunge", style: expandStyle("Clean add9 arpeggio accents, warm soaring baritone belt, big arena snare.") },
       { code: "14", band: "Creed", name: "Stadium Anthem Lift", style: expandStyle("Ringing open power chords, emotional climax, wide stereo chorus.") },
       { code: "15", band: "Creed", name: "Baritone Verse Pulse", style: expandStyle("Warm chest resonance, steady groove pocket, controlled overdrive lift.") },
       { code: "16", band: "Creed", name: "Wide Chorus Swell", style: expandStyle("Soaring melodic chorus hook, tight bass, punchy kick and snare, wide dynamic arc.") },
       { code: "17", band: "Creed", name: "Dark Arpeggio Intro", style: expandStyle("Moody minor arpeggio intro, heavy drop-tuned entry, dramatic dynamics.") },
       { code: "18", band: "Creed", name: "Final Chord Fade", style: expandStyle("Heavy riff support, soaring baritone hook, resonant final chord stop.") },
-
       { code: "19", band: "Alter Bridge", name: "Technical Groove Hard Rock", style: expandStyle("Technical alternative metal riffs, tight acoustic drums, soaring chorus hook.") },
       { code: "20", band: "Alter Bridge", name: "Double-Kick Lift", style: expandStyle("Punchy double-kick drum lift, driving overdrive riffs, melodic baritone belt.") },
       { code: "21", band: "Alter Bridge", name: "Riff Tension Build", style: expandStyle("Syncopated riff tension, rising bridge swell, explosive chorus release.") },
       { code: "22", band: "Alter Bridge", name: "Modern Heavy Pocket", style: expandStyle("Crisp snare, deep tight bass, palm-muted rhythmic riffs, strong hook.") },
       { code: "23", band: "Alter Bridge", name: "Octave Lead Anthem", style: expandStyle("Catchy octave guitar hooks, powerful kick and snare, gang vocal accents.") },
       { code: "24", band: "Alter Bridge", name: "Breakdown Impact", style: expandStyle("Explosive half-time breakdown, drop-tuned chugs, sharp final cutoff.") },
-
       { code: "25", band: "Korn", name: "Dark Groove Nu Metal", style: expandStyle("Low-tuned heavy chugs, syncopated bass groove, dark industrial tension.") },
       { code: "26", band: "Korn", name: "Sub-Bass Dread", style: expandStyle("Sub-heavy low-end, eerie guitar harmonics, booming snare, dark half-time breakdown.") },
       { code: "27", band: "Korn", name: "Stop-Start Chug", style: expandStyle("Stop-start drop-tuned riffs, heavy snare impact, gang vocal chants.") },
       { code: "28", band: "Korn", name: "Raw Tension Riff", style: expandStyle("Tense verse build, heavy palm-muted chugs, explosive chorus release.") },
       { code: "29", band: "Korn", name: "Dissonant Groove Lock", style: expandStyle("Dissonant low-tuned riffs locked with kick, raw dynamic transitions.") },
       { code: "30", band: "Korn", name: "Abyssal Closure", style: expandStyle("Crushing low-end riff, half-time impact drop, dramatic silence gap, hard stop.") },
-
       { code: "31", band: "P.O.D.", name: "Offbeat Groove Nu Metal", style: expandStyle("Upbeat reggae-skank guitar accents, heavy drop-tuned power chords, uplifting chorus.") },
       { code: "32", band: "P.O.D.", name: "Youth Anthem Bounce", style: expandStyle("Bouncy groove pocket, crisp snare, addictive vocal hook, gang vocal chants.") },
       { code: "33", band: "P.O.D.", name: "Skank Riff Impact", style: expandStyle("Syncopated offbeat chugs, booming acoustic drums, dynamic verse-to-chorus lift.") },
       { code: "34", band: "P.O.D.", name: "Baritone Chant Hook", style: expandStyle("Expressive vocal phrasing, repetitive stadium chant, deep tight bass.") },
       { code: "35", band: "P.O.D.", name: "Sun-Scorched Breakdown", style: expandStyle("Percussive drum build, explosive half-time drop, tight guitar lock.") },
       { code: "36", band: "P.O.D.", name: "Unity Closure", style: expandStyle("Wide chorus lift, heavy riff support, soaring hook repetition, hard stop.") },
-
       { code: "37", band: "System of a Down", name: "Punchy Riff Anthem", style: expandStyle("Tight down-tuned riffs, stop-start dynamics, driving snare fills.") },
       { code: "38", band: "System of a Down", name: "Staccato Frenzy", style: expandStyle("Rapid syncopated guitar stabs, sharp vocal cadence, explosive chorus release.") },
       { code: "39", band: "System of a Down", name: "Armenian Folk Tension", style: expandStyle("Exotic minor riff motifs, dramatic dynamic shifts, raw hook belt.") },
@@ -912,13 +886,13 @@
 
     const BANDS_7_PRESET = {
       presets: [
-        { id: "LP01", band: "Linkin Park", name: "Hook Rap-Rock", scale: "Minor", defaultVar: "5", progression: { intro: "i5 - bVI5 - bIII5 - bVII5", verse: "i5 - i5 - bVI5 - bVII5", chorus: "i - bIII - bVII - bVI", bridge: "bVI - bVII - i - i", solo: "i5 - bVI5 - bIII5 - bVII5", outro: "i5 - bVI5 - i5" }, guitar: "Drop tuning, palm-muted chugs, catchy octave hooks", drum: "Punchy kick, tight snare pocket", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Nu-Metal, Rap-Rock, no vocal runs" },
-        { id: "LB02", band: "Limp Bizkit", name: "Groove Hook Bounce", scale: "Dorian", defaultVar: "5", progression: { intro: "i5 - bVII5 - i5 - bVI5", verse: "i5 - bVII5 - i5 - i5", chorus: "i - bVI - bVII - i", bridge: "bIII5 - bVII5 - i5", solo: "i5 - bVII5 - bVI5 - i5", outro: "i5 - bVII5 - i5" }, guitar: "Bouncy power chord slides, palm-muted groove riffs", drum: "Tight hip-hop groove, booming snare", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Nu-Metal, Groove Rap-Metal, no vocal runs" },
+        { id: "LP01", band: "Linkin Park", name: "Hook Rap-Rock", scale: "Minor", defaultVar: "auto", progression: { intro: "i - bVI - bIII - bVII", verse: "i - i - bVI - bVII", chorus: "i - bIII - bVII - bVI", bridge: "bVI - bVII - i - i", solo: "i - bVI - bIII - bVII", outro: "i - bVI - i" }, guitar: "Drop tuning, palm-muted chugs, catchy octave hooks", drum: "Punchy kick, tight snare pocket", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Nu-Metal, Rap-Rock, no vocal runs" },
+        { id: "LB02", band: "Limp Bizkit", name: "Groove Hook Bounce", scale: "Dorian", defaultVar: "auto", progression: { intro: "i - bVII - i - bVI", verse: "i - bVII - i - i", chorus: "i - bVI - bVII - i", bridge: "bIII - bVII - i", solo: "i - bVII - bVI - i", outro: "i - bVII - i" }, guitar: "Bouncy power chord slides, palm-muted groove riffs", drum: "Tight hip-hop groove, booming snare", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Nu-Metal, Groove Rap-Metal, no vocal runs" },
         { id: "CR03", band: "Creed", name: "Anthem Post-Grunge", scale: "Major", defaultVar: "add9", progression: { intro: "I - V - vi - IV", verse: "I - V - IV - I", chorus: "I - V - vi - IV", bridge: "vi - IV - I - V", solo: "I - V - vi - IV", outro: "I - IV - I - V" }, guitar: "Clean add9 arpeggios, wide soaring power chords", drum: "Steady arena rock groove, big snare", dj: "no DJ vocals, minimal vibrato, no vocal runs", tags: "Post-Grunge, Anthemic Rock, no vocal runs" },
-        { id: "AB04", band: "Alter Bridge", name: "Lift Hard Rock", scale: "Minor", defaultVar: "5", progression: { intro: "i - bVI - bIII - bVII", verse: "i - bVII - bVI - i", chorus: "bVI - bIII - bVII - i", bridge: "iv - bVI - i - V", solo: "i - bVI - bIII - bVII", outro: "i - bVII - bVI - i" }, guitar: "Driving overdrive riffs, melodic chorus hooks", drum: "Punchy kick, tight double-kick lift", dj: "no DJ vocals, minimal vibrato, no vocal runs", tags: "Alternative Metal, Melodic Hard Rock, no vocal runs" },
-        { id: "KO05", band: "Korn", name: "Heavy Groove Chug", scale: "Phrygian", defaultVar: "5", progression: { intro: "i5 - bII5 - i5 - bVII5", verse: "i5 - bII5 - i5 - i5", chorus: "i - bVI - bII - i", bridge: "bII5 - bIII5 - i5", solo: "i5 - bII5 - bVII5 - i5", outro: "i5 - bII5 - i5" }, guitar: "Low-tuned heavy chugs, stop-start riffs, tight groove", drum: "Locked syncopated groove, heavy snare", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Nu-Metal, Heavy Groove Metal, no vocal runs" },
-        { id: "POD06", band: "P.O.D.", name: "Offbeat Anthem", scale: "Mixolydian", defaultVar: "5", progression: { intro: "I - bVII - IV - I", verse: "I - bVII - I - IV", chorus: "I - V - vi - IV", bridge: "vi - IV - I - bVII", solo: "I5 - bVII5 - IV5 - I5", outro: "I - bVII - IV - I" }, guitar: "Upbeat skank accents, thick power chord chorus", drum: "Groove rock pocket, crisp snare", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Rap-Metal, Anthemic Nu-Metal, no vocal runs" },
-        { id: "SOAD07", band: "System of a Down", name: "Punchy Riff Anthem", scale: "Minor", defaultVar: "5", progression: { intro: "i5 - bVI5 - bVII5 - i5", verse: "i5 - bVI5 - i5 - bIII5", chorus: "i - bVI - bVII - i", bridge: "i - bVI - bIII - V", solo: "i5 - bVI5 - bIII5 - bVII5", outro: "i5 - bVI5 - i5" }, guitar: "Tight down-tuned riffs, stop-start dynamics", drum: "Driving snare fills, locked groove", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Alternative Metal, Nu-Metal, no vocal runs" }
+        { id: "AB04", band: "Alter Bridge", name: "Lift Hard Rock", scale: "Minor", defaultVar: "auto", progression: { intro: "i - bVI - bIII - bVII", verse: "i - bVII - bVI - i", chorus: "bVI - bIII - bVII - i", bridge: "iv - bVI - i - V", solo: "i - bVI - bIII - bVII", outro: "i - bVII - bVI - i" }, guitar: "Driving overdrive riffs, melodic chorus hooks", drum: "Punchy kick, tight double-kick lift", dj: "no DJ vocals, minimal vibrato, no vocal runs", tags: "Alternative Metal, Melodic Hard Rock, no vocal runs" },
+        { id: "KO05", band: "Korn", name: "Heavy Groove Chug", scale: "Phrygian", defaultVar: "5", progression: { intro: "i - bII - i - bVII", verse: "i - bII - i - i", chorus: "i - bVI - bII - i", bridge: "bII - bIII - i", solo: "i - bII - bVII - i", outro: "i - bII - i" }, guitar: "Low-tuned heavy chugs, stop-start riffs, tight groove", drum: "Locked syncopated groove, heavy snare", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Nu-Metal, Heavy Groove Metal, no vocal runs" },
+        { id: "POD06", band: "P.O.D.", name: "Offbeat Anthem", scale: "Mixolydian", defaultVar: "auto", progression: { intro: "I - bVII - IV - I", verse: "I - bVII - I - IV", chorus: "I - V - vi - IV", bridge: "vi - IV - I - bVII", solo: "I - bVII - IV - I", outro: "I - bVII - IV - I" }, guitar: "Upbeat skank accents, thick power chord chorus", drum: "Groove rock pocket, crisp snare", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Rap-Metal, Anthemic Nu-Metal, no vocal runs" },
+        { id: "SOAD07", band: "System of a Down", name: "Punchy Riff Anthem", scale: "Minor", defaultVar: "auto", progression: { intro: "i - bVI - bVII - i", verse: "i - bVI - i - bIII", chorus: "i - bVI - bVII - i", bridge: "i - bVI - bIII - V", solo: "i - bVI - bIII - bVII", outro: "i - bVI - i" }, guitar: "Tight down-tuned riffs, stop-start dynamics", drum: "Driving snare fills, locked groove", dj: "instrumental DJ turntable scratches only, no DJ vocals", tags: "Alternative Metal, Nu-Metal, no vocal runs" }
       ]
     };
 
@@ -937,8 +911,8 @@
     ];
 
     const VAR_LABELS = {
-      auto: "Auto (Ikut Mood)", "": "Campuran", "5": "5 — Berat / Nendang", "m": "m — Sedih / Gelap",
-      "maj": "maj — Cerah / Terbuka", "sus2": "sus2 — Mengambang", "sus4": "sus4 — Gantung (Guard)",
+      auto: "Auto (Ikut Mode/Mood)", "": "Campuran", "5": "5 — Power Riff (Berat)", "m": "m — Minor / Gelap",
+      "maj": "maj — Major / Cerah", "sus2": "sus2 — Mengambang", "sus4": "sus4 — Gantung (Guard)",
       "add9": "add9 — Luas", "7": "7 — Menarik", "maj7": "maj7 — Lembut", "dim": "dim — Tegang", "aug": "aug — Tajam"
     };
     const MOOD_OPTIONS = [
@@ -954,29 +928,113 @@
     ];
 
     const TAG_1_PRESETS = {
-      Intro: [{ label: "— Kosong —", prompt: "" }, { label: "Low Baritone Cue", prompt: "low baritone cue, no vocal runs" }],
-      Verse: [{ label: "— Kosong —", prompt: "" }, { label: "Rap Groove", prompt: "rap groove, no vocal runs" }],
-      "Pre-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Build Lift", prompt: "rising vocal lift, no vocal runs" }],
-      Chorus: [{ label: "— Kosong —", prompt: "" }, { label: "Chest Belt Entry", prompt: "high baritone belt, no vocal runs" }],
-      "Post-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Chant Tag", prompt: "repetitive vocal chant, no vocal runs" }],
-      Breakdown: [{ label: "— Kosong —", prompt: "" }, { label: "Impact Shout", prompt: "heavy impact shout, no vocal runs" }],
-      Bridge: [{ label: "— Kosong —", prompt: "" }, { label: "Tension Lift", prompt: "tension lift, no vocal runs" }],
-      Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Instrumental Lead", prompt: "guitar lead, no vocal runs" }],
-      Hook: [{ label: "— Kosong —", prompt: "" }, { label: "Signature Hook", prompt: "signature hook chant, no vocal runs" }],
-      Outro: [{ label: "— Kosong —", prompt: "" }, { label: "Hard Stop", prompt: "hard stop on final chord" }]
+      Intro: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Low Baritone Cue", prompt: "low baritone cue, no vocal runs" },
+        { label: "Tension Whisper", prompt: "tense low cue, no vocal runs" }
+      ],
+      Verse: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Rap Groove", prompt: "rap groove, no vocal runs" },
+        { label: "Baritone Pocket", prompt: "mid baritone pocket, no vocal runs" },
+        { label: "Cut Call-Out", prompt: "sharp dry call-out on cut, no vocal runs" }
+      ],
+      "Pre-Chorus": [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Build Lift", prompt: "rising vocal lift, no vocal runs" },
+        { label: "Tension Climb", prompt: "rising vocal tension, tight build, no vocal runs" }
+      ],
+      Chorus: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Chest Belt Entry", prompt: "high baritone belt, no vocal runs" },
+        { label: "Anthem Hook", prompt: "anthemic hook delivery, stadium recall, no vocal runs" },
+        { label: "Drop Koor", prompt: "gang vocal chant, explosive chorus lift, no vocal runs" }
+      ],
+      "Post-Chorus": [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Chant Tag", prompt: "repetitive vocal chant, no vocal runs" },
+        { label: "Echo Hook", prompt: "echoed hook tag, no vocal runs" }
+      ],
+      Breakdown: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Impact Shout", prompt: "heavy impact shout, no vocal runs" },
+        { label: "Cut Call-Out", prompt: "sharp dry call-out on cut, no vocal runs" }
+      ],
+      Bridge: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Tension Lift", prompt: "tension lift, no vocal runs" },
+        { label: "Dynamic Shift", prompt: "dynamic vocal shift, no vocal runs" }
+      ],
+      Solo: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Instrumental Lead", prompt: "guitar lead, no vocal runs" }
+      ],
+      Hook: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Signature Hook", prompt: "signature hook chant, no vocal runs" }
+      ],
+      Outro: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Hard Stop", prompt: "hard stop on final chord" },
+        { label: "Final Shout", prompt: "final unison shout, hard stop" }
+      ]
     };
+
     const TAG_2_PRESETS = {
-      Intro: [{ label: "— Kosong —", prompt: "" }, { label: "Slot 1 — Arp Verse", prompt: "filtered arpeggio pulse, sub-heavy low-end, deep sub bass" }],
-      Verse: [{ label: "— Kosong —", prompt: "" }, { label: "Tight Dry Snare", prompt: "tight dry snare, ghost notes, dry rap pocket" }],
-      "Pre-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Riser Build", prompt: "drum roll riser, rising tension swell" }],
-      Chorus: [{ label: "— Kosong —", prompt: "" }, { label: "Ide A — Riff-Lock", prompt: "locked groove riff, sub-heavy low-end, deep sub bass" }],
-      "Post-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Groove Echo", prompt: "echoed riff tag, sub-heavy low-end" }],
-      Breakdown: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }],
-      Bridge: [{ label: "— Kosong —", prompt: "" }, { label: "Slot 2 — Arp Bridge", prompt: "arpeggio tension swell, sub-heavy low-end, deep sub bass" }],
-      Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }],
-      Hook: [{ label: "— Kosong —", prompt: "" }, { label: "Hook Lock", prompt: "locked hook riff, tight kick pocket" }],
-      Outro: [{ label: "— Kosong —", prompt: "" }, { label: "Cutoff Impact", prompt: "stop-start drums, abrupt drum cutoff, hard stop" }]
+      Intro: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Slot 1 — Arp Verse", prompt: "filtered arpeggio pulse, sub-heavy low-end, deep sub bass" },
+        { label: "Build Up (Riser)", prompt: "drum roll riser, rising tension swell" }
+      ],
+      Verse: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Tight Dry Snare", prompt: "tight dry snare, ghost notes, dry rap pocket" },
+        { label: "Cut (Jeda Mati)", prompt: "abrupt drum cut, dead stop pocket" },
+        { label: "Riff-Lock", prompt: "locked groove riff, sub-heavy low-end" }
+      ],
+      "Pre-Chorus": [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Build Up (Riser)", prompt: "drum roll riser, rising tension swell, tight build" },
+        { label: "Cut (Jeda Mati)", prompt: "sudden stop before drop, dead silence gap" }
+      ],
+      Chorus: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Ide A — Riff-Lock", prompt: "locked groove riff, sub-heavy low-end, deep sub bass" },
+        { label: "Drop (Hantam Penuh)", prompt: "hard impact riff drop, booming kick and sub bass" }
+      ],
+      "Post-Chorus": [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Groove Echo", prompt: "echoed riff tag, sub-heavy low-end" },
+        { label: "Cut (Jeda Mati)", prompt: "abrupt cut to silence" }
+      ],
+      Breakdown: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" },
+        { label: "Cut (Jeda Mati)", prompt: "abrupt cut to half-time breakdown" },
+        { label: "Drop (Hantam Penuh)", prompt: "crushing chugs, booming kick and sub bass" }
+      ],
+      Bridge: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Slot 2 — Arp Bridge", prompt: "arpeggio tension swell, sub-heavy low-end, deep sub bass" },
+        { label: "Build Up (Riser)", prompt: "rising tension swell, snare roll" }
+      ],
+      Solo: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" },
+        { label: "Drop (Hantam Penuh)", prompt: "full band riff slam" }
+      ],
+      Hook: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Hook Lock", prompt: "locked hook riff, tight kick pocket" },
+        { label: "Drop (Hantam Penuh)", prompt: "hard impact riff drop" }
+      ],
+      Outro: [
+        { label: "— Kosong —", prompt: "" },
+        { label: "Hard Stop (Tutup Mati)", prompt: "stop-start drums, abrupt drum cutoff, hard stop" },
+        { label: "Cut (Jeda Mati)", prompt: "final riff slam, sudden silence, hard stop" }
+      ]
     };
+
     const ONE_CLICK_PRESETS = {
       Intro: { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Intro[1].prompt, tag2: TAG_2_PRESETS.Intro[1].prompt },
       Verse: { vocal: "Mid Baritone (Scott)", mood: "Raw", tag: TAG_1_PRESETS.Verse[1].prompt, tag2: TAG_2_PRESETS.Verse[1].prompt },
@@ -994,31 +1052,18 @@
 
     function sanitizeCustomVocals(list) {
       if (!Array.isArray(list)) return [];
-      return list
-        .map(v => String(v || "").trim())
-        .filter(v => v && !/^hagsjsj$/i.test(v));
+      return list.map(v => String(v || "").trim()).filter(v => v && !/^hagsjsj$/i.test(v));
     }
-
     function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-
-    function formatFormulaLabel(letter) {
-      const k = FORMULA_META[letter] ? letter : "A";
-      return `${k} — ${FORMULA_META[k].name}`;
-    }
+    function formatFormulaLabel(letter) { const k = FORMULA_META[letter] ? letter : "A"; return `${k} — ${FORMULA_META[k].name}`; }
     function getFormulaMeta(letter) { return FORMULA_META[letter] || FORMULA_META.A; }
     function countWordSyllablesEN(word) {
       const w = String(word || "").toLowerCase().replace(/[^a-z']/g, "");
-      if (!w) return 0;
-      if (w.length <= 3) return 1;
+      if (!w) return 0; if (w.length <= 3) return 1;
       const s = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
-      const m = s.match(/[aeiouy]{1,2}/g);
-      return Math.max(1, m ? m.length : 1);
+      const m = s.match(/[aeiouy]{1,2}/g); return Math.max(1, m ? m.length : 1);
     }
     function countLineSyllables(line) {
       const clean = String(line || "").replace(/\([^)]*\)|\[[^\]]*\]/g, "").trim();
@@ -1028,7 +1073,12 @@
       if (isID) return words.reduce((sum, w) => sum + Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, "").match(/ai|au|oi|[aiueo]/g) || []).length), 0);
       return words.reduce((sum, w) => sum + countWordSyllablesEN(w), 0);
     }
-    function stripHelperTags(text) { return String(text || "").replace(/\s*\(\d+\s*s(?:yl)?\)/gi, "").replace(/\s*\[(?:Syllable|Target|Pattern)[^\]]*\]/gi, "").trim(); }
+    function stripHelperTags(text) {
+      return String(text || "")
+        .replace(/\s*\(\d+\s*s(?:yl)?\)/gi, "")
+        .replace(/\s*\[(?:Syllable|Target|Pattern)[^\]]*\]/gi, "")
+        .trim();
+    }
     function normalizeLoopMap(raw) { const out = { ...DEFAULT_LOOP_MAP }; if (raw && typeof raw === "object") LOOP_SECTIONS.forEach(sec => { const v = Number(raw[sec]); if (v >= 1 && v <= 4) out[sec] = v; }); return out; }
     function getActiveFormSections() { const fromBlocks = new Set((state.blocks || []).map(b => b.type).filter(Boolean)); return fromBlocks.size ? fromBlocks : new Set(formToTypes(state.form || "DEFAULT")); }
     function copyTextSafe(text, okMsg) {
@@ -1076,6 +1126,7 @@
         chordOverride: false, bars: empty ? 0 : (type === "Solo" ? 8 : 4),
         chordLoop: 1, chordRot: 0, chordSeed: idx + 1, syllPattern: "A",
         chords: empty ? "" : "Am | F | C | G",
+        prevChords: "",
         lyrics: empty ? "" : (type === "Solo" ? "(instrumental / guitar lead, no vocal runs)" : "Heavy in the wire, counting every scar")
       };
     }
@@ -1127,7 +1178,7 @@
         punctEnabled: src.punctEnabled !== undefined ? Boolean(src.punctEnabled) : true,
         punctMarks: Array.isArray(src.punctMarks) ? src.punctMarks.filter(m => PUNCT_MARKS.includes(m)) : [",", "-"],
         blocks: Array.isArray(src.blocks) && src.blocks.length
-          ? src.blocks.map((b, i) => ({ ...b, syllPattern: FORMULA_LETTERS.includes(b.syllPattern) ? b.syllPattern : "A", collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
+          ? src.blocks.map((b, i) => ({ ...b, syllPattern: FORMULA_LETTERS.includes(b.syllPattern) ? b.syllPattern : "A", collapsed: Boolean(b.collapsed), tagManualOverride: Boolean(b.tagManualOverride), lyricsLocked: Boolean(b.lyricsLocked), chordOverride: Boolean(b.chordOverride), tag2: b.tag2 ?? "", prevChords: b.prevChords ?? "", chordRot: Number(b.chordRot) || 0, chordLoop: Number(b.chordLoop) || 1, chordSeed: Number(b.chordSeed) || (i + 1) }))
           : formToTypes(formCode).map((t, i) => makeBlock(t, i, false))
       };
     }
@@ -1153,7 +1204,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v45_clean") || localStorage.getItem("beatdrenaline_studio_v44_clean");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v46_clean") || localStorage.getItem("beatdrenaline_studio_v45_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1291,14 +1342,47 @@
     function save() { state.customVocals = sanitizeCustomVocals(state.customVocals); syncActiveTrackToList(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} renderTracks(); updateSummaries(); }
     function toastMsg(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastMsg._timer); toastMsg._timer = setTimeout(() => t.classList.remove("show"), 2600); }
 
+    function getApplyTargetState() {
+      const activeChords = String(state.autoSelectedChords || "").trim();
+      const matchType = (type) => {
+        const list = state.blocks.filter(b => b.type === type);
+        if (!list.length) return false;
+        if (!activeChords) return list.every(b => Boolean(b.chords));
+        return list.every(b => (b.chords || "").trim() === activeChords);
+      };
+      return {
+        verse: matchType("Verse"),
+        prechorus: matchType("Pre-Chorus"),
+        chorus: matchType("Chorus"),
+        all: state.blocks.length > 0 && (activeChords ? state.blocks.every(b => (b.chords || "").trim() === activeChords) : state.blocks.every(b => Boolean(b.chords)))
+      };
+    }
+
+    function renderApplyToggleStates() {
+      const st = getApplyTargetState();
+      const map = [
+        ["btn-apply-verse", st.verse],
+        ["btn-apply-prechorus", st.prechorus],
+        ["btn-apply-chorus", st.chorus],
+        ["btn-apply-all", st.all]
+      ];
+      map.forEach(([id, isOn]) => {
+        const btn = $(id);
+        if (!btn) return;
+        btn.classList.toggle("is-on", isOn);
+        btn.classList.toggle("is-off", !isOn);
+      });
+    }
+
     function applyControlModeUI() {
       const isAuto = state.controlMode === "auto-ai";
       $("mode-manual")?.classList.toggle("active", !isAuto);
       $("mode-auto-ai")?.classList.toggle("active", isAuto);
       if ($("mode-status-text")) $("mode-status-text").textContent = `Kontrol Aktif: ${isAuto ? "AUTO AI" : "MANUAL"}`;
       $("auto-tag1-select").disabled = !isAuto; $("auto-tag2-select").disabled = !isAuto;
-      $("btn-apply-chorus").disabled = !isAuto; $("btn-apply-verse").disabled = !isAuto; $("btn-apply-all").disabled = !isAuto; $("btn-random-all").disabled = !isAuto;
+      $("btn-apply-chorus").disabled = !isAuto; $("btn-apply-verse").disabled = !isAuto; $("btn-apply-prechorus").disabled = !isAuto; $("btn-apply-all").disabled = !isAuto; $("btn-random-all").disabled = !isAuto;
       document.querySelectorAll(".js-manual-tag").forEach(el => { el.disabled = isAuto && el.dataset.override !== "1"; });
+      renderApplyToggleStates();
     }
 
     function renderAutoTagSelects() {
@@ -1385,16 +1469,12 @@
     function renderBandOptions() { $("track-band").innerHTML = `<option value="">— Pilih 7 Band —</option>` + BANDS_7_PRESET.presets.map(p => `<option value="${p.id}" ${state.bandId === p.id ? "selected" : ""}>${escapeHtml(p.band)} (${escapeHtml(p.name)})</option>`).join(""); }
 
     function renderBandStylesPanel() {
-      const panel = $("band-styles-panel");
-      if (!panel) return;
+      const panel = $("band-styles-panel"); if (!panel) return;
       panel.classList.toggle("open", showAllBandStyles);
-      const btn = $("btn-show-band-styles");
-      if (btn) btn.classList.toggle("active", showAllBandStyles);
+      const btn = $("btn-show-band-styles"); if (btn) btn.classList.toggle("active", showAllBandStyles);
       if (!showAllBandStyles) { panel.innerHTML = ""; return; }
-
       const list = selectedStyle28Band ? STYLE_28_PRESETS.filter(p => p.band === selectedStyle28Band) : STYLE_28_PRESETS;
       const heading = selectedStyle28Band ? `Semua Style ${selectedStyle28Band} (${list.length})` : `Semua Style (${list.length})`;
-
       panel.innerHTML = `
         <div class="row" style="justify-content:space-between;">
           <strong>${escapeHtml(heading)}</strong>
@@ -1412,14 +1492,9 @@
           <div class="band-style-desc">${escapeHtml(p.style)}</div>
         </div>
       `).join("");
-
       $("btn-close-band-styles")?.addEventListener("click", () => { showAllBandStyles = false; renderBandStylesPanel(); });
-      panel.querySelectorAll("[data-pick-style]").forEach(b => {
-        b.onclick = (e) => { e.stopPropagation(); showAllBandStyles = false; applyStyle28Preset(b.dataset.pickStyle, false); };
-      });
-      panel.querySelectorAll("[data-append-style]").forEach(b => {
-        b.onclick = (e) => { e.stopPropagation(); showAllBandStyles = false; applyStyle28Preset(b.dataset.appendStyle, true); };
-      });
+      panel.querySelectorAll("[data-pick-style]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); showAllBandStyles = false; applyStyle28Preset(b.dataset.pickStyle, false); }; });
+      panel.querySelectorAll("[data-append-style]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); showAllBandStyles = false; applyStyle28Preset(b.dataset.appendStyle, true); }; });
     }
 
     function renderStyle28Controls() {
@@ -1440,26 +1515,10 @@
     function applyStyle28Preset(code, appendMode = false) {
       const item = STYLE_28_PRESETS.find(p => p.code === code) || STYLE_28_PRESETS[0];
       pushUndo(`${appendMode ? "Gabung" : "Style"} [${item.code}]`);
-      showAllBandStyles = false;
-      state.style28Code = item.code;
-      selectedStyle28Band = item.band;
-      state.syllState.lockReceipt01 = false;
-
-      if (appendMode) {
-        state.activePresetId = "";
-        state.stylePrompt = dedupCommaList(`${state.stylePrompt || USER_STYLE_BASE}, ${item.style}`);
-        $("preset-name").value = `${item.band} + Base`;
-      } else if (item.code === "00") {
-        state.syllState.lockReceipt01 = true;
-        state.activePresetId = "receipt-01";
-        state.stylePrompt = RECEIPT_01_LOCKED.style;
-        $("preset-name").value = "DeLzy reciept 01 (Locked)";
-      } else {
-        state.activePresetId = "";
-        state.stylePrompt = item.style;
-        $("preset-name").value = `${item.band} — ${item.name}`;
-      }
-
+      showAllBandStyles = false; state.style28Code = item.code; selectedStyle28Band = item.band; state.syllState.lockReceipt01 = false;
+      if (appendMode) { state.activePresetId = ""; state.stylePrompt = dedupCommaList(`${state.stylePrompt || USER_STYLE_BASE}, ${item.style}`); $("preset-name").value = `${item.band} + Base`; }
+      else if (item.code === "00") { state.syllState.lockReceipt01 = true; state.activePresetId = "receipt-01"; state.stylePrompt = RECEIPT_01_LOCKED.style; $("preset-name").value = "DeLzy reciept 01 (Locked)"; }
+      else { state.activePresetId = ""; state.stylePrompt = item.style; $("preset-name").value = `${item.band} — ${item.name}`; }
       pushPatchLog("STYLE", item.band, `${appendMode ? "Gabung" : "Pakai"} [${item.code}] ${item.name}`);
       save(); syncUI(); toastMsg(`${appendMode ? "Digabung" : "Dipakai"}: [${item.code}] ${item.name}`);
     }
@@ -1467,7 +1526,7 @@
     function transposeRomanToken(tok, rootKey, fallbackVar, mode = "Minor") {
       const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(?:\(([^)]+)\))?(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
       if (!m) return tok;
-      const isMinorScale = /minor|phrygian|dorian/i.test(mode || "Minor");
+      const isMinorScale = !mode || /minor|phrygian|dorian/i.test(mode);
       const degMap = isMinorScale
         ? { i: 0, ii: 2, iii: 3, iv: 5, v: 7, vi: 8, vii: 10 }
         : { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
@@ -1494,17 +1553,17 @@
       pushUndo(`Band: ${band.band}`); state.bandId = band.id;
       if (band.scale) state.mode = band.scale;
       state.autoTag1 = BAND_TAG1_CORRECTED[band.id] || AUTO_AI_TAG1_NEUTRAL;
-      const effVar = (state.syllState.antiSus4 && band.defaultVar === "sus4") ? "5" : (band.defaultVar || "5");
-      state.autoVar = effVar;
+      const effVar = (state.syllState.antiSus4 && band.defaultVar === "sus4") ? "5" : (band.defaultVar || "auto");
+      state.autoVar = effVar; state.autoSelectedChords = "";
       if (!state.syllState.lockReceipt01) state.stylePrompt = expandStyle(`${band.tags}, ${band.guitar}, ${band.drum}, ${band.dj}`);
       const prog = band.progression || {};
       state.blocks.forEach(b => {
         const rawProg = prog[b.type.toLowerCase()] || prog.verse || "";
-        if (rawProg) { b.chords = progressionToChords(rawProg, state.key || "A", effVar, state.mode || "Minor"); b.chordRoot = state.key || "A"; }
+        if (rawProg) { b.prevChords = b.chords || ""; b.chords = progressionToChords(rawProg, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor"); b.chordRoot = state.key || "A"; }
       });
       if (state.autoVocalEnabled) applyAutoVocalsToBlocks();
       if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
-      pushPatchLog("AUTO AI", band.band, `Preset band + mode ${state.mode} + anti-sus4 aktif`);
+      pushPatchLog("AUTO AI", band.band, `Preset band + mode ${state.mode} aktif`);
       save(); syncUI(); toastMsg(`Band ${band.band} diterapkan`);
     }
 
@@ -1532,36 +1591,47 @@
     function shiftChordText(text, semi) { return String(text || "").replace(/\b([A-G][#b]?)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?\b/g, (_, r, s = "") => { const i = KEYS.indexOf(r); return i === -1 ? r + s : KEYS[(i + semi + 120) % 12] + s; }); }
 
     function getAll8ChordSlots(root, mode, mood, autoVar, bars, rot, seed) {
-      const effVar = (state.syllState.antiSus4 && autoVar === "sus4")
-        ? "5"
-        : (autoVar && autoVar !== "auto" ? autoVar : (mood === "Uplifting" || mood === "Hopeful" ? "maj" : "5"));
+      const isMinorLike = !mode || /minor|phrygian|dorian/i.test(mode);
+      let effectiveVar = autoVar;
+      if (!effectiveVar || effectiveVar === "auto") {
+        if (mood === "Emotional") effectiveVar = isMinorLike ? "m" : "maj";
+        else if (mood === "Uplifting" || mood === "Hopeful" || mood === "Triumphant") effectiveVar = "maj";
+        else if (mood === "Dark" || mood === "Cathartic") effectiveVar = isMinorLike ? "m" : "";
+        else effectiveVar = isMinorLike ? "m" : "maj";
+      }
+      if (state.syllState.antiSus4 && effectiveVar === "sus4") effectiveVar = "5";
       const recBars = getEffectiveRecBars();
-      const moodBias = {
-        Dark: "i5 - bVI5 - bIII5 - bVII5",
-        Raw: "i5 - i5 - bVI5 - bVII5",
-        Aggressive: "i5 - bVI5 - i5 - bV5",
-        Emotional: "i - bVI - bIII - bVII",
-        Defiant: "i5 - bVII5 - bVI5 - bVII5",
-        Triumphant: "I - V - vi - IV",
-        Cathartic: "i - bVII - bVI - V",
-        Uplifting: "I - IV - vi - V",
-        Hopeful: "I - V - vi - IV"
-      };
-      const defs = [
-        { name: "Mood Anchor", prog: moodBias[mood] || "i5 - bVI5 - bIII5 - bVII5" },
-        { name: "Groove Bounce", prog: "i5 - bVII5 - i5 - bVI5" },
-        { name: "Anthem Lift", prog: "i - bVI - bIII - bVII" },
-        { name: "Chug Lock", prog: "i5 - i5 - bVI5 - bVII5" },
-        { name: "Tension Swell", prog: "bVI - bVII - i - i" },
-        { name: "Impact Cut", prog: "i5 - bVI5 - i5 - bV5" },
-        { name: "Baritone Drive", prog: "i - bVII - bVI - bVII" },
-        { name: "Climax Cadence", prog: "bVI5 - bIII5 - bVII5 - i5" }
-      ];
+
+      const defs = isMinorLike
+        ? [
+            { name: "Minor Descent", prog: "i - bVI - bIII - bVII" },
+            { name: "Groove Bounce", prog: "i - bVII - i - bVI" },
+            { name: "Anthem Lift", prog: "bVI - bIII - bVII - i" },
+            { name: "Chug Lock", prog: "i - i - bVI - bVII" },
+            { name: "Tension Swell", prog: "bVI - bVII - i - i" },
+            { name: "Phrygian Cut", prog: "i - bII - bVI - V" },
+            { name: "Emotional Pull", prog: "i - iv - bVI - V" },
+            { name: "Climax Cadence", prog: "bVI - bVII - iv - i" }
+          ]
+        : [
+            { name: "Major Anthem", prog: "I - V - vi - IV" },
+            { name: "Groove Bounce", prog: "I - IV - I - V" },
+            { name: "Lift Cadence", prog: "IV - V - vi - I" },
+            { name: "Mixolydian", prog: "I - bVII - IV - I" },
+            { name: "Tension Swell", prog: "vi - IV - I - V" },
+            { name: "Cut Impact", prog: "I - vi - IV - V" },
+            { name: "Warm Turn", prog: "IV - I - V - vi" },
+            { name: "Climax Cadence", prog: "vi - V - IV - V" }
+          ];
+
       const offset = ((Number(rot) || 0) + (Number(seed) || 0) - 1) % defs.length;
-      return defs.map((d, idx) => {
+      return defs.map((_, idx) => {
         const item = defs[(idx + Math.max(0, offset)) % defs.length];
-        const ch = fitChordsToBars(progressionToChords(item.prog, root || "A", effVar, mode || "Minor"), recBars);
-        return { slot: idx + 1, name: item.name, chords: ch };
+        const progForVar = effectiveVar === "5"
+          ? item.prog.replace(/\b(b|#)?([ivIV]+)\b/g, "$1$25")
+          : item.prog;
+        const ch = fitChordsToBars(progressionToChords(progForVar, root || "A", effectiveVar, mode || (isMinorLike ? "Minor" : "Major")), recBars);
+        return { slot: idx + 1, name: `${item.name} (${effectiveVar || "mix"})`, chords: ch };
       });
     }
 
@@ -1578,6 +1648,7 @@
       renderAutoLoopPanel();
       $("rec-bars-toggle").checked = Boolean(state.recBarsEnabled);
       $("rec-bars-select").value = String(state.recBars || 4);
+      $("rec-bars-status").textContent = state.recBarsEnabled ? `Aktif (${state.recBars} Bar)` : `Ikut Bar (${state.autoBars || 4})`;
       $("punct-toggle").checked = Boolean(state.punctEnabled);
       $("punct-chips").innerHTML = "";
       PUNCT_MARKS.forEach(m => {
@@ -1591,20 +1662,36 @@
       if (!state.autoSelectedChords && slots[0]) { state.autoSelectedChords = slots[0].chords; save(); }
       const sel = $("auto-chord-slot-select");
       sel.innerHTML = slots.map(s => `<option value="${escapeHtml(s.chords)}" ${state.autoSelectedChords === s.chords ? "selected" : ""}>#${s.slot} ${escapeHtml(s.name)} — ${escapeHtml(s.chords)}</option>`).join("");
+      renderApplyToggleStates();
     }
 
-    function applyAutoMoodToBlocks(filterFn, label) {
+    function toggleApplyMoodToBlocks(filterFn, label) {
       if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif");
       const recBars = getEffectiveRecBars(), tag2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
-      pushUndo(`Auto AI -> ${label}`);
-      state.blocks.forEach(b => {
-        if (!filterFn(b)) return;
-        if (state.autoSelectedChords) { b.chords = fitChordsToBars(state.autoSelectedChords, recBars); b.bars = recBars; b.chordRoot = state.key || "A"; }
-        b.mood = state.autoMood; if (!b.tagManualOverride) b.tag2 = tag2Obj.cue;
-      });
-      applyAutoVocalsToBlocks(); applyAutoLoopsToBlocks();
-      pushPatchLog("AUTO AI", label, `Diterapkan (${tag2Obj.label})`);
-      save(); renderBlocks(); renderOutput();
+      const targets = state.blocks.filter(filterFn);
+      if (!targets.length) return toastMsg(`Blok ${label} tidak ada di form aktif`);
+      const activeChords = state.autoSelectedChords ? fitChordsToBars(state.autoSelectedChords, recBars) : "";
+      const alreadyOn = activeChords ? targets.every(b => (b.chords || "").trim() === activeChords) : false;
+
+      pushUndo(alreadyOn ? `Matikan Apply ${label}` : `Apply ${label}`);
+      if (alreadyOn) {
+        targets.forEach(b => {
+          if (b.prevChords !== undefined) b.chords = b.prevChords;
+          b.prevChords = "";
+        });
+        pushPatchLog("AUTO AI", label, "Dimatikan (redup) & kembali ke chord sebelumnya");
+        toastMsg(`${label} dimatikan (redup)`);
+      } else {
+        targets.forEach(b => {
+          b.prevChords = b.chords || "";
+          if (activeChords) { b.chords = activeChords; b.bars = recBars; b.chordRoot = state.key || "A"; }
+          b.mood = state.autoMood; if (!b.tagManualOverride) b.tag2 = tag2Obj.cue;
+        });
+        applyAutoVocalsToBlocks(); applyAutoLoopsToBlocks();
+        pushPatchLog("AUTO AI", label, `Diterapkan (nyala) • ${tag2Obj.label}`);
+        toastMsg(`${label} diterapkan (nyala)`);
+      }
+      save(); renderBlocks(); renderOutput(); renderApplyToggleStates();
     }
 
     function mergedBlockTags(b) {
@@ -1631,10 +1718,7 @@
       Object.assign(state, snapshotTrack(target), {
         activeTrackId: target.id, syllState: normalizeSyllState(target.syllState), scorecard: normalizeScorecard(target.scorecard)
       });
-      if (applyMinimize) {
-        state.collapsedSections = { tracks: false, dna: true, style: true, blocks: true, output: true, log: true };
-        state.autoCollapsed = true;
-      }
+      if (applyMinimize) { state.collapsedSections = { tracks: false, dna: true, style: true, blocks: true, output: true, log: true }; state.autoCollapsed = true; }
       syncStyle28BandFromState(); save(); syncUI();
     }
     function renderPresets() {
@@ -1643,11 +1727,8 @@
         const chip = document.createElement("button"); chip.type = "button"; chip.className = "chip" + (state.activePresetId === p.id ? " active" : "");
         chip.textContent = "★ " + p.name;
         chip.onclick = () => {
-          state.activePresetId = p.id;
-          state.syllState.lockReceipt01 = p.id === "receipt-01";
-          state.stylePrompt = p.style;
-          $("preset-name").value = p.name;
-          $("style-prompt").value = p.style;
+          state.activePresetId = p.id; state.syllState.lockReceipt01 = p.id === "receipt-01";
+          state.stylePrompt = p.style; $("preset-name").value = p.name; $("style-prompt").value = p.style;
           save(); renderSyllableEngineUI(); renderPresets(); renderOutput();
         };
         box.appendChild(chip);
@@ -1711,7 +1792,12 @@
         picker2.querySelectorAll(".tag-opt").forEach(btn => btn.onclick = () => { b.tag2 = btn.dataset.prompt; picker2.classList.remove("open"); save(); renderBlocks(); renderOutput(); });
 
         el.querySelector('[data-c="syllpat"]').onchange = e => { b.syllPattern = e.target.value; save(); renderBlocks(); renderOutput(); };
-        el.querySelectorAll('[data-field="vocal"], [data-field="mood"], [data-field="chords"], [data-field="lyrics"]').forEach(inp => inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => { b[inp.dataset.field] = inp.value; save(); renderOutput(); if (inp.dataset.field === "lyrics") renderSyllableEngineUI(); }));
+        el.querySelectorAll('[data-field="vocal"], [data-field="mood"], [data-field="chords"], [data-field="lyrics"]').forEach(inp => inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => {
+          b[inp.dataset.field] = inp.value;
+          save(); renderOutput();
+          if (inp.dataset.field === "chords") renderApplyToggleStates();
+          if (inp.dataset.field === "lyrics") renderSyllableEngineUI();
+        }));
         el.querySelector('[data-act="tag-override"]').onclick = () => { b.tagManualOverride = !b.tagManualOverride; save(); renderBlocks(); renderOutput(); };
         el.querySelector('[data-act="lock-lyrics"]').onclick = () => { b.lyricsLocked = !b.lyricsLocked; save(); renderBlocks(); };
         el.querySelector('[data-act="toggle"]').onclick = () => { b.collapsed = !b.collapsed; save(); renderBlocks(); };
@@ -1777,11 +1863,7 @@
       isSyncing = false;
     }
 
-    $("toggle-lock-receipt").onchange = e => {
-      state.syllState.lockReceipt01 = e.target.checked;
-      if (e.target.checked) { state.stylePrompt = RECEIPT_01_LOCKED.style; state.activePresetId = "receipt-01"; }
-      save(); syncUI();
-    };
+    $("toggle-lock-receipt").onchange = e => { state.syllState.lockReceipt01 = e.target.checked; if (e.target.checked) { state.stylePrompt = RECEIPT_01_LOCKED.style; state.activePresetId = "receipt-01"; } save(); syncUI(); };
     $("toggle-exclude-antiflat").onchange = e => { state.syllState.excludeAntiFlat = e.target.checked; save(); renderOutput(); };
     $("toggle-anti-sus4").onchange = e => { state.syllState.antiSus4 = e.target.checked; save(); renderAutoMoodPanel(); };
     $("toggle-strip-helper").onchange = e => { state.syllState.stripHelperTags = e.target.checked; save(); renderOutput(); };
@@ -1825,12 +1907,37 @@
     $("punct-toggle").onchange = e => { state.punctEnabled = e.target.checked; save(); renderAutoMoodPanel(); };
     $("btn-punct-safe").onclick = () => { state.punctEnabled = true; state.punctMarks = [",","-"]; save(); renderAutoMoodPanel(); };
     ["auto","id","en"].forEach(m => $(`lang-${m}`).onclick = () => { state.autoLang = m; save(); renderAutoMoodPanel(); });
-    $("auto-chord-slot-select").onchange = e => { state.autoSelectedChords = e.target.value; save(); };
+    $("auto-chord-slot-select").onchange = e => { state.autoSelectedChords = e.target.value; save(); renderApplyToggleStates(); };
     $("btn-auto-rotate").onclick = () => { state.autoRot = ((state.autoRot || 0) + 1) % 8; state.autoSeed = (state.autoSeed || 1) + 1; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
-    $("btn-apply-chorus").onclick = () => applyAutoMoodToBlocks(b => b.type === "Chorus", "Chorus");
-    $("btn-apply-verse").onclick = () => applyAutoMoodToBlocks(b => b.type === "Verse", "Verse");
-    $("btn-apply-all").onclick = () => applyAutoMoodToBlocks(() => true, "Semua Blok");
-    $("btn-copy-auto-chord").onclick = () => copyTextSafe(state.autoSelectedChords || "", "Copy AI Chord");
+
+    $("btn-apply-verse").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Verse", "Verse");
+    $("btn-apply-prechorus").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Pre-Chorus", "Pre-Chorus");
+    $("btn-apply-chorus").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Chorus", "Chorus");
+    $("btn-apply-all").onclick = () => toggleApplyMoodToBlocks(() => true, "Semua Blok");
+
+    $("btn-copy-auto-chord").onclick = () => {
+      const ctx = `Key: ${state.key || "A"} ${state.mode || ""} | ${getEffectiveRecBars()} Bar | ${state.autoSelectedChords || ""}`.trim();
+      copyTextSafe(ctx, "Copy AI Chord");
+    };
+    $("btn-toggle-paste-chord").onclick = () => {
+      const p = $("paste-chord-panel");
+      const open = p.style.display === "none";
+      p.style.display = open ? "block" : "none";
+      if (open) $("paste-chord-input").focus();
+    };
+    $("btn-close-paste-chord").onclick = () => { $("paste-chord-panel").style.display = "none"; };
+    $("btn-apply-paste-chord").onclick = () => {
+      const raw = String($("paste-chord-input").value || "").replace(/^\[?Chords:\s*|\s*\]$/gi, "").trim();
+      const parts = raw.split(/\s*(?:\||-|\/|,)\s*/).map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return toastMsg("Masukkan chord dulu");
+      const normalized = fitChordsToBars(parts.join(" | "), getEffectiveRecBars());
+      pushUndo("Paste AI Chord");
+      state.autoSelectedChords = normalized;
+      $("paste-chord-input").value = "";
+      $("paste-chord-panel").style.display = "none";
+      pushPatchLog("AI CHORD", "PASTE", normalized);
+      save(); renderAutoMoodPanel(); toastMsg(`AI Chord masuk: ${normalized}`);
+    };
 
     $("style28-band").onchange = e => { selectedStyle28Band = e.target.value; renderStyle28Controls(); };
     $("style28-select").onchange = e => { state.style28Code = e.target.value; save(); };
@@ -1903,33 +2010,24 @@
       const raw = ($("paste-ai-input").value || "").replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/i, "").trim();
       if (!raw) return toastMsg("Tempel hasil AI dulu");
       pushUndo("Paste AI");
-
       const tagStop = "(?=\\n\\s*\\[(?:Exclude|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)";
       const styleMatch = raw.match(new RegExp(`\\[Style\\]\\s*([\\s\\S]*?)${tagStop}`, "i"));
       const excludeMatch = raw.match(new RegExp(`\\[Exclude\\]\\s*([\\s\\S]*?)(?=\\n\\s*\\[(?:Style|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)`, "i"));
-
       let extractedStyle = "";
       if (styleMatch && styleMatch[1]) {
         extractedStyle = styleMatch[1].replace(/\s*\n+\s*/g, ", ").trim();
         const bpmMatch = extractedStyle.match(/\b(\d{2,3})\s*BPM\b/i);
         if (bpmMatch) { state.bpm = Math.max(0, Math.min(200, Number(bpmMatch[1]) || 0)); syncBpmUI(); }
-        state.syllState.lockReceipt01 = false;
-        state.activePresetId = "";
-        state.stylePrompt = cleanStyleText(extractedStyle);
-        $("style-prompt").value = state.stylePrompt;
+        state.syllState.lockReceipt01 = false; state.activePresetId = ""; state.stylePrompt = cleanStyleText(extractedStyle); $("style-prompt").value = state.stylePrompt;
       }
-
       let body = raw
         .replace(new RegExp(`\\[Style\\][\\s\\S]*?${tagStop}`, "gi"), "")
         .replace(new RegExp(`\\[Exclude\\][\\s\\S]*?(?=\\n\\s*\\[(?:Style|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)`, "gi"), "")
         .trim();
-
       const chordMatch = body.match(/^\[Chords:\s*([^\]]+)\]\s*/i);
       if (chordMatch && state.blocks[0]) { state.blocks[0].chords = chordMatch[1].trim(); body = body.slice(chordMatch[0].length).trim(); }
-
       const sectionRegex = /\[((?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*)\]\s*([\s\S]*?)(?=\n\s*\[(?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*\]|$)/gi;
       const matches = [...body.matchAll(sectionRegex)];
-
       if (matches.length) {
         matches.forEach((m, idx) => {
           const secType = m[1].trim().replace(/\s+\d+.*$/, "").split("|")[0].trim();
@@ -1946,91 +2044,27 @@
       } else if (state.blocks[0] && !state.blocks[0].lyricsLocked) {
         state.blocks[0].lyrics = state.syllState.stripHelperTags ? stripHelperTags(body) : body;
       }
-
       if (excludeMatch && excludeMatch[1]) pushPatchLog("PASTE AI", "EXCLUDE", excludeMatch[1].replace(/\s*\n+\s*/g, " ").trim());
       pushPatchLog("PASTE AI", "SYNC", extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Lirik diterapkan");
       $("paste-ai-panel").style.display = "none";
-      save(); syncUI();
-      toastMsg(extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Hasil AI diterapkan ke blok");
+      save(); syncUI(); toastMsg(extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Hasil AI diterapkan ke blok");
     };
 
-    $("style-prompt").oninput = e => {
-      if (isSyncing) return;
-      state.stylePrompt = e.target.value;
-      if (state.syllState.lockReceipt01 && state.stylePrompt !== RECEIPT_01_LOCKED.style) { state.syllState.lockReceipt01 = false; renderSyllableEngineUI(); }
-      save(); renderOutput();
-    };
+    $("style-prompt").oninput = e => { if (isSyncing) return; state.stylePrompt = e.target.value; if (state.syllState.lockReceipt01 && state.stylePrompt !== RECEIPT_01_LOCKED.style) { state.syllState.lockReceipt01 = false; renderSyllableEngineUI(); } save(); renderOutput(); };
     $("btn-new-preset").onclick = () => { state.syllState.lockReceipt01 = false; state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; $("preset-name").focus(); renderSyllableEngineUI(); renderPresets(); };
-    $("btn-save-preset").onclick = () => {
-      const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`;
-      const style = ($("style-prompt").value || "").trim();
-      if (!style) return toastMsg("Isi Style Prompt dulu");
-      pushUndo("Simpan Preset");
-      const id = "preset-" + Date.now();
-      state.customPresets.push({ id, name, style });
-      state.activePresetId = id; state.stylePrompt = style;
-      pushPatchLog("PRESET", "SAVE", name); save(); renderPresets(); renderOutput(); toastMsg(`Preset "${name}" disimpan`);
-    };
-    $("btn-update-preset").onclick = () => {
-      const name = ($("preset-name").value || "").trim();
-      const style = ($("style-prompt").value || "").trim();
-      if (!style) return toastMsg("Style Prompt kosong");
-      const idx = state.customPresets.findIndex(p => p.id === state.activePresetId);
-      if (idx === -1) return toastMsg("Pilih preset dulu atau klik Simpan Baru");
-      pushUndo("Update Preset");
-      if (name) state.customPresets[idx].name = name;
-      state.customPresets[idx].style = style; state.stylePrompt = style;
-      pushPatchLog("PRESET", "UPDATE", state.customPresets[idx].name); save(); renderPresets(); renderOutput(); toastMsg("Preset di-update");
-    };
-    $("btn-delete-preset").onclick = () => {
-      const idx = state.customPresets.findIndex(p => p.id === state.activePresetId);
-      if (idx === -1) return toastMsg("Pilih preset kustom yang mau dihapus");
-      const target = state.customPresets[idx];
-      if (target.id === "receipt-01") return toastMsg("Receipt 01 tidak bisa dihapus");
-      pushUndo("Hapus Preset");
-      state.customPresets.splice(idx, 1);
-      state.activePresetId = "receipt-01";
-      pushPatchLog("PRESET", "DEL", target.name); save(); renderPresets(); renderOutput(); toastMsg(`Preset "${target.name}" dihapus`);
-    };
+    $("btn-save-preset").onclick = () => { const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`; const style = ($("style-prompt").value || "").trim(); if (!style) return toastMsg("Isi Style Prompt dulu"); pushUndo("Simpan Preset"); const id = "preset-" + Date.now(); state.customPresets.push({ id, name, style }); state.activePresetId = id; state.stylePrompt = style; pushPatchLog("PRESET", "SAVE", name); save(); renderPresets(); renderOutput(); toastMsg(`Preset "${name}" disimpan`); };
+    $("btn-update-preset").onclick = () => { const name = ($("preset-name").value || "").trim(); const style = ($("style-prompt").value || "").trim(); if (!style) return toastMsg("Style Prompt kosong"); const idx = state.customPresets.findIndex(p => p.id === state.activePresetId); if (idx === -1) return toastMsg("Pilih preset dulu atau klik Simpan Baru"); pushUndo("Update Preset"); if (name) state.customPresets[idx].name = name; state.customPresets[idx].style = style; state.stylePrompt = style; pushPatchLog("PRESET", "UPDATE", state.customPresets[idx].name); save(); renderPresets(); renderOutput(); toastMsg("Preset di-update"); };
+    $("btn-delete-preset").onclick = () => { const idx = state.customPresets.findIndex(p => p.id === state.activePresetId); if (idx === -1) return toastMsg("Pilih preset kustom yang mau dihapus"); const target = state.customPresets[idx]; if (target.id === "receipt-01") return toastMsg("Receipt 01 tidak bisa dihapus"); pushUndo("Hapus Preset"); state.customPresets.splice(idx, 1); state.activePresetId = "receipt-01"; pushPatchLog("PRESET", "DEL", target.name); save(); renderPresets(); renderOutput(); toastMsg(`Preset "${target.name}" dihapus`); };
 
-    $("btn-add-vocal").onclick = () => {
-      const v = ($("new-vocal-input").value || "").trim();
-      if (!v) return toastMsg("Ketik nama vocal dulu");
-      if (/^hagsjsj$/i.test(v)) return toastMsg("Nama vocal ini diblokir (auto-clean)");
-      if (allVocals().some(x => x.toLowerCase() === v.toLowerCase())) return toastMsg("Vocal sudah ada");
-      pushUndo("+ Vocal");
-      state.customVocals = sanitizeCustomVocals([...(state.customVocals || []), v]);
-      $("new-vocal-input").value = "";
-      pushPatchLog("VOCAL", "ADD", v); save(); syncUI(); toastMsg(`Vocal "${v}" ditambahkan`);
-    };
-    $("btn-del-vocal").onclick = () => {
-      const raw = ($("new-vocal-input").value || "").trim();
-      const target = raw || state.autoVocalV2 || state.autoVocalV1;
-      const idx = (state.customVocals || []).findIndex(x => x.toLowerCase() === String(target || "").toLowerCase());
-      if (idx === -1) return toastMsg("Hanya custom vocal yang bisa dihapus (ketik namanya di input)");
-      pushUndo("Hapus Vocal");
-      const removed = state.customVocals[idx];
-      state.customVocals.splice(idx, 1);
-      if (state.autoVocalV1 === removed) state.autoVocalV1 = "Mid Baritone (Scott)";
-      if (state.autoVocalV2 === removed) state.autoVocalV2 = "Rhythmic Rap (Mike)";
-      if (state.autoVocalChorus === removed) state.autoVocalChorus = "High Power Belt (Chester)";
-      $("new-vocal-input").value = "";
-      pushPatchLog("VOCAL", "DEL", removed); save(); syncUI(); toastMsg(`Vocal "${removed}" dihapus`);
-    };
+    $("btn-add-vocal").onclick = () => { const v = ($("new-vocal-input").value || "").trim(); if (!v) return toastMsg("Ketik nama vocal dulu"); if (/^hagsjsj$/i.test(v)) return toastMsg("Nama vocal ini diblokir (auto-clean)"); if (allVocals().some(x => x.toLowerCase() === v.toLowerCase())) return toastMsg("Vocal sudah ada"); pushUndo("+ Vocal"); state.customVocals = sanitizeCustomVocals([...(state.customVocals || []), v]); $("new-vocal-input").value = ""; pushPatchLog("VOCAL", "ADD", v); save(); syncUI(); toastMsg(`Vocal "${v}" ditambahkan`); };
+    $("btn-del-vocal").onclick = () => { const raw = ($("new-vocal-input").value || "").trim(); const target = raw || state.autoVocalV2 || state.autoVocalV1; const idx = (state.customVocals || []).findIndex(x => x.toLowerCase() === String(target || "").toLowerCase()); if (idx === -1) return toastMsg("Hanya custom vocal yang bisa dihapus (ketik namanya di input)"); pushUndo("Hapus Vocal"); const removed = state.customVocals[idx]; state.customVocals.splice(idx, 1); if (state.autoVocalV1 === removed) state.autoVocalV1 = "Mid Baritone (Scott)"; if (state.autoVocalV2 === removed) state.autoVocalV2 = "Rhythmic Rap (Mike)"; if (state.autoVocalChorus === removed) state.autoVocalChorus = "High Power Belt (Chester)"; $("new-vocal-input").value = ""; pushPatchLog("VOCAL", "DEL", removed); save(); syncUI(); toastMsg(`Vocal "${removed}" dihapus`); };
 
     $("take-a").onclick = () => { state.take = "A"; save(); syncUI(); };
     $("take-b").onclick = () => { state.take = "B"; save(); syncUI(); };
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe(stripHelperTags($("out-lyrics").value), "Lyrics bersih disalin");
 
-    $("btn-export").onclick = () => {
-      syncActiveTrackToList();
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "beatdrenaline-v4.6.json"; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "beatdrenaline-v4.7.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
