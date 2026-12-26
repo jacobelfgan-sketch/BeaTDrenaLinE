@@ -1193,7 +1193,7 @@
       $("toggle-anti-sus4").checked = ss.antiSus4;
       $("toggle-strip-helper").checked = ss.stripHelperTags;
       $("syl-mode-select").value = ss.mode;
-      $("syl-letter-select").innerHTML = FORMULA_LETTERS.map(k => `<option value="${k}" ${ss.letter === k ? "selected" : ""}>${formatFormulaLabel(k)}</option>`).join("");
+      $("syl-letter-select").innerHTML = FORMULA_LETTERS.map(k => `<option value="${k}" ${ss.letter === k ? "selected" : ""}>${escapeHtml(formatFormulaLabel(k))}</option>`).join("");
       $("syl-rhyme-select").value = ss.rhyme;
       $("syl-barmap-select").value = ss.barMap;
       $("toggle-syl-override").checked = ss.overridePattern;
@@ -1830,15 +1830,28 @@
     };
     $("btn-close-paste-chord").onclick = () => { $("paste-chord-panel").style.display = "none"; };
     $("btn-apply-paste-chord").onclick = () => {
-      const rawInput = String($("paste-chord-input").value || "").trim();
+      let rawInput = String($("paste-chord-input").value || "").trim();
       if (!rawInput) return toastMsg("Masukkan chord dulu");
+      if (/%[0-9A-Fa-f]{2}/.test(rawInput)) {
+        try {
+          rawInput = decodeURIComponent(rawInput.replace(/\+/g, " ")).trim();
+        } catch {}
+      }
       pushUndo("Paste AI Chord");
       const mUtama = rawInput.match(/riff\s*utama\s*[:=]\s*([^|;\n]+)/i);
       const mReff = rawInput.match(/riff\s*reff\s*[:=]\s*([^|;\n]+)/i);
       if (mUtama) state.riffUtama = fitChordsToBars(mUtama[1].replace(/-/g, " | "), getEffectiveRecBars());
       if (mReff) state.riffReff = fitChordsToBars(mReff[1].replace(/-/g, " | "), getEffectiveRecBars());
-      const cleaned = rawInput.replace(/key\s*:\s*[^|]+/i, "").replace(/riff\s*utama\s*[:=]\s*[^|;\n]+/gi, "").replace(/riff\s*reff\s*[:=]\s*[^|;\n]+/gi, "").replace(/^\[?chords:\s*|\s*\]$/gi, "");
-      const parts = cleaned.split(/\s*(?:\||-|\/|,)\s*/).map(s => s.trim()).filter(Boolean);
+      const cleaned = rawInput
+        .replace(/key\s*:\s*[^|]+/i, "")
+        .replace(/\b\d+\s*bar\b/gi, "")
+        .replace(/riff\s*utama\s*[:=]\s*[^|;\n]+/gi, "")
+        .replace(/riff\s*reff\s*[:=]\s*[^|;\n]+/gi, "")
+        .replace(/^\[?chords:\s*|\s*\]$/gi, "");
+      const parts = cleaned
+        .split(/\s*(?:\||-|\/|,)\s*/)
+        .map(s => s.replace(/[()]/g, "").trim())
+        .filter(Boolean);
       const normalized = parts.length ? fitChordsToBars(parts.join(" | "), getEffectiveRecBars()) : (state.riffUtama || state.riffReff);
       state.autoSelectedChords = normalized;
       $("paste-chord-input").value = "";
