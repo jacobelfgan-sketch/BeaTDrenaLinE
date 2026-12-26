@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v4.5 (#4.5) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.6 (#4.6) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -241,9 +241,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.5</span> <span class="ver-pill">#4.5</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.6</span> <span class="ver-pill">#4.6</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Update #4.5 • 2000s Post-Grunge/Nu-Metal Base • Style Paste Split</div>
+        <div class="brand-sub">Update #4.6 • 6-Tone Vocal Deck • Chord Fix • Auto-Clean</div>
       </div>
     </div>
     <div class="row">
@@ -411,7 +411,7 @@
           <div class="dna-subhead">
             <div class="row">
               <span class="badge">Chord &amp; Vocal Deck</span>
-              <span class="mini-summary" id="auto-mood-summary">8 Slot Chord • Dropdown Only</span>
+              <span class="mini-summary" id="auto-mood-summary">8 Slot Chord • 6 Nada/Karakter</span>
             </div>
             <div class="row">
               <button type="button" id="mode-manual" class="butter">Mode Manual</button>
@@ -460,7 +460,7 @@
               <div class="row" style="justify-content: space-between;">
                 <label style="flex-direction:row; align-items:center; gap:6px; margin:0;">
                   <input type="checkbox" id="auto-vocal-toggle" style="width:auto;" />
-                  <span>Toggle Pilihan Vocal (Verse 1 Mid Baritone / Verse 2 Rap / Chorus Belt)</span>
+                  <span>Toggle Pilihan Vocal (V1 Mid / V2 Tension-Rap / Chorus High Power)</span>
                 </label>
                 <span class="mini-summary" id="auto-vocal-status">Verse 2 → blok Verse ke-2</span>
               </div>
@@ -670,9 +670,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.5";
-    const STUDIO_BUILD_NO = "#4.5";
-    const STORAGE_KEY = "beatdrenaline_studio_v45_clean";
+    const STUDIO_VERSION = "v4.6";
+    const STUDIO_BUILD_NO = "#4.6";
+    const STORAGE_KEY = "beatdrenaline_studio_v46_clean";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
     const REC_BAR_OPTIONS = [4, 5, 6, 7, 8, 9, 10];
@@ -748,11 +748,93 @@
       }
     };
 
+    // 6 Nada per Karakter (Low -> Mid -> Wide -> Tension -> High Power -> Climax)
+    const BASE_VOCALS = [
+      "Default",
+      // Scott (Baritone / Post-Grunge)
+      "Low Baritone (Scott)",
+      "Mid Baritone (Scott)",
+      "Wide Chest (Scott)",
+      "Tension Lift (Scott)",
+      "High Power Belt (Scott)",
+      "Dynamic Vibrato (Scott)",
+      // Mike (Rap / Cadence)
+      "Dry Double-Time (Mike)",
+      "Rhythmic Rap (Mike)",
+      "Wide Rap Layer (Mike)",
+      "Rap MC (Mike)",
+      "High Power Shout (Mike)",
+      "Chant Cadence (Mike)",
+      // Chester (High / Climax)
+      "Low Grit (Chester)",
+      "Raspy Mid (Chester)",
+      "Wide Scream (Chester)",
+      "Tension Lift (Chester)",
+      "High Power Belt (Chester)",
+      "Fry Scream Climax (Chester)",
+      // Anne (Vokal Wanita / Hook)
+      "Breath Verse (Anne)",
+      "Clean Hook (Anne)",
+      "Wide Harmony (Anne)",
+      "Head-Voice Lift (Anne)",
+      "High Power Hook (Anne)",
+      "Echo Tag (Anne)"
+    ];
+
     const VOCAL_MODIFIERS = {
-      "Low Baritone (Scott)": 0.75, "Mid Baritone (Scott)": 0.90, "Raspy High Belt (Chester)": 0.80,
-      "Rhythmic Rap (Mike)": 1.25, "Rap MC (Mike)": 1.40, "Shouted Rap Hook (Mike)": 1.15,
-      "Fry Scream Climax (Chester)": 0.70, "Roaring High Scream (Chester)": 0.70,
-      "Clean Pop Hook (Anne)": 0.90, "Default": 1.0
+      "Default": 1.0,
+      "Low Baritone (Scott)": 0.75,
+      "Mid Baritone (Scott)": 0.90,
+      "Wide Chest (Scott)": 0.90,
+      "Tension Lift (Scott)": 0.95,
+      "High Power Belt (Scott)": 0.85,
+      "Dynamic Vibrato (Scott)": 0.85,
+      "Dry Double-Time (Mike)": 1.45,
+      "Rhythmic Rap (Mike)": 1.25,
+      "Wide Rap Layer (Mike)": 1.15,
+      "Rap MC (Mike)": 1.40,
+      "High Power Shout (Mike)": 1.15,
+      "Chant Cadence (Mike)": 1.10,
+      "Low Grit (Chester)": 0.80,
+      "Raspy Mid (Chester)": 0.92,
+      "Wide Scream (Chester)": 0.78,
+      "Tension Lift (Chester)": 0.90,
+      "High Power Belt (Chester)": 0.80,
+      "Fry Scream Climax (Chester)": 0.70,
+      "Breath Verse (Anne)": 1.00,
+      "Clean Hook (Anne)": 0.90,
+      "Wide Harmony (Anne)": 0.88,
+      "Head-Voice Lift (Anne)": 0.85,
+      "High Power Hook (Anne)": 0.82,
+      "Echo Tag (Anne)": 0.95
+    };
+
+    const VOCAL_CUE_MAP = {
+      "Default": "",
+      "Low Baritone (Scott)": "low relaxed baritone vocal, minimal vibrato, no vocal runs",
+      "Mid Baritone (Scott)": "mid baritone vocal, warm chest resonance, no vocal runs",
+      "Wide Chest (Scott)": "wide stereo baritone chest vocal, open resonance, no vocal runs",
+      "Tension Lift (Scott)": "rising baritone tension into chorus, tight phrasing, no vocal runs",
+      "High Power Belt (Scott)": "high-power baritone chest belt, strong projection, no vocal runs",
+      "Dynamic Vibrato (Scott)": "expressive baritone chest singing with wide vibrato, no vocal runs",
+      "Dry Double-Time (Mike)": "fast dry double-time rap cadence, crisp articulation, no vocal runs",
+      "Rhythmic Rap (Mike)": "rhythmic rap vocal, tight pocket, no vocal runs",
+      "Wide Rap Layer (Mike)": "wide layered rap-rock vocal doubling, punchy pocket, no vocal runs",
+      "Rap MC (Mike)": "dry percussive rap vocal, punchy cadence, no vocal runs",
+      "High Power Shout (Mike)": "high-power shouted rap-rock chorus vocal, no vocal runs",
+      "Chant Cadence (Mike)": "repetitive gang-style rap chant, punchy accents, no vocal runs",
+      "Low Grit (Chester)": "low gritty rock vocal, tight sub-edge, no vocal runs",
+      "Raspy Mid (Chester)": "raspy mid-register rock vocal, raw edge, no vocal runs",
+      "Wide Scream (Chester)": "wide stereo rock scream lift, open resonance, no vocal runs",
+      "Tension Lift (Chester)": "rising tense vocal lift into chorus, no vocal runs",
+      "High Power Belt (Chester)": "high-power raspy belt, explosive rock edge, no vocal runs",
+      "Fry Scream Climax (Chester)": "raspy fry scream climax, no vocal runs",
+      "Breath Verse (Anne)": "female vocal, intimate breathy verse phrasing, no vocal runs",
+      "Clean Hook (Anne)": "female vocal, clean melodic hook, no vocal runs",
+      "Wide Harmony (Anne)": "female vocal, wide layered stereo harmony, no melisma",
+      "Head-Voice Lift (Anne)": "female vocal, airy head-voice lift, controlled vibrato",
+      "High Power Hook (Anne)": "female vocal, high-power anthemic belt hook, no vocal runs",
+      "Echo Tag (Anne)": "female vocal, echoed hook tag, crisp presence"
     };
 
     const AUTO_AI_TAG1_NEUTRAL = "balanced rock vocal, clear hooks, minimal vibrato, no vocal runs, no melisma";
@@ -804,7 +886,7 @@
       { code: "21", band: "Alter Bridge", name: "Riff Tension Build", style: expandStyle("Syncopated riff tension, rising bridge swell, explosive chorus release.") },
       { code: "22", band: "Alter Bridge", name: "Modern Heavy Pocket", style: expandStyle("Crisp snare, deep tight bass, palm-muted rhythmic riffs, strong hook.") },
       { code: "23", band: "Alter Bridge", name: "Octave Lead Anthem", style: expandStyle("Catchy octave guitar hooks, powerful kick and snare, gang vocal accents.") },
-      { code: "24", band: "Alter Bridge", name: "Breakdown Impact", style: "Explosive half-time breakdown, drop-tuned chugs, sharp final cutoff." },
+      { code: "24", band: "Alter Bridge", name: "Breakdown Impact", style: expandStyle("Explosive half-time breakdown, drop-tuned chugs, sharp final cutoff.") },
 
       { code: "25", band: "Korn", name: "Dark Groove Nu Metal", style: expandStyle("Low-tuned heavy chugs, syncopated bass groove, dark industrial tension.") },
       { code: "26", band: "Korn", name: "Sub-Bass Dread", style: expandStyle("Sub-heavy low-end, eerie guitar harmonics, booming snare, dark half-time breakdown.") },
@@ -866,23 +948,6 @@
       { value: "Cathartic", label: "Cathartic" }, { value: "Uplifting", label: "Uplifting" }, { value: "Hopeful", label: "Hopeful" }
     ];
 
-    const BASE_VOCALS = [
-      "Default", "Mid Baritone (Scott)", "Rhythmic Rap (Mike)", "Low Baritone (Scott)", "Raspy High Belt (Chester)",
-      "Rap MC (Mike)", "Shouted Rap Hook (Mike)", "Fry Scream Climax (Chester)", "Roaring High Scream (Chester)", "Clean Pop Hook (Anne)"
-    ];
-    const VOCAL_CUE_MAP = {
-      "Default": "",
-      "Mid Baritone (Scott)": "mid baritone vocal, warm chest resonance, no vocal runs",
-      "Rhythmic Rap (Mike)": "rhythmic rap vocal, tight pocket, no vocal runs",
-      "Low Baritone (Scott)": "low relaxed baritone vocal, minimal vibrato, no vocal runs",
-      "Raspy High Belt (Chester)": "raspy high baritone belt, raw rock edge, no vocal runs",
-      "Rap MC (Mike)": "dry percussive rap vocal, punchy cadence, no vocal runs",
-      "Shouted Rap Hook (Mike)": "shouted high-energy rap-rock chorus vocal, no vocal runs",
-      "Fry Scream Climax (Chester)": "raspy fry scream climax, no vocal runs",
-      "Roaring High Scream (Chester)": "roaring high-register rock scream, no vocal runs",
-      "Clean Pop Hook (Anne)": "clean melodic vocal hook, no vocal runs"
-    };
-
     const DEFAULT_PRESETS = [
       { id: "receipt-01", name: "DeLzy reciept 01 (Locked)", style: RECEIPT_01_LOCKED.style },
       { id: "preset-2", name: "Nu-Metal DJ Scratch", style: expandStyle("instrumental DJ turntable scratches only, no DJ vocals") }
@@ -915,17 +980,24 @@
     const ONE_CLICK_PRESETS = {
       Intro: { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Intro[1].prompt, tag2: TAG_2_PRESETS.Intro[1].prompt },
       Verse: { vocal: "Mid Baritone (Scott)", mood: "Raw", tag: TAG_1_PRESETS.Verse[1].prompt, tag2: TAG_2_PRESETS.Verse[1].prompt },
-      "Pre-Chorus": { vocal: "Mid Baritone (Scott)", mood: "Emotional", tag: TAG_1_PRESETS["Pre-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Pre-Chorus"][1].prompt },
-      Chorus: { vocal: "Raspy High Belt (Chester)", mood: "Aggressive", tag: TAG_1_PRESETS.Chorus[1].prompt, tag2: TAG_2_PRESETS.Chorus[1].prompt },
-      "Post-Chorus": { vocal: "Shouted Rap Hook (Mike)", mood: "Aggressive", tag: TAG_1_PRESETS["Post-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Post-Chorus"][1].prompt },
+      "Pre-Chorus": { vocal: "Tension Lift (Chester)", mood: "Emotional", tag: TAG_1_PRESETS["Pre-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Pre-Chorus"][1].prompt },
+      Chorus: { vocal: "High Power Belt (Chester)", mood: "Aggressive", tag: TAG_1_PRESETS.Chorus[1].prompt, tag2: TAG_2_PRESETS.Chorus[1].prompt },
+      "Post-Chorus": { vocal: "High Power Shout (Mike)", mood: "Aggressive", tag: TAG_1_PRESETS["Post-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Post-Chorus"][1].prompt },
       Breakdown: { vocal: "Fry Scream Climax (Chester)", mood: "Aggressive", tag: TAG_1_PRESETS.Breakdown[1].prompt, tag2: TAG_2_PRESETS.Breakdown[1].prompt },
-      Bridge: { vocal: "Raspy High Belt (Chester)", mood: "Emotional", tag: TAG_1_PRESETS.Bridge[1].prompt, tag2: TAG_2_PRESETS.Bridge[1].prompt },
+      Bridge: { vocal: "Tension Lift (Chester)", mood: "Emotional", tag: TAG_1_PRESETS.Bridge[1].prompt, tag2: TAG_2_PRESETS.Bridge[1].prompt },
       Solo: { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Solo[1].prompt, tag2: TAG_2_PRESETS.Solo[1].prompt },
-      Hook: { vocal: "Shouted Rap Hook (Mike)", mood: "Defiant", tag: TAG_1_PRESETS.Hook[1].prompt, tag2: TAG_2_PRESETS.Hook[1].prompt },
+      Hook: { vocal: "High Power Hook (Anne)", mood: "Defiant", tag: TAG_1_PRESETS.Hook[1].prompt, tag2: TAG_2_PRESETS.Hook[1].prompt },
       Outro: { vocal: "Mid Baritone (Scott)", mood: "Defiant", tag: TAG_1_PRESETS.Outro[1].prompt, tag2: TAG_2_PRESETS.Outro[1].prompt }
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function sanitizeCustomVocals(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map(v => String(v || "").trim())
+        .filter(v => v && !/^hagsjsj$/i.test(v));
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -1049,7 +1121,9 @@
         autoRot: Number(src.autoRot) || 0, autoSeed: Number(src.autoSeed) || 1,
         autoSelectedChords: src.autoSelectedChords ?? "", autoCollapsed: Boolean(src.autoCollapsed),
         autoVocalEnabled: src.autoVocalEnabled !== undefined ? Boolean(src.autoVocalEnabled) : true,
-        autoVocalV1: src.autoVocalV1 ?? "Mid Baritone (Scott)", autoVocalV2: src.autoVocalV2 ?? "Rhythmic Rap (Mike)", autoVocalChorus: src.autoVocalChorus ?? "Raspy High Belt (Chester)",
+        autoVocalV1: src.autoVocalV1 ?? "Mid Baritone (Scott)",
+        autoVocalV2: src.autoVocalV2 ?? "Rhythmic Rap (Mike)",
+        autoVocalChorus: src.autoVocalChorus ?? "High Power Belt (Chester)",
         punctEnabled: src.punctEnabled !== undefined ? Boolean(src.punctEnabled) : true,
         punctMarks: Array.isArray(src.punctMarks) ? src.punctMarks.filter(m => PUNCT_MARKS.includes(m)) : [",", "-"],
         blocks: Array.isArray(src.blocks) && src.blocks.length
@@ -1079,7 +1153,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v44_clean");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v45_clean") || localStorage.getItem("beatdrenaline_studio_v44_clean");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1092,7 +1166,7 @@
           syllState: normalizeSyllState(activeTrack.syllState || parsed.syllState),
           scorecard: normalizeScorecard(activeTrack.scorecard || parsed.scorecard),
           customPresets: Array.isArray(parsed.customPresets) && parsed.customPresets.length ? parsed.customPresets : base.customPresets,
-          customVocals: Array.isArray(parsed.customVocals) ? parsed.customVocals : [],
+          customVocals: sanitizeCustomVocals(parsed.customVocals),
           patchLogs: Array.isArray(parsed.patchLogs) ? parsed.patchLogs : [],
           collapsedSections: { ...base.collapsedSections, ...(parsed.collapsedSections || {}) }
         };
@@ -1114,38 +1188,20 @@
       const blockLetter = FORMULA_LETTERS.includes(block.syllPattern) ? block.syllPattern : "A";
       const vMod = VOCAL_MODIFIERS[block.vocal] ?? 1.0;
 
-      if (ss.mode === "LOCK") {
-        return { mode: "lyric", source: "LOCK", letter: blockLetter || ss.letter || "A", targets: [...(pool[blockLetter] || pool.A)] };
-      }
-      if (ss.mode === "RANDOM") {
-        const letter = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)];
-        return { mode: "lyric", source: "RANDOM", letter, targets: [...(pool[letter] || pool.A)] };
-      }
-      if (ss.mode === "CUSTOM") {
-        return { mode: "lyric", source: "CUSTOM", letter: blockLetter, targets: [...(pool[blockLetter] || pool.A)] };
-      }
-      if (ss.mode === "MANUAL" || ss.overridePattern) {
-        return { mode: "lyric", source: "MANUAL", letter: ss.letter || "A", targets: [...(pool[ss.letter] || pool.A)] };
-      }
+      if (ss.mode === "LOCK") return { mode: "lyric", source: "LOCK", letter: blockLetter || ss.letter || "A", targets: [...(pool[blockLetter] || pool.A)] };
+      if (ss.mode === "RANDOM") { const letter = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)]; return { mode: "lyric", source: "RANDOM", letter, targets: [...(pool[letter] || pool.A)] }; }
+      if (ss.mode === "CUSTOM") return { mode: "lyric", source: "CUSTOM", letter: blockLetter, targets: [...(pool[blockLetter] || pool.A)] };
+      if (ss.mode === "MANUAL" || ss.overridePattern) return { mode: "lyric", source: "MANUAL", letter: ss.letter || "A", targets: [...(pool[ss.letter] || pool.A)] };
       if (ss.mode === "HYBRID") {
-        const autoBase = sec === "Chorus" ? (formCode.includes("S") ? "D" : "C")
-          : sec === "Verse" ? ((state.autoMood === "Aggressive") ? "H" : "E")
-          : sec === "Breakdown" ? "H"
-          : sec === "Pre-Chorus" ? "G" : "A";
+        const autoBase = sec === "Chorus" ? (formCode.includes("S") ? "D" : "C") : sec === "Verse" ? ((state.autoMood === "Aggressive") ? "H" : "E") : sec === "Breakdown" ? "H" : sec === "Pre-Chorus" ? "G" : "A";
         const letter = blockLetter !== "A" ? blockLetter : autoBase;
         const lift = (state.take === "B" && (sec === "Chorus" || sec === "Breakdown")) ? 1 : 0;
-        const rawTargets = pool[letter] || pool.A;
-        const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(20, n + lift)));
+        const targets = (pool[letter] || pool.A).map(n => n === 0 ? 0 : Math.max(1, Math.min(20, n + lift)));
         return { mode: "lyric", source: lift ? "HYBRID+LIFT" : "HYBRID", letter, targets };
       }
-
-      const letter = sec === "Chorus" ? (formCode.includes("S") ? "D" : "C")
-        : sec === "Verse" ? ((state.autoMood === "Aggressive") ? "H" : "E")
-        : sec === "Breakdown" ? "H"
-        : sec === "Pre-Chorus" ? "G" : "A";
-      const rawTargets = pool[letter] || pool.A;
+      const letter = sec === "Chorus" ? (formCode.includes("S") ? "D" : "C") : sec === "Verse" ? ((state.autoMood === "Aggressive") ? "H" : "E") : sec === "Breakdown" ? "H" : sec === "Pre-Chorus" ? "G" : "A";
       const factor = Math.min(1.2, Math.max(0.75, vMod));
-      const targets = rawTargets.map(n => n === 0 ? 0 : Math.max(1, Math.min(20, Math.round(n * factor))));
+      const targets = (pool[letter] || pool.A).map(n => n === 0 ? 0 : Math.max(1, Math.min(20, Math.round(n * factor))));
       return { mode: "lyric", source: "AUTO-MOD", letter, targets };
     }
 
@@ -1230,9 +1286,9 @@
 
     function updateUndoBtn() { const btn = $("btn-undo"); if (!btn) return; btn.textContent = `Undo (${undoStack.length})`; btn.disabled = undoStack.length === 0; }
     function pushUndo(label = "perubahan") { syncActiveTrackToList(); undoStack.push({ label, snapshot: JSON.stringify(state) }); if (undoStack.length > MAX_UNDO) undoStack.shift(); updateUndoBtn(); }
-    function doUndo() { if (!undoStack.length) return toastMsg("Tidak ada yang bisa di-undo"); const last = undoStack.pop(); state = JSON.parse(last.snapshot); syncStyle28BandFromState(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); syncUI(); updateUndoBtn(); toastMsg(`Undo: ${last.label}`); }
+    function doUndo() { if (!undoStack.length) return toastMsg("Tidak ada yang bisa di-undo"); const last = undoStack.pop(); state = JSON.parse(last.snapshot); state.customVocals = sanitizeCustomVocals(state.customVocals); syncStyle28BandFromState(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); syncUI(); updateUndoBtn(); toastMsg(`Undo: ${last.label}`); }
     function syncActiveTrackToList() { state.tracks = state.tracks || []; const snap = snapshotTrack({ ...state, id: state.activeTrackId || "trk-1" }); state.activeTrackId = snap.id; const idx = state.tracks.findIndex(t => t.id === snap.id); if (idx === -1) state.tracks.push(snap); else state.tracks[idx] = snap; }
-    function save() { syncActiveTrackToList(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} renderTracks(); updateSummaries(); }
+    function save() { state.customVocals = sanitizeCustomVocals(state.customVocals); syncActiveTrackToList(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} renderTracks(); updateSummaries(); }
     function toastMsg(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastMsg._timer); toastMsg._timer = setTimeout(() => t.classList.remove("show"), 2600); }
 
     function applyControlModeUI() {
@@ -1336,9 +1392,7 @@
       if (btn) btn.classList.toggle("active", showAllBandStyles);
       if (!showAllBandStyles) { panel.innerHTML = ""; return; }
 
-      const list = selectedStyle28Band
-        ? STYLE_28_PRESETS.filter(p => p.band === selectedStyle28Band)
-        : STYLE_28_PRESETS;
+      const list = selectedStyle28Band ? STYLE_28_PRESETS.filter(p => p.band === selectedStyle28Band) : STYLE_28_PRESETS;
       const heading = selectedStyle28Band ? `Semua Style ${selectedStyle28Band} (${list.length})` : `Semua Style (${list.length})`;
 
       panel.innerHTML = `
@@ -1361,18 +1415,10 @@
 
       $("btn-close-band-styles")?.addEventListener("click", () => { showAllBandStyles = false; renderBandStylesPanel(); });
       panel.querySelectorAll("[data-pick-style]").forEach(b => {
-        b.onclick = (e) => {
-          e.stopPropagation();
-          showAllBandStyles = false;
-          applyStyle28Preset(b.dataset.pickStyle, false);
-        };
+        b.onclick = (e) => { e.stopPropagation(); showAllBandStyles = false; applyStyle28Preset(b.dataset.pickStyle, false); };
       });
       panel.querySelectorAll("[data-append-style]").forEach(b => {
-        b.onclick = (e) => {
-          e.stopPropagation();
-          showAllBandStyles = false;
-          applyStyle28Preset(b.dataset.appendStyle, true);
-        };
+        b.onclick = (e) => { e.stopPropagation(); showAllBandStyles = false; applyStyle28Preset(b.dataset.appendStyle, true); };
       });
     }
 
@@ -1418,25 +1464,35 @@
       save(); syncUI(); toastMsg(`${appendMode ? "Digabung" : "Dipakai"}: [${item.code}] ${item.name}`);
     }
 
-    function transposeRomanToken(tok, rootKey, fallbackVar) {
+    function transposeRomanToken(tok, rootKey, fallbackVar, mode = "Minor") {
       const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(?:\(([^)]+)\))?(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
       if (!m) return tok;
-      const degMap = { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
+      const isMinorScale = /minor|phrygian|dorian/i.test(mode || "Minor");
+      const degMap = isMinorScale
+        ? { i: 0, ii: 2, iii: 3, iv: 5, v: 7, vi: 8, vii: 10 }
+        : { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
       let semi = degMap[m[2].toLowerCase()] ?? 0;
-      if (m[1] === "b") semi -= 1; if (m[1] === "#") semi += 1;
+      if (m[1] === "b") semi -= 1;
+      if (m[1] === "#") semi += 1;
       const note = KEYS[(Math.max(0, KEYS.indexOf(rootKey || "A")) + semi + 120) % 12];
       let suffix = m[4] || m[3] || "";
       if (state.syllState.antiSus4 && suffix === "sus4") suffix = "5";
       if (suffix) return `${note}${suffix}`;
-      return fallbackVar === "5" ? `${note}5` : (m[2] !== m[2].toUpperCase() ? `${note}m` : note);
+      if (fallbackVar === "5") return `${note}5`;
+      if (fallbackVar === "m") return `${note}m`;
+      if (fallbackVar === "maj") return note;
+      return m[2] !== m[2].toUpperCase() ? `${note}m` : note;
     }
-    function progressionToChords(progStr, rootKey, fallbackVar) { return String(progStr || "").split("-").map(tok => transposeRomanToken(tok, rootKey, fallbackVar)).filter(Boolean).join(" | "); }
+    function progressionToChords(progStr, rootKey, fallbackVar, mode = "Minor") {
+      return String(progStr || "").split("-").map(tok => transposeRomanToken(tok, rootKey, fallbackVar, mode)).filter(Boolean).join(" | ");
+    }
     function fitChordsToBars(chordsStr, targetBars) { const parts = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean); return parts.length ? Array.from({ length: Math.max(1, targetBars) }, (_, i) => parts[i % parts.length]).join(" | ") : ""; }
     function getEffectiveRecBars() { return state.recBarsEnabled ? Number(state.recBars) || 4 : (Number(state.autoBars) || 4); }
 
     function applyBandPreset(bandId) {
       const band = BANDS_7_PRESET.presets.find(p => p.id === bandId); if (!band) return toastMsg("Pilih band dulu");
       pushUndo(`Band: ${band.band}`); state.bandId = band.id;
+      if (band.scale) state.mode = band.scale;
       state.autoTag1 = BAND_TAG1_CORRECTED[band.id] || AUTO_AI_TAG1_NEUTRAL;
       const effVar = (state.syllState.antiSus4 && band.defaultVar === "sus4") ? "5" : (band.defaultVar || "5");
       state.autoVar = effVar;
@@ -1444,15 +1500,15 @@
       const prog = band.progression || {};
       state.blocks.forEach(b => {
         const rawProg = prog[b.type.toLowerCase()] || prog.verse || "";
-        if (rawProg) { b.chords = progressionToChords(rawProg, state.key || "A", effVar); b.chordRoot = state.key || "A"; }
+        if (rawProg) { b.chords = progressionToChords(rawProg, state.key || "A", effVar, state.mode || "Minor"); b.chordRoot = state.key || "A"; }
       });
       if (state.autoVocalEnabled) applyAutoVocalsToBlocks();
       if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
-      pushPatchLog("AUTO AI", band.band, "Preset band + anti-sus4 aktif");
+      pushPatchLog("AUTO AI", band.band, `Preset band + mode ${state.mode} + anti-sus4 aktif`);
       save(); syncUI(); toastMsg(`Band ${band.band} diterapkan`);
     }
 
-    function allVocals() { return [...new Set([...BASE_VOCALS, ...(state.customVocals || [])])]; }
+    function allVocals() { return [...new Set([...BASE_VOCALS, ...sanitizeCustomVocals(state.customVocals)])]; }
     function vocalCue(v) { return (!v || v === "Default") ? "" : (VOCAL_CUE_MAP[v] || stripParens(v)); }
     function applyAutoVocalsToBlocks() {
       if (!state.autoVocalEnabled) return 0;
@@ -1476,10 +1532,23 @@
     function shiftChordText(text, semi) { return String(text || "").replace(/\b([A-G][#b]?)(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?\b/g, (_, r, s = "") => { const i = KEYS.indexOf(r); return i === -1 ? r + s : KEYS[(i + semi + 120) % 12] + s; }); }
 
     function getAll8ChordSlots(root, mode, mood, autoVar, bars, rot, seed) {
-      const effVar = (state.syllState.antiSus4 && autoVar === "sus4") ? "5" : (autoVar && autoVar !== "auto" ? autoVar : "5");
+      const effVar = (state.syllState.antiSus4 && autoVar === "sus4")
+        ? "5"
+        : (autoVar && autoVar !== "auto" ? autoVar : (mood === "Uplifting" || mood === "Hopeful" ? "maj" : "5"));
       const recBars = getEffectiveRecBars();
+      const moodBias = {
+        Dark: "i5 - bVI5 - bIII5 - bVII5",
+        Raw: "i5 - i5 - bVI5 - bVII5",
+        Aggressive: "i5 - bVI5 - i5 - bV5",
+        Emotional: "i - bVI - bIII - bVII",
+        Defiant: "i5 - bVII5 - bVI5 - bVII5",
+        Triumphant: "I - V - vi - IV",
+        Cathartic: "i - bVII - bVI - V",
+        Uplifting: "I - IV - vi - V",
+        Hopeful: "I - V - vi - IV"
+      };
       const defs = [
-        { name: "Dark Descent", prog: "i5 - bVI5 - bIII5 - bVII5" },
+        { name: "Mood Anchor", prog: moodBias[mood] || "i5 - bVI5 - bIII5 - bVII5" },
         { name: "Groove Bounce", prog: "i5 - bVII5 - i5 - bVI5" },
         { name: "Anthem Lift", prog: "i - bVI - bIII - bVII" },
         { name: "Chug Lock", prog: "i5 - i5 - bVI5 - bVII5" },
@@ -1491,7 +1560,7 @@
       const offset = ((Number(rot) || 0) + (Number(seed) || 0) - 1) % defs.length;
       return defs.map((d, idx) => {
         const item = defs[(idx + Math.max(0, offset)) % defs.length];
-        const ch = fitChordsToBars(progressionToChords(item.prog, root || "A", effVar), recBars);
+        const ch = fitChordsToBars(progressionToChords(item.prog, root || "A", effVar, mode || "Minor"), recBars);
         return { slot: idx + 1, name: item.name, chords: ch };
       });
     }
@@ -1519,7 +1588,7 @@
       });
       syncLangUI();
       const slots = getAll8ChordSlots(state.key, state.mode, state.autoMood, state.autoVar, state.autoBars, state.autoRot, state.autoSeed);
-      if (!state.autoSelectedChords && slots[0]) state.autoSelectedChords = slots[0].chords;
+      if (!state.autoSelectedChords && slots[0]) { state.autoSelectedChords = slots[0].chords; save(); }
       const sel = $("auto-chord-slot-select");
       sel.innerHTML = slots.map(s => `<option value="${escapeHtml(s.chords)}" ${state.autoSelectedChords === s.chords ? "selected" : ""}>#${s.slot} ${escapeHtml(s.name)} — ${escapeHtml(s.chords)}</option>`).join("");
     }
@@ -1530,7 +1599,7 @@
       pushUndo(`Auto AI -> ${label}`);
       state.blocks.forEach(b => {
         if (!filterFn(b)) return;
-        if (state.autoSelectedChords) { b.chords = fitChordsToBars(state.autoSelectedChords, recBars); b.bars = recBars; }
+        if (state.autoSelectedChords) { b.chords = fitChordsToBars(state.autoSelectedChords, recBars); b.bars = recBars; b.chordRoot = state.key || "A"; }
         b.mood = state.autoMood; if (!b.tagManualOverride) b.tag2 = tag2Obj.cue;
       });
       applyAutoVocalsToBlocks(); applyAutoLoopsToBlocks();
@@ -1787,15 +1856,15 @@
     $("track-title").oninput = e => { if (!isSyncing) { state.title = e.target.value; save(); } };
     $("track-bpm-slider").oninput = e => { if (!isSyncing) { state.bpm = Math.max(0, Number(e.target.value) || 0); syncBpmUI(); save(); renderOutput(); renderSyllableEngineUI(); } };
     $("bpm-clear").onclick = () => { state.bpm = 0; syncBpmUI(); save(); renderOutput(); renderSyllableEngineUI(); };
-    $("track-key").onchange = e => { state.key = e.target.value; save(); renderAutoMoodPanel(); };
-    $("track-mode").onchange = e => { state.mode = e.target.value; save(); renderAutoMoodPanel(); };
+    $("track-key").onchange = e => { state.key = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
+    $("track-mode").onchange = e => { state.mode = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("track-band").onchange = e => { state.bandId = e.target.value; save(); };
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
     $("track-form").onchange = e => { state.form = e.target.value; save(); updateSummaries(); };
     $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.autoStory = ""; syncBpmUI(); save(); syncUI(); };
     $("btn-build-form").onclick = () => { pushUndo("Bangun Blok"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false)); save(); renderBlocks(); renderOutput(); };
     $("btn-random-all").onclick = () => { if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif"); state.blocks.forEach(b => { b.syllPattern = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)]; }); save(); renderBlocks(); renderOutput(); };
-    function shiftKey(d) { pushUndo("Shift Key"); const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + d + 12) % 12]; state.blocks.forEach(b => b.chords = shiftChordText(b.chords, d)); save(); syncUI(); }
+    function shiftKey(d) { pushUndo("Shift Key"); const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + d + 12) % 12]; state.blocks.forEach(b => { b.chords = shiftChordText(b.chords, d); b.chordRoot = state.key; }); state.autoSelectedChords = ""; save(); syncUI(); }
     $("btn-key-down").onclick = () => shiftKey(-1); $("btn-key-up").onclick = () => shiftKey(1);
 
     $("btn-copy-prompt-ai").onclick = () => {
@@ -1831,10 +1900,7 @@
     $("btn-toggle-paste-ai").onclick = () => { const p = $("paste-ai-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
     $("btn-close-paste-ai").onclick = () => $("paste-ai-panel").style.display = "none";
     $("btn-apply-paste-ai").onclick = () => {
-      const raw = ($("paste-ai-input").value || "")
-        .replace(/^```[a-z]*\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
+      const raw = ($("paste-ai-input").value || "").replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/i, "").trim();
       if (!raw) return toastMsg("Tempel hasil AI dulu");
       pushUndo("Paste AI");
 
@@ -1846,10 +1912,7 @@
       if (styleMatch && styleMatch[1]) {
         extractedStyle = styleMatch[1].replace(/\s*\n+\s*/g, ", ").trim();
         const bpmMatch = extractedStyle.match(/\b(\d{2,3})\s*BPM\b/i);
-        if (bpmMatch) {
-          state.bpm = Math.max(0, Math.min(200, Number(bpmMatch[1]) || 0));
-          syncBpmUI();
-        }
+        if (bpmMatch) { state.bpm = Math.max(0, Math.min(200, Number(bpmMatch[1]) || 0)); syncBpmUI(); }
         state.syllState.lockReceipt01 = false;
         state.activePresetId = "";
         state.stylePrompt = cleanStyleText(extractedStyle);
@@ -1862,10 +1925,7 @@
         .trim();
 
       const chordMatch = body.match(/^\[Chords:\s*([^\]]+)\]\s*/i);
-      if (chordMatch && state.blocks[0]) {
-        state.blocks[0].chords = chordMatch[1].trim();
-        body = body.slice(chordMatch[0].length).trim();
-      }
+      if (chordMatch && state.blocks[0]) { state.blocks[0].chords = chordMatch[1].trim(); body = body.slice(chordMatch[0].length).trim(); }
 
       const sectionRegex = /\[((?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*)\]\s*([\s\S]*?)(?=\n\s*\[(?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*\]|$)/gi;
       const matches = [...body.matchAll(sectionRegex)];
@@ -1879,23 +1939,16 @@
             || state.blocks[idx];
           if (targetBlock && !targetBlock.lyricsLocked) {
             const secChord = content.match(/^\[Chords:\s*([^\]]+)\]\s*/i);
-            if (secChord) {
-              targetBlock.chords = secChord[1].trim();
-              targetBlock.lyrics = content.slice(secChord[0].length).trim();
-            } else {
-              targetBlock.lyrics = content;
-            }
+            if (secChord) { targetBlock.chords = secChord[1].trim(); targetBlock.lyrics = content.slice(secChord[0].length).trim(); }
+            else { targetBlock.lyrics = content; }
           }
         });
       } else if (state.blocks[0] && !state.blocks[0].lyricsLocked) {
         state.blocks[0].lyrics = state.syllState.stripHelperTags ? stripHelperTags(body) : body;
       }
 
-      if (excludeMatch && excludeMatch[1]) {
-        pushPatchLog("PASTE AI", "EXCLUDE", excludeMatch[1].replace(/\s*\n+\s*/g, " ").trim());
-      }
+      if (excludeMatch && excludeMatch[1]) pushPatchLog("PASTE AI", "EXCLUDE", excludeMatch[1].replace(/\s*\n+\s*/g, " ").trim());
       pushPatchLog("PASTE AI", "SYNC", extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Lirik diterapkan");
-
       $("paste-ai-panel").style.display = "none";
       save(); syncUI();
       toastMsg(extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Hasil AI diterapkan ke blok");
@@ -1904,17 +1957,10 @@
     $("style-prompt").oninput = e => {
       if (isSyncing) return;
       state.stylePrompt = e.target.value;
-      if (state.syllState.lockReceipt01 && state.stylePrompt !== RECEIPT_01_LOCKED.style) {
-        state.syllState.lockReceipt01 = false;
-        renderSyllableEngineUI();
-      }
+      if (state.syllState.lockReceipt01 && state.stylePrompt !== RECEIPT_01_LOCKED.style) { state.syllState.lockReceipt01 = false; renderSyllableEngineUI(); }
       save(); renderOutput();
     };
-    $("btn-new-preset").onclick = () => {
-      state.syllState.lockReceipt01 = false;
-      state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; $("preset-name").focus();
-      renderSyllableEngineUI(); renderPresets();
-    };
+    $("btn-new-preset").onclick = () => { state.syllState.lockReceipt01 = false; state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; $("preset-name").focus(); renderSyllableEngineUI(); renderPresets(); };
     $("btn-save-preset").onclick = () => {
       const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`;
       const style = ($("style-prompt").value || "").trim();
@@ -1950,9 +1996,10 @@
     $("btn-add-vocal").onclick = () => {
       const v = ($("new-vocal-input").value || "").trim();
       if (!v) return toastMsg("Ketik nama vocal dulu");
+      if (/^hagsjsj$/i.test(v)) return toastMsg("Nama vocal ini diblokir (auto-clean)");
       if (allVocals().some(x => x.toLowerCase() === v.toLowerCase())) return toastMsg("Vocal sudah ada");
       pushUndo("+ Vocal");
-      state.customVocals = [...(state.customVocals || []), v];
+      state.customVocals = sanitizeCustomVocals([...(state.customVocals || []), v]);
       $("new-vocal-input").value = "";
       pushPatchLog("VOCAL", "ADD", v); save(); syncUI(); toastMsg(`Vocal "${v}" ditambahkan`);
     };
@@ -1966,7 +2013,7 @@
       state.customVocals.splice(idx, 1);
       if (state.autoVocalV1 === removed) state.autoVocalV1 = "Mid Baritone (Scott)";
       if (state.autoVocalV2 === removed) state.autoVocalV2 = "Rhythmic Rap (Mike)";
-      if (state.autoVocalChorus === removed) state.autoVocalChorus = "Raspy High Belt (Chester)";
+      if (state.autoVocalChorus === removed) state.autoVocalChorus = "High Power Belt (Chester)";
       $("new-vocal-input").value = "";
       pushPatchLog("VOCAL", "DEL", removed); save(); syncUI(); toastMsg(`Vocal "${removed}" dihapus`);
     };
@@ -1981,7 +2028,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = "beatdrenaline-v4.5.json"; a.click();
+      a.href = url; a.download = "beatdrenaline-v4.6.json"; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
@@ -1998,10 +2045,10 @@
           syllState: normalizeSyllState(activeTrack.syllState || data.syllState),
           scorecard: normalizeScorecard(activeTrack.scorecard || data.scorecard),
           customPresets: Array.isArray(data.customPresets) && data.customPresets.length ? data.customPresets : base.customPresets,
-          customVocals: Array.isArray(data.customVocals) ? data.customVocals : [],
+          customVocals: sanitizeCustomVocals(data.customVocals),
           patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : []
         };
-        syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import");
+        syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import (Hagsjsj dibersihkan)");
       } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
     };
