@@ -147,10 +147,10 @@
 
     .apply-toggle { font-weight: 800; transition: all 0.15s ease; }
     .apply-toggle.is-off {
-      opacity: 0.46;
-      color: #8b9bb4;
-      background: #11151d;
-      border-color: #2a3446;
+      opacity: 0.72;
+      color: #cbd5e1;
+      background: #182030;
+      border-color: #3d4d68;
       box-shadow: none;
     }
     .apply-toggle.is-on {
@@ -1365,6 +1365,14 @@
     const undoStack = [];
     const MAX_UNDO = 20;
 
+    function getTargetBlocks(scope) {
+      const list = Array.isArray(state.blocks) ? state.blocks : [];
+      if (scope === "all") return list;
+      const map = { verse: "Verse", "pre-chorus": "Pre-Chorus", chorus: "Chorus" };
+      const targetType = map[scope] || scope;
+      return list.filter(b => (b.type || "").toLowerCase() === String(targetType).toLowerCase());
+    }
+
     function resolveSectionTargets(block, formCode = "DEFAULT") {
       const sec = block.type || "Verse";
       if (sec === "Solo" && !state.syllState.overridePattern) return { mode: "instrumental", source: "INST", letter: "A", targets: [0] };
@@ -1495,11 +1503,30 @@
       };
     }
 
+    function syncApplyButtons() {
+      const isAuto = state.controlMode === "auto-ai";
+      const map = [
+        ["#btn-apply-verse", "verse"],
+        ["#btn-apply-prechorus", "pre-chorus"],
+        ["#btn-apply-chorus", "chorus"],
+        ["#btn-apply-all", "all"]
+      ];
+      map.forEach(([sel, scope]) => {
+        const btn = document.querySelector(sel);
+        if (!btn) return;
+        const hasTarget = getTargetBlocks(scope).length > 0;
+        const enabled = isAuto && hasTarget;
+        btn.disabled = !enabled;
+        btn.style.pointerEvents = enabled ? "auto" : "none";
+      });
+    }
+
     function renderApplyToggleStates() {
       const st = getApplyTargetState();
       [["btn-apply-verse", st.verse], ["btn-apply-prechorus", st.prechorus], ["btn-apply-chorus", st.chorus], ["btn-apply-all", st.all]].forEach(([id, isOn]) => {
         const btn = $(id); if (!btn) return; btn.classList.toggle("is-on", isOn); btn.classList.toggle("is-off", !isOn);
       });
+      syncApplyButtons();
     }
 
     function applyControlModeUI() {
@@ -1508,7 +1535,7 @@
       $("mode-auto-ai")?.classList.toggle("active", isAuto);
       if ($("mode-status-text")) $("mode-status-text").textContent = `Kontrol Aktif: ${isAuto ? "AUTO AI" : "MANUAL"}`;
       $("auto-tag1-select").disabled = !isAuto; $("auto-tag2-select").disabled = !isAuto;
-      $("btn-apply-chorus").disabled = !isAuto; $("btn-apply-verse").disabled = !isAuto; $("btn-apply-prechorus").disabled = !isAuto; $("btn-apply-all").disabled = !isAuto; $("btn-random-all").disabled = !isAuto;
+      $("btn-random-all").disabled = !isAuto;
       document.querySelectorAll(".js-manual-tag").forEach(el => { el.disabled = isAuto && el.dataset.override !== "1"; });
       renderApplyToggleStates();
     }
@@ -2360,14 +2387,25 @@
     $("btn-key-down").onclick = () => shiftKey(-1); $("btn-key-up").onclick = () => shiftKey(1);
 
     $("btn-copy-prompt-ai").onclick = () => {
+      const labels = getNumberedBlockLabels(state.blocks);
       const blocksText = state.blocks.map((b, i) => {
         const s = resolveSectionTargets(b, state.form);
-        const label = getNumberedBlockLabels(state.blocks)[i]?.label || b.type;
+        const label = labels[i]?.label || b.type;
         const loopMult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
         const pcDir = PRE_CHORUS_DIRECTIONS[normalizePreChorusDir(b.preChorusDir ?? state.preChorusDir)];
         const pcMeta = b.type === "Pre-Chorus" ? ` | Trans=${b.transitionType} | Dir=${pcDir.label}(${b.cueMode})` : "";
         return `${i + 1}. [${label}${pcMeta}] ${formatFormulaLabel(s.letter)} target [${s.targets.join("-")}] (±2) | Loop ${loopMult}x | Chords: ${b.chords || "-"} | Tags: ${mergedBlockTags(b)}`;
       }).join("\n");
+      const outputSections = [
+        "[Style]\n<1 baris koma-terpisah, mulai dengan BPM jika ada>",
+        "[Exclude]\n<daftar kata exclude koma-terpisah>",
+        ...labels.map(({ label, type }) => {
+          if (type === "Pre-Chorus") return `[${label}]\n<1-2 baris transisi>`;
+          if (type === "Chorus") return `[${label}]\n<hook chorus>`;
+          if (type === "Solo") return `[${label}]\n<cue instrumental / lead>`;
+          return `[${label}]\n<baris lirik / cue>`;
+        })
+      ].join("\n\n");
       const excludeText = state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude : "none";
       const promptText = [
         `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form} (Pre-Chorus wajib sebelum tiap Chorus)`,
@@ -2375,9 +2413,9 @@
         buildSyllablePromptSnippet(), buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(),
         `Style Acuan: ${$("out-style").value}`, `Exclude Acuan: ${excludeText}`, `Struktur Blok:\n${blocksText}`,
         "", "PERINTAH OUTPUT (HASIL SIAP COPY — TANPA CODE BLOCK / TANPA PENJELASAN TAMBAHAN):",
-        "[Style]\n<1 baris koma-terpisah, mulai dengan BPM jika ada>", "", "[Exclude]\n<daftar kata exclude koma-terpisah>", "", "[Intro]\n<baris lirik / cue>", "", "[Pre-Chorus 1]\n<1-2 baris transisi>", "", "[Chorus 1]\n<hook chorus>"
+        outputSections
       ].filter(Boolean).join("\n");
-      copyTextSafe(promptText, "Prompt AI (hasil siap copy) disalin");
+      copyTextSafe(promptText, "Prompt AI (semua blok aktif) disalin");
     };
     $("btn-toggle-paste-ai").onclick = () => { const p = $("paste-ai-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
     $("btn-close-paste-ai").onclick = () => $("paste-ai-panel").style.display = "none";
