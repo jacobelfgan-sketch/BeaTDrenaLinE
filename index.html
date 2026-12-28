@@ -3192,12 +3192,13 @@
       if (diff) {
         state.riffUtama = shiftChordText(state.riffUtama, diff);
         state.riffReff = shiftChordText(state.riffReff, diff);
-        state.blocks.forEach(b => { b.chords = shiftChordText(b.chords, diff); b.chordRoot = state.key; });
+        state.blocks.forEach(b => { b.chordRoot = state.key; b.chords = shiftChordText(b.chords, diff); if (b.prevChords) b.prevChords = shiftChordText(b.prevChords, diff); });
       }
       state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); renderBlocks(); renderOutput();
     };
     $("track-mode").onchange = e => {
       if (isSyncing) return;
+      pushUndo(`Mode: ${e.target.value || "Kosong"}`);
       state.mode = e.target.value;
       const vBars = normalizeChordBars(state.verseChordBars, getEffectiveRecBars());
       const cBars = normalizeChordBars(state.chorusChordBars, getEffectiveRecBars());
@@ -3205,440 +3206,371 @@
       state.riffUtama = defs.riffUtama;
       state.riffReff = applyAntiPedal(fitChordsToBars(applyReffChordStyle(defs.riffReff, state.mode || "Minor", state.reffChordStyle || "5"), cBars), 1);
       state.autoSelectedChords = "";
-      save(); renderAutoMoodPanel();
+      save(); renderAutoMoodPanel(); renderOutput();
     };
     $("track-form").onchange = e => { if (!isSyncing) onFormChange(e.target.value); };
-    $("track-band").onchange = e => { if (!isSyncing) { state.bandId = e.target.value; save(); } };
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value);
-    $("style28-band").onchange = e => { selectedStyle28Band = e.target.value; showAllBandStyles = false; renderStyle28Controls(); };
-    $("btn-apply-style28").onclick = () => applyStyle28Preset($("style28-select").value, false);
-    $("btn-append-style28").onclick = () => applyStyle28Preset($("style28-select").value, true);
+    $("btn-key-down").onclick = () => { const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i - 1 + 12) % 12]; state.riffUtama = shiftChordText(state.riffUtama, -1); state.riffReff = shiftChordText(state.riffReff, -1); state.blocks.forEach(b => { b.chordRoot = state.key; b.chords = shiftChordText(b.chords, -1); if (b.prevChords) b.prevChords = shiftChordText(b.prevChords, -1); }); state.autoSelectedChords = ""; save(); syncUI(); toastMsg(`Key turun ke ${state.key}`); };
+    $("btn-key-up").onclick = () => { const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + 1) % 12]; state.riffUtama = shiftChordText(state.riffUtama, 1); state.riffReff = shiftChordText(state.riffReff, 1); state.blocks.forEach(b => { b.chordRoot = state.key; b.chords = shiftChordText(b.chords, 1); if (b.prevChords) b.prevChords = shiftChordText(b.prevChords, 1); }); state.autoSelectedChords = ""; save(); syncUI(); toastMsg(`Key naik ke ${state.key}`); };
+
+    $("style28-band").onchange = e => { selectedStyle28Band = e.target.value; renderStyle28Controls(); };
+    $("style28-select").onchange = e => { state.style28Code = e.target.value; save(); renderBandStylesPanel(); };
+    $("btn-apply-style28").onclick = () => applyStyle28Preset($("style28-select").value || state.style28Code || "00", false);
+    $("btn-append-style28").onclick = () => applyStyle28Preset($("style28-select").value || state.style28Code || "00", true);
     $("btn-show-band-styles").onclick = () => { showAllBandStyles = !showAllBandStyles; renderBandStylesPanel(); };
 
-    $("btn-build-form").onclick = () => {
-      pushUndo("Bangun Blok");
-      const soloKey = normalizeSoloMode(state.soloMode);
-      const types = formToTypes(state.form || "DEFAULT");
-      state.blocks = types.map((t, i) => makeBlock(t, i, false, false, soloKey));
-      if (state.autoVocalEnabled) applyAutoVocalsToBlocks();
-      if (state.autoLoopEnabled) applyAutoLoopsToBlocks();
-      save(); renderBlocks(); renderOutput(); syncSoloControls(); toastMsg("Blok dibangun (Pre-Chorus wajib aktif)");
-    };
+    $("btn-build-form").onclick = () => onFormChange(state.form || "DEFAULT");
     $("btn-random-all").onclick = () => {
       if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif");
       pushUndo("Random Semua Blok");
       state.autoRot = (Number(state.autoRot) || 0) + 1;
       const slots = getAll10ChordSlots(state.key, state.mode, state.autoMood, state.autoVar, state.autoBars, state.autoRot, state.autoSeed);
-      state.autoSelectedChords = slots[0]?.chords || state.riffUtama;
       const map = normalizeLoopMap(state.autoLoopMap);
-      const tag2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
-      state.blocks.forEach((b, i) => {
+      state.blocks.forEach((b, idx) => {
         if (b.type === "Solo") return;
         const p = ONE_CLICK_PRESETS[b.type] || ONE_CLICK_PRESETS.Verse;
-        b.mood = state.autoMood || p.mood;
-        if (!b.tagManualOverride) { b.tag = p.tag; b.tag2 = state.noArpeggio ? stripArpeggioText(tag2Obj.cue) : tag2Obj.cue; }
+        const s = slots[idx % slots.length];
         b.prevChords = b.chords || "";
-        const targetBars = b.type === "Chorus" ? normalizeChordBars(state.chorusChordBars, b.bars || 4) : (b.type === "Verse" ? normalizeChordBars(state.verseChordBars, b.bars || 4) : (b.bars || 4));
+        b.mood = state.autoMood || p.mood;
         const mult = state.autoLoopEnabled ? normalizeLoopVal(map[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
         b.chordLoop = mult;
-        const src = b.type === "Chorus" ? (state.riffReff || slots[1]?.chords || state.autoSelectedChords) : (b.type === "Verse" ? (state.riffUtama || slots[0]?.chords || state.autoSelectedChords) : (slots[i % slots.length]?.chords || state.autoSelectedChords));
-        b.chords = expandChordsWithTransitions(fitChordsToBars(src, targetBars), targetBars, mult, state.loopTransitions);
+        b.chords = expandChordsWithTransitions(fitChordsToBars(s.chords, b.bars || getEffectiveRecBars()), b.bars || getEffectiveRecBars(), mult, state.loopTransitions);
+        if (!b.tagManualOverride) { b.tag = state.noArpeggio ? stripArpeggioText(p.tag) : p.tag; b.tag2 = state.noArpeggio ? stripArpeggioText(p.tag2 || "") : (p.tag2 || ""); }
       });
-      applyAutoVocalsToBlocks(); applyAutoLoopsToBlocks();
-      pushPatchLog("AUTO AI", "RANDOM", "Semua blok diacak (Solo terisolasi)");
-      save(); renderAutoMoodPanel(); renderBlocks(); renderOutput(); toastMsg("Semua blok diacak (Solo terisolasi)");
+      if (state.autoVocalEnabled) applyAutoVocalsToBlocks();
+      save(); renderBlocks(); renderOutput(); renderApplyToggleStates(); toastMsg("Semua blok di-random (Solo terisolasi)");
     };
 
-    const shiftKey = delta => {
-      pushUndo(delta > 0 ? "+1 Key" : "-1 Key");
-      state.key = KEYS[(KEYS.indexOf(state.key || "A") + delta + 12) % 12];
-      state.riffUtama = shiftChordText(state.riffUtama, delta);
-      state.riffReff = shiftChordText(state.riffReff, delta);
-      state.blocks.forEach(b => { b.chords = shiftChordText(b.chords, delta); b.chordRoot = state.key; });
-      state.autoSelectedChords = ""; save(); renderKeyOptions(); renderAutoMoodPanel(); renderBlocks(); renderOutput();
-    };
-    $("btn-key-down").onclick = () => shiftKey(-1);
-    $("btn-key-up").onclick = () => shiftKey(1);
-
-    $("auto-mood-bars").onchange = e => { state.autoBars = Number(e.target.value) || 4; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
-    $("auto-mood-select").onchange = e => { state.autoMood = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
-    $("auto-mood-var").onchange = e => { state.autoVar = (state.syllState.antiSus4 && e.target.value === "sus4") ? "5" : e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
-    $("auto-chord-slot-select").onchange = e => { state.autoSelectedChords = e.target.value; save(); renderApplyToggleStates(); };
-    $("auto-mood-story").oninput = e => { state.autoStory = e.target.value; save(); };
-    $("auto-vocal-toggle").onchange = e => { state.autoVocalEnabled = e.target.checked; if (e.target.checked) applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
+    $("auto-mood-bars").onchange = e => { state.autoBars = Number(e.target.value) || 4; save(); renderAutoMoodPanel(); };
+    $("auto-mood-select").onchange = e => { state.autoMood = e.target.value; save(); renderAutoMoodPanel(); };
+    $("auto-mood-var").onchange = e => { state.autoVar = e.target.value; save(); renderAutoMoodPanel(); };
+    $("auto-vocal-toggle").onchange = e => { state.autoVocalEnabled = e.target.checked; if (state.autoVocalEnabled) applyAutoVocalsToBlocks(); save(); renderAutoMoodPanel(); renderBlocks(); renderOutput(); };
     $("auto-vocal-v1").onchange = e => { state.autoVocalV1 = e.target.value; if (state.autoVocalEnabled) applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
     $("auto-vocal-v2").onchange = e => { state.autoVocalV2 = e.target.value; if (state.autoVocalEnabled) applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
     $("auto-vocal-chorus").onchange = e => { state.autoVocalChorus = e.target.value; if (state.autoVocalEnabled) applyAutoVocalsToBlocks(); save(); renderBlocks(); renderOutput(); };
-
     $("auto-loop-toggle").onchange = e => { state.autoLoopEnabled = e.target.checked; if (state.autoLoopEnabled) applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); };
-    const loopIdMap = { Intro: "auto-loop-intro", Verse: "auto-loop-verse", Chorus: "auto-loop-chorus", Bridge: "auto-loop-bridge", Solo: "auto-loop-solo", Outro: "auto-loop-outro" };
-    LOOP_SECTIONS.forEach(sec => { $(loopIdMap[sec]).onchange = e => { state.autoLoopMap = normalizeLoopMap(state.autoLoopMap); state.autoLoopMap[sec] = normalizeLoopVal(e.target.value); if (state.autoLoopEnabled) applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); }; });
+    {
+      const idMap = { Intro: "auto-loop-intro", Verse: "auto-loop-verse", Chorus: "auto-loop-chorus", Bridge: "auto-loop-bridge", Solo: "auto-loop-solo", Outro: "auto-loop-outro" };
+      LOOP_SECTIONS.forEach(sec => { $(idMap[sec]).onchange = e => { state.autoLoopMap = normalizeLoopMap(state.autoLoopMap); state.autoLoopMap[sec] = normalizeLoopVal(e.target.value); if (state.autoLoopEnabled) applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); }; });
+    }
     $("btn-loop-preset-balanced").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro: 2, Verse: 2, Chorus: 2, Bridge: 1, Solo: 2, Outro: 1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); toastMsg("Preset 2x aktif"); };
-    $("btn-loop-preset-v3s3").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro: 2, Verse: 3, Chorus: 2, Bridge: 1, Solo: 3, Outro: 1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); toastMsg("Verse 3x + Solo 3x aktif"); };
-    $("btn-loop-preset-15turn").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro: 1.5, Verse: 1.5, Chorus: 2, Bridge: 1.5, Solo: 1.5, Outro: 1 }; if (!normalizeLoopTransitions(state.loopTransitions).length) state.loopTransitions = ["turn"]; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); toastMsg("Preset 1.5x Turn aktif"); };
-
-    $("rec-bars-toggle").onchange = e => { state.recBarsEnabled = e.target.checked; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
-    $("rec-bars-select").onchange = e => { state.recBars = Number(e.target.value) || 4; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
+    $("btn-loop-preset-v3s3").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro: 1, Verse: 3, Chorus: 2, Bridge: 1, Solo: 3, Outro: 1 }; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); toastMsg("Verse 3x + Solo 3x aktif"); };
+    $("btn-loop-preset-15turn").onclick = () => { state.autoLoopEnabled = true; state.autoLoopMap = { Intro: 1.5, Verse: 1.5, Chorus: 2, Bridge: 1, Solo: 1.5, Outro: 1 }; if (!state.loopTransitions.length) state.loopTransitions = ["turn"]; applyAutoLoopsToBlocks(); save(); renderAutoLoopPanel(); renderBlocks(); renderOutput(); toastMsg("1.5x Turn aktif"); };
+    $("rec-bars-toggle").onchange = e => { state.recBarsEnabled = e.target.checked; save(); renderAutoMoodPanel(); };
+    $("rec-bars-select").onchange = e => { state.recBars = Number(e.target.value) || 4; save(); renderAutoMoodPanel(); };
+    $("auto-chord-slot-select").onchange = e => { state.autoSelectedChords = e.target.value; save(); renderApplyToggleStates(); };
+    $("auto-mood-story").oninput = e => { state.autoStory = e.target.value; save(); };
     $("punct-toggle").onchange = e => { state.punctEnabled = e.target.checked; save(); renderAutoMoodPanel(); };
-    $("btn-punct-safe").onclick = () => { state.punctEnabled = true; state.punctMarks = [",", "-"]; save(); renderAutoMoodPanel(); toastMsg("Preset Aman (, -) aktif"); };
+    $("btn-punct-safe").onclick = () => { state.punctEnabled = true; state.punctMarks = [",", "-"]; save(); renderAutoMoodPanel(); toastMsg("Preset tanda baca aman (, -)"); };
     ["auto","id","en"].forEach(m => $(`lang-${m}`).onclick = () => { state.autoLang = m; save(); syncLangUI(); });
+    $("btn-auto-rotate").onclick = () => { state.autoRot = (Number(state.autoRot) || 0) + 1; save(); renderAutoMoodPanel(); toastMsg("Rekomendasi chord diacak"); };
 
     $("btn-apply-verse").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Verse", "Verse");
     $("btn-apply-prechorus").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Pre-Chorus", "Pre-Chorus");
     $("btn-apply-chorus").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Chorus", "Chorus");
-    $("btn-apply-all").onclick = () => toggleApplyMoodToBlocks(() => true, "Semua");
-    $("btn-smart-sync")?.addEventListener("click", applySmartSyncToBlocks);
-    $("btn-auto-rotate").onclick = () => { pushUndo("Acak Ulang Chord"); state.autoRot = (Number(state.autoRot) || 0) + 1; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); toastMsg("Rekomendasi chord diacak ulang"); };
-    $("btn-copy-auto-chord").onclick = () => copyTextSafe(state.autoSelectedChords || state.riffUtama || "", "AI Chord disalin");
-    $("btn-toggle-paste-chord").onclick = () => { const p = $("paste-chord-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
+    $("btn-apply-all").onclick = () => toggleApplyMoodToBlocks(() => true, "Semua Blok");
+    $("btn-smart-sync").onclick = applySmartSyncToBlocks;
+    $("btn-copy-auto-chord").onclick = () => copyTextSafe(`Riff Utama (${normalizeChordBars(state.verseChordBars,4)}c): ${state.riffUtama || "-"} | Riff Reff (${normalizeChordBars(state.chorusChordBars,4)}c): ${state.riffReff || "-"} | Slot: ${state.autoSelectedChords || "-"}`, "AI Chord disalin");
+    $("btn-toggle-paste-chord").onclick = () => { const p = $("paste-chord-panel"); p.style.display = p.style.display === "none" ? "grid" : "none"; };
     $("btn-close-paste-chord").onclick = () => { $("paste-chord-panel").style.display = "none"; };
     $("btn-apply-paste-chord").onclick = () => {
       const raw = $("paste-chord-input").value.trim(); if (!raw) return toastMsg("Tempel chord dulu");
       pushUndo("Paste AI Chord");
-      const mUtama = raw.match(/riff\s*utama\s*:\s*([^|\n]+)/i);
-      const mReff = raw.match(/riff\s*reff\s*:\s*([^|\n]+)/i);
+      const mUtama = raw.match(/riff\s*utama\s*:\s*([^|]+)/i);
+      const mReff = raw.match(/riff\s*reff\s*:\s*([^|]+)/i);
       if (mUtama) state.riffUtama = mUtama[1].replace(/-/g, " | ").trim();
       if (mReff) state.riffReff = mReff[1].replace(/-/g, " | ").trim();
-      const cleaned = raw.replace(/riff\s*(utama|reff)\s*:\s*/gi, "").replace(/\s*-\s*/g, " | ").replace(/\s*\|\s*/g, " | ").trim();
-      state.autoSelectedChords = cleaned || state.riffUtama;
-      if (!mUtama && cleaned) state.riffUtama = cleaned;
-      save(); renderAutoMoodPanel(); renderApplyToggleStates(); toastMsg("Chord masuk ke slot & siap diterapkan");
+      const cleaned = raw.replace(/riff\s*(utama|reff)\s*:\s*/gi, "").replace(/\s*[-–—]\s*/g, " | ").replace(/\s*\|\s*/g, " | ").trim();
+      state.autoSelectedChords = cleaned;
+      if (!mUtama) state.riffUtama = cleaned;
+      save(); renderAutoMoodPanel(); renderOutput(); renderApplyToggleStates(); toastMsg("Chord AI masuk ke slot & target aktif");
     };
 
-    $("style-prompt").oninput = e => { if (!isSyncing) { state.syllState.lockReceipt01 = false; state.stylePrompt = state.noArpeggio ? stripArpeggioText(e.target.value) : e.target.value; save(); renderOutput(); } };
-    $("btn-new-preset").onclick = () => { state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; renderPresets(); };
-    $("btn-save-preset").onclick = () => { const name = $("preset-name").value.trim() || `Preset ${state.customPresets.length + 1}`; const np = { id: "p-" + Date.now(), name, style: $("style-prompt").value.trim() }; state.customPresets.push(np); state.activePresetId = np.id; save(); renderPresets(); toastMsg("Preset disimpan"); };
-    $("btn-update-preset").onclick = () => { const p = state.customPresets.find(x => x.id === state.activePresetId); if (!p) return toastMsg("Pilih preset dulu"); p.name = $("preset-name").value.trim() || p.name; p.style = $("style-prompt").value.trim(); state.stylePrompt = p.style; save(); renderPresets(); renderOutput(); toastMsg("Preset diupdate"); };
-    $("btn-delete-preset").onclick = () => { if (state.customPresets.length <= 1) return toastMsg("Minimal 1 preset"); state.customPresets = state.customPresets.filter(x => x.id !== state.activePresetId); state.activePresetId = state.customPresets[0].id; state.stylePrompt = state.customPresets[0].style; save(); syncUI(); toastMsg("Preset dihapus"); };
-    $("btn-add-vocal").onclick = () => { const v = $("new-vocal-input").value.trim(); if (!v || /^hagsjsj$/i.test(v)) return; state.customVocals = [...new Set([...sanitizeCustomVocals(state.customVocals), v])]; $("new-vocal-input").value = ""; save(); renderBlocks(); renderAutoMoodPanel(); toastMsg(`Vocal "${v}" ditambah`); };
-    $("btn-del-vocal").onclick = () => { const v = $("new-vocal-input").value.trim(); state.customVocals = sanitizeCustomVocals(state.customVocals).filter(x => x.toLowerCase() !== v.toLowerCase()); $("new-vocal-input").value = ""; save(); renderBlocks(); renderAutoMoodPanel(); toastMsg("Custom vocal dihapus"); };
-
+    $("style-prompt").oninput = e => { if (!isSyncing) { state.syllState.lockReceipt01 = false; state.stylePrompt = e.target.value; state.activePresetId = ""; save(); renderOutput(); } };
+    $("btn-add-vocal").onclick = () => { const name = $("new-vocal-input").value.trim(); if (!name || /^hagsjsj$/i.test(name)) return; state.customVocals = [...new Set([...sanitizeCustomVocals(state.customVocals), name])]; $("new-vocal-input").value = ""; save(); syncUI(); toastMsg(`Vocal "${name}" ditambah`); };
+    $("btn-del-vocal").onclick = () => { const name = $("new-vocal-input").value.trim() || state.autoVocalV1; const cur = sanitizeCustomVocals(state.customVocals); if (!cur.includes(name)) return toastMsg("Vocal custom tidak ditemukan"); state.customVocals = cur.filter(v => v !== name); $("new-vocal-input").value = ""; save(); syncUI(); toastMsg(`Vocal "${name}" dihapus`); };
+    $("btn-new-preset").onclick = () => { state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; state.stylePrompt = ""; save(); renderPresets(); };
+    $("btn-save-preset").onclick = () => { const name = $("preset-name").value.trim() || `Preset ${state.customPresets.length + 1}`, p = { id: "preset-" + Date.now(), name, style: $("style-prompt").value }; state.customPresets.push(p); state.activePresetId = p.id; save(); renderPresets(); toastMsg("Preset style disimpan"); };
+    $("btn-update-preset").onclick = () => { const p = state.customPresets.find(x => x.id === state.activePresetId); if (!p) return toastMsg("Pilih preset dulu"); p.name = $("preset-name").value.trim() || p.name; p.style = $("style-prompt").value; state.stylePrompt = p.style; save(); renderPresets(); renderOutput(); toastMsg("Preset style diupdate"); };
+    $("btn-delete-preset").onclick = () => { if (state.activePresetId === "receipt-01") return toastMsg("Receipt 01 dikunci"); state.customPresets = state.customPresets.filter(x => x.id !== state.activePresetId); state.activePresetId = "receipt-01"; save(); syncUI(); toastMsg("Preset dihapus"); };
     $("btn-copy-prompt-ai").onclick = () => {
-      const blocksText = state.blocks.map((b, i) => buildBlockPrompt(b, i)).join("\n\n---\n\n");
-      const full = [`[Style]\n${buildFinalStyleText().text}`, `[Exclude]\n${state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude + (state.noArpeggio ? ", no arpeggio, no clean guitar" : "") : ""}`, `[Meta]\n${buildSyllablePromptSnippet()}`, blocksText].filter(Boolean).join("\n\n");
-      copyTextSafe(full, "Prompt AI lengkap disalin");
+      const hasSolo = state.blocks.some(b => b.type === "Solo");
+      const soloRule = hasSolo ? `Solo Mode: ${SOLO_PRESETS[normalizeSoloMode(state.soloMode)]?.label} (instrumental only — NO vocal/rap/chant on Solo).` : "";
+      const txt = [
+        `Buatkan lirik & aransemen Suno v6.1 untuk "${state.title || "(kosong)"}" (${Number(state.bpm) || 0} BPM, Key ${state.key} ${state.mode}, Form ${state.form}).`,
+        `Riff Utama (${normalizeChordBars(state.verseChordBars,4)}c): ${state.riffUtama || "-"} | Riff Reff (${normalizeChordBars(state.chorusChordBars,4)}c): ${state.riffReff || "-"}.`,
+        soloRule,
+        buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(), buildSyllablePromptSnippet(),
+        `[Style]\n${buildFinalStyleText().text}`, `[Exclude]\n${state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude : ""}`
+      ].filter(Boolean).join("\n\n");
+      copyTextSafe(txt, "Prompt AI disalin");
     };
     $("btn-toggle-paste-ai").onclick = () => { const p = $("paste-ai-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
-    $("btn-close-paste-ai").onclick = () => { $("paste-ai-panel").style.display = "none"; };
     $("btn-clear-paste-ai").onclick = () => { $("paste-ai-input").value = ""; };
+    $("btn-close-paste-ai").onclick = () => { $("paste-ai-panel").style.display = "none"; };
     $("btn-apply-paste-ai").onclick = () => {
       const raw = $("paste-ai-input").value.trim(); if (!raw) return toastMsg("Tempel hasil AI dulu");
       pushUndo("Paste Hasil AI");
-      const mStyle = raw.match(/\[Style\]\s*([\s\S]*?)(?=\n\[|$)/i);
-      if (mStyle) {
-        const bpmMatch = mStyle[1].match(/\b(\d{2,3})\s*bpm\b/i);
-        if (bpmMatch) { state.bpm = Math.max(0, Math.min(200, Number(bpmMatch[1]))); syncBpmUI(); }
-        state.syllState.lockReceipt01 = false;
-        const cleanedStyle = mStyle[1].replace(/\b\d{2,3}\s*bpm\b,?/gi, "").trim();
-        state.stylePrompt = state.noArpeggio ? stripArpeggioText(cleanedStyle) : cleanedStyle;
-        $("style-prompt").value = state.stylePrompt;
+      const styleMatch = raw.match(/\[Style\]\s*([\s\S]*?)(?=\n\s*\[|$)/i);
+      if (styleMatch) { const s = styleMatch[1].trim(); state.syllState.lockReceipt01 = false; state.stylePrompt = state.noArpeggio ? stripArpeggioText(s) : s; $("style-prompt").value = state.stylePrompt; state.activePresetId = ""; }
+      const secMatches = [...raw.matchAll(/\[(Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s*\d+)?[^\]]*\]\s*([\s\S]*?)(?=\n\s*\[|$)/gi)];
+      if (secMatches.length) {
+        const byType = {};
+        secMatches.forEach(m => { const t = m[1]; byType[t] = byType[t] || []; byType[t].push(m[2].replace(/^\[Chords:[^\]]*\]\s*/i, "").trim()); });
+        const seen = {};
+        state.blocks.forEach(b => { seen[b.type] = (seen[b.type] || 0); const arr = byType[b.type]; if (arr && arr[seen[b.type]] !== undefined && !b.lyricsLocked) b.lyrics = arr[seen[b.type]]; seen[b.type]++; });
       }
-      const secRegex = /\[(Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s*\d+)?[^\]]*\]\s*([\s\S]*?)(?=\n\[|$)/gi;
-      let match, applied = 0;
-      while ((match = secRegex.exec(raw)) !== null) {
-        const secType = match[1];
-        const body = match[2].replace(/^\[Chords:[^\]]*\]\s*/i, "").trim();
-        const target = state.blocks.find(b => b.type.toLowerCase() === secType.toLowerCase() && !b.lyricsLocked);
-        if (target && body) {
-          target.lyrics = secType === "Solo" ? body : stripHelperTags(body);
-          applied++;
-        }
-      }
-      save(); renderBlocks(); renderOutput(); toastMsg(`Hasil AI diterapkan (${applied} blok)`);
+      save(); syncUI(); toastMsg("Hasil AI diterapkan ke Style & Blok");
     };
 
     $("take-a").onclick = () => { state.take = "A"; save(); syncUI(); };
     $("take-b").onclick = () => { state.take = "B"; save(); syncUI(); };
-    $("btn-copy-style").onclick = () => copyTextSafe(buildFinalStyleText().text, "Style Final disalin");
+    $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style Final disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe($("out-lyrics").value, "Lyrics Final disalin");
 
-    $("btn-add-track").onclick = () => {
-      syncActiveTrackToList();
-      const zeroTrack = createZeroTrack();
-      state.tracks.push(zeroTrack);
-      state.activeTrackId = zeroTrack.id;
-      Object.assign(state, snapshotTrack(zeroTrack), { activeTrackId: zeroTrack.id });
-      state.collapsedSections = { tracks: false, dna: true, style: true, blocks: true, output: true, log: true };
-      state.autoCollapsed = true;
-      pushPatchLog("TRACK", "NEW 0", "Track kosong/0 dibuat & panel di-minimize");
-      save(); syncUI(); toastMsg("Track 0 baru dibuat");
-    };
-    $("btn-dup-track").onclick = () => {
-      syncActiveTrackToList();
-      const copy = snapshotTrack({ ...state, id: "trk-" + Date.now(), title: `${state.title || "Track"} Copy` });
-      state.tracks.push(copy); state.activeTrackId = copy.id; Object.assign(state, copy); save(); syncUI(); toastMsg("Track diduplikat");
-    };
-
-    /* === Hapus Track (bersih by id + anti-double-click + reset track terakhir) === */
-    $("btn-del-track").onclick = () => {
-      if (isDeletingTrack) return;
-      isDeletingTrack = true;
-      try {
-        syncActiveTrackToList();
-        const tracks = Array.isArray(state.tracks) ? state.tracks : [];
-        const activeId = state.activeTrackId;
-        const idx = tracks.findIndex(t => t.id === activeId);
-        const targetTrack = idx >= 0 ? tracks[idx] : tracks[0];
-        const removedTitle = targetTrack?.title || "(Kosong)";
-
-        if (tracks.length <= 1) {
-          pushUndo("Reset Track Terakhir ke 0");
-          const zeroTrack = createZeroTrack();
-          state.tracks = [zeroTrack];
-          state.activeTrackId = zeroTrack.id;
-          Object.assign(state, snapshotTrack(zeroTrack), { activeTrackId: zeroTrack.id });
-          state.collapsedSections = { tracks: false, dna: true, style: true, blocks: true, output: true, log: true };
-          state.autoCollapsed = true;
-          pushPatchLog("TRACK", "DEL/RESET", `Track "${removedTitle}" dihapus -> reset ke Track 0`);
-          save();
-          syncUI();
-          toastMsg(`Track "${removedTitle}" dihapus (reset ke Track 0)`);
-          return;
-        }
-
-        pushUndo(`Hapus Track "${removedTitle}"`);
-        const remaining = tracks.filter(t => t.id !== (targetTrack ? targetTrack.id : activeId));
-        const nextIdx = Math.max(0, Math.min(idx >= 0 ? idx : 0, remaining.length - 1));
-        const nextTrack = snapshotTrack(remaining[nextIdx]);
-
-        state.tracks = remaining;
-        state.activeTrackId = nextTrack.id;
-        Object.assign(state, nextTrack, {
-          activeTrackId: nextTrack.id,
-          syllState: normalizeSyllState(nextTrack.syllState),
-          scorecard: normalizeScorecard(nextTrack.scorecard)
-        });
-        syncStyle28BandFromState();
-        pushPatchLog("TRACK", "DEL", `Track "${removedTitle}" dihapus -> aktif "${nextTrack.title || "(Kosong)"}"`);
-        save();
-        syncUI();
-        toastMsg(`Track "${removedTitle}" dihapus`);
-      } finally {
-        setTimeout(() => { isDeletingTrack = false; }, 120);
-      }
-    };
-
-    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); const fresh = createZeroTrack(); Object.assign(state, fresh, { id: state.activeTrackId, activeTrackId: state.activeTrackId }); save(); syncUI(); toastMsg("DNA direset ke 0"); };
-    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); const soloKey = normalizeSoloMode(state.soloMode); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false, false, soloKey)); save(); renderBlocks(); renderOutput(); syncSoloControls(); toastMsg("Blocks direset"); };
-    $("btn-clear-log").onclick = () => { state.patchLogs = []; save(); renderLogs(); };
-    $("btn-undo").onclick = doUndo;
-
-    /* === Save Split ke folder track/ === */
+    /* === Save Split ke folder track/ & Copy JSON === */
     $("btn-save-tracks").onclick = async () => {
       syncActiveTrackToList();
-      const tracks = state.tracks || [];
-      if (!tracks.length) return toastMsg("Tidak ada track untuk disimpan");
-
+      const list = state.tracks || [];
       try {
         const dirHandle = await getTrackFolderHandle();
         if (dirHandle) {
-          for (let i = 0; i < tracks.length; i++) {
-            await writeTrackToFolder(dirHandle, tracks[i], i);
+          for (let i = 0; i < list.length; i++) {
+            await writeTrackToFolder(dirHandle, list[i], i);
           }
-          save();
-          toastMsg(`Tersimpan ${tracks.length} file di folder ${TRACK_FOLDER_NAME}/`);
+          pushPatchLog("SAVE SPLIT", TRACK_FOLDER_NAME, `${list.length} track disimpan ke ${TRACK_FOLDER_NAME}/`);
+          toastMsg(`Tersimpan ke folder ${TRACK_FOLDER_NAME}/ (${list.length} file)`);
           return;
         }
       } catch (err) {
         if (err && err.name === "AbortError") {
-          toastMsg("Save ke folder dibatalkan");
+          toastMsg("Save dibatalkan");
           return;
         }
         trackFolderHandle = null;
       }
-
-      tracks.forEach((trk, i) => downloadTrackFallback(trk, i));
-      save();
-      toastMsg(`Diunduh ${tracks.length} file (${TRACK_FOLDER_NAME}--*.json)`);
+      list.forEach((trk, i) => downloadTrackFallback(trk, i));
+      pushPatchLog("SAVE SPLIT", "FALLBACK", `${list.length} file diunduh (${TRACK_FOLDER_NAME}--*.json)`);
+      toastMsg(`Diunduh ${list.length} file track (pindahkan ke folder ${TRACK_FOLDER_NAME}/)`);
     };
 
     $("btn-copy-json").onclick = () => {
       syncActiveTrackToList();
       const activeIdx = Math.max(0, (state.tracks || []).findIndex(t => t.id === state.activeTrackId));
       const activeTrk = (state.tracks || [])[activeIdx] || snapshotTrack(state);
-      copyTextSafe(buildSingleTrackPayload(activeTrk, activeIdx), "JSON track aktif disalin");
+      copyTextSafe(buildSingleTrackPayload(activeTrk, activeIdx), `JSON track aktif (${TRACK_FOLDER_NAME}/) disalin`);
     };
 
-    /* === Load Multi-Template (bisa pilih banyak file JSON sekaligus) === */
+    /* === Load Multi-Template (1 atau banyak file JSON) === */
     $("file-load-tracks").onchange = async e => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      pushUndo(`Load ${files.length} Template`);
-      syncActiveTrackToList();
-
-      let loadedTracks = 0;
-      let firstLoadedId = null;
+      pushUndo(`Load ${files.length} Template Track`);
+      const imported = [];
+      let globalPresets = null;
+      let globalVocals = null;
+      let firstError = "";
 
       for (const file of files) {
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
-          if (parsed.customPresets && Array.isArray(parsed.customPresets) && parsed.customPresets.length) {
-            state.customPresets = parsed.customPresets;
-          }
-          if (parsed.customVocals) {
-            state.customVocals = [...new Set([...sanitizeCustomVocals(state.customVocals), ...sanitizeCustomVocals(parsed.customVocals)])];
-          }
-          if (parsed.schema === "beatdrenaline-single-track-v1" && parsed.track) {
-            const hydrated = hydrateTrackAsEditableTemplate(parsed.track, file.name);
-            state.tracks.push(hydrated);
-            if (!firstLoadedId) firstLoadedId = hydrated.id;
-            loadedTracks++;
+          if (parsed && parsed.schema === "beatdrenaline-single-track-v1" && parsed.track) {
+            imported.push(hydrateTrackAsEditableTemplate(parsed.track, file.name));
+            if (Array.isArray(parsed.customPresets) && parsed.customPresets.length) globalPresets = parsed.customPresets;
+            if (Array.isArray(parsed.customVocals)) globalVocals = parsed.customVocals;
           } else if (Array.isArray(parsed.tracks) && parsed.tracks.length) {
-            parsed.tracks.forEach((rawTrk, idx) => {
-              const hydrated = hydrateTrackAsEditableTemplate(rawTrk, `${file.name}#${idx + 1}`);
-              state.tracks.push(hydrated);
-              if (!firstLoadedId) firstLoadedId = hydrated.id;
-              loadedTracks++;
-            });
-          } else {
-            const hydrated = hydrateTrackAsEditableTemplate(parsed, file.name);
-            state.tracks.push(hydrated);
-            if (!firstLoadedId) firstLoadedId = hydrated.id;
-            loadedTracks++;
+            parsed.tracks.forEach(t => imported.push(hydrateTrackAsEditableTemplate(t, file.name)));
+            if (Array.isArray(parsed.customPresets) && parsed.customPresets.length) globalPresets = parsed.customPresets;
+            if (Array.isArray(parsed.customVocals)) globalVocals = parsed.customVocals;
+          } else if (parsed && (parsed.title !== undefined || Array.isArray(parsed.blocks))) {
+            imported.push(hydrateTrackAsEditableTemplate(parsed, file.name));
           }
-        } catch {
-          toastMsg(`Gagal baca ${file.name}`);
+        } catch (err) {
+          firstError = err?.message || "JSON tidak valid";
         }
       }
 
-      if (loadedTracks > 0 && firstLoadedId) {
-        const target = state.tracks.find(t => t.id === firstLoadedId);
-        if (target) {
-          state.activeTrackId = target.id;
-          Object.assign(state, snapshotTrack(target), { activeTrackId: target.id });
-        }
-        syncStyle28BandFromState();
-        pushPatchLog("LOAD", `${loadedTracks} FILE`, `${files.length} template dimuat & siap diedit`);
-        save();
-        syncUI();
-        toastMsg(`${loadedTracks} template track dimuat (siap diedit)`);
-      }
       e.target.value = "";
+
+      if (!imported.length) {
+        return toastMsg(firstError ? `Gagal load: ${firstError}` : "File JSON tidak dikenali");
+      }
+
+      if (globalPresets) state.customPresets = globalPresets;
+      if (globalVocals) state.customVocals = sanitizeCustomVocals(globalVocals);
+
+      state.tracks = [...(state.tracks || []), ...imported];
+      const firstImported = imported[0];
+      Object.assign(state, snapshotTrack(firstImported), {
+        activeTrackId: firstImported.id,
+        syllState: normalizeSyllState(firstImported.syllState),
+        scorecard: normalizeScorecard(firstImported.scorecard)
+      });
+      syncStyle28BandFromState();
+      pushPatchLog("LOAD SPLIT", "TEMPLATE", `${imported.length} track dimuat sebagai template editable`);
+      save();
+      syncUI();
+      toastMsg(`Loaded ${imported.length} template track (siap diedit)`);
     };
 
+    $("btn-add-track").onclick = () => { pushUndo("+ Track"); const t = createZeroTrack(); state.tracks.push(t); switchTrack(t.id, true); toastMsg("Track baru kosong ditambahkan"); };
+    $("btn-dup-track").onclick = () => { pushUndo("Duplikat Track"); syncActiveTrackToList(); const cur = state.tracks.find(t => t.id === state.activeTrackId) || snapshotTrack(state); const copy = snapshotTrack({ ...cur, id: "trk-" + Date.now(), title: (cur.title || "Track") + " Copy" }); state.tracks.push(copy); switchTrack(copy.id); toastMsg("Track diduplikat"); };
+    $("btn-del-track").onclick = () => {
+      if (isDeletingTrack) return;
+      isDeletingTrack = true;
+      try {
+        pushUndo("Hapus Track");
+        state.tracks = Array.isArray(state.tracks) ? state.tracks : [];
+        const idx = state.tracks.findIndex(t => t.id === state.activeTrackId);
+        if (idx !== -1) state.tracks.splice(idx, 1);
+        if (!state.tracks.length) {
+          const fresh = createZeroTrack();
+          state.tracks = [fresh];
+          switchTrack(fresh.id, true);
+        } else {
+          const next = state.tracks[Math.min(idx, state.tracks.length - 1)] || state.tracks[0];
+          switchTrack(next.id, false);
+        }
+        toastMsg("Track dihapus");
+      } finally {
+        isDeletingTrack = false;
+      }
+    };
+    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); const fresh = createZeroTrack(); fresh.id = state.activeTrackId; Object.assign(state, fresh); save(); syncUI(); toastMsg("DNA & Blok direset ke kosong"); };
+    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false, false, state.soloMode)); save(); renderBlocks(); renderOutput(); };
+    $("btn-undo").onclick = doUndo;
+    $("btn-clear-log").onclick = () => { state.patchLogs = []; save(); renderLogs(); };
     document.addEventListener("click", () => document.querySelectorAll(".tag-picker.open").forEach(p => p.classList.remove("open")));
 
-    /* === Chord AI Module (4–10 Bar • V1–V5) === */
-    (function initBeatdrenalineChordAI() {
-      const toggleBtn = document.getElementById("aiToggleBtn");
-      const panelBody = document.getElementById("aiPanelBody");
-      const rootSel = document.getElementById("aiRoot");
-      const varSel = document.getElementById("aiVariation");
-      const verseBarsInp = document.getElementById("aiVerseBars");
-      const chorusBarsInp = document.getElementById("aiChorusBars");
-      const targetSel = document.getElementById("aiTarget");
-      const keyDownBtn = document.getElementById("aiKeyDown");
-      const keyUpBtn = document.getElementById("aiKeyUp");
-      const applyBtn = document.getElementById("aiApplyBtn");
-      const btnChordVerse = document.getElementById("aiBtnChordVerse");
-      const btnChordChorus = document.getElementById("aiBtnChordChorus");
-      const btnChordBoth = document.getElementById("aiBtnChordBoth");
-      const previewV = document.getElementById("aiPreviewV");
-      const previewC = document.getElementById("aiPreviewC");
-      const copyVBtn = document.getElementById("aiCopyVBtn");
-      const copyCBtn = document.getElementById("aiCopyCBtn");
-      const copyBothBtn = document.getElementById("aiCopyBothBtn");
+    /* === Chord AI Toggle Module (v4.7.8) === */
+    (function initChordAIModule() {
+      const toggleBtn = $("aiToggleBtn");
+      const panelBody = $("aiPanelBody");
+      const rootEl = $("aiRoot");
+      const varEl = $("aiVariation");
+      const vBarsEl = $("aiVerseBars");
+      const cBarsEl = $("aiChorusBars");
+      const targetEl = $("aiTarget");
+      const keyDownBtn = $("aiKeyDown");
+      const keyUpBtn = $("aiKeyUp");
+      const applyBtn = $("aiApplyBtn");
+      const btnVerse = $("aiBtnChordVerse");
+      const btnChorus = $("aiBtnChordChorus");
+      const btnBoth = $("aiBtnChordBoth");
+      const prevV = $("aiPreviewV");
+      const prevC = $("aiPreviewC");
+      const copyV = $("aiCopyVBtn");
+      const copyC = $("aiCopyCBtn");
+      const copyBoth = $("aiCopyBothBtn");
       if (!toggleBtn || !panelBody) return;
 
       const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
       const FORMULAS = {
-        V1: { verse: [0, 7, 9, 5, 0, 7, 4, 5], chorus: [5, 7, 0, 9, 5, 7, 4, 0] },
-        V2: { verse: [0, 5, 7, 9, 0, 5, 7, 0], chorus: [0, 9, 5, 7, 0, 9, 7, 5] },
-        V3: { verse: [0, 3, 5, 7, 0, 3, 7, 5], chorus: [5, 7, 3, 0, 5, 7, 0, 3] },
-        V4: { verse: [0, 10, 8, 7, 0, 10, 8, 7], chorus: [8, 10, 0, 5, 8, 10, 7, 0] },
-        V5: { verse: [0, 7, 5, 7, 9, 7, 5, 7], chorus: [5, 0, 7, 9, 5, 7, 0, 7] }
+        V1: { v: ["i","bVI","bIII","bVII"], c: ["bVI","bIII","bVII","i"] },
+        V2: { v: ["i","bVII","bVI","bVII"], c: ["bIII","bVII","i","bVI"] },
+        V3: { v: ["i","iv","bVI","v"], c: ["bVI","bVII","i","iv"] },
+        V4: { v: ["i","bII","bVI","bVII"], c: ["bVI","bII","bVII","i"] },
+        V5: { v: ["i","bIII","iv","bVI"], c: ["iv","bVI","bVII","i"] }
       };
 
-      const clampBars = (v) => Math.max(4, Math.min(10, parseInt(v, 10) || 8));
-      const shiftNote = (root, semi) => NOTES[(NOTES.indexOf(root) + semi + 120) % 12];
-      const buildProg = (root, kind, bars, vari) => {
-        const base = FORMULAS[vari]?.[kind] || FORMULAS.V1.verse;
-        const out = [];
-        for (let i = 0; i < bars; i++) {
-          const step = base[i % base.length];
-          const note = NOTES[(NOTES.indexOf(root) + step) % 12];
-          out.push(kind === "chorus" ? `${note}5` : (step === 0 || step === 9 ? `${note}m` : note));
-        }
-        return out.join(" | ");
-      };
-
-      function refreshPreview() {
-        const root = rootSel.value;
-        const vari = varSel.value;
-        const vBars = clampBars(verseBarsInp.value);
-        const cBars = clampBars(chorusBarsInp.value);
-        verseBarsInp.value = vBars;
-        chorusBarsInp.value = cBars;
-        previewV.textContent = `V (${vBars}): ${buildProg(root, "verse", vBars, vari)}`;
-        previewC.textContent = `C (${cBars}): ${buildProg(root, "chorus", cBars, vari)}`;
+      function degToChord(root, deg) {
+        const idx = NOTES.indexOf(root);
+        const map = { i: 0, bII: 1, bIII: 3, iv: 5, v: 7, bVI: 8, bVII: 10 };
+        const offset = map[deg] ?? 0;
+        const note = NOTES[(idx + offset + 12) % 12];
+        return deg === deg.toLowerCase() ? `${note}m` : note;
       }
 
-      function applyToStudio(mode = "both") {
-        const root = rootSel.value;
-        const vari = varSel.value;
-        const vBars = clampBars(verseBarsInp.value);
-        const cBars = clampBars(chorusBarsInp.value);
-        const vProg = buildProg(root, "verse", vBars, vari);
-        const cProg = buildProg(root, "chorus", cBars, vari);
+      function buildProg(root, varKey, bars, part) {
+        const f = FORMULAS[varKey] || FORMULAS.V1;
+        const base = f[part] || f.v;
+        const count = Math.max(4, Math.min(10, Number(bars) || 8));
+        const out = [];
+        for (let i = 0; i < count; i++) out.push(degToChord(root, base[i % base.length]));
+        return out.join(" | ");
+      }
 
-        pushUndo("Chord AI");
+      function refreshPreview() {
+        const root = rootEl.value;
+        const vKey = varEl.value;
+        const vBars = Math.max(4, Math.min(10, Number(vBarsEl.value) || 8));
+        const cBars = Math.max(4, Math.min(10, Number(cBarsEl.value) || 8));
+        prevV.textContent = `V (${vBars}): ${buildProg(root, vKey, vBars, "v")}`;
+        prevC.textContent = `C (${cBars}): ${buildProg(root, vKey, cBars, "c")}`;
+      }
+
+      function syncToStudio(mode = "both") {
+        const root = rootEl.value;
+        const vKey = varEl.value;
+        const vBars = Math.max(4, Math.min(10, Number(vBarsEl.value) || 8));
+        const cBars = Math.max(4, Math.min(10, Number(cBarsEl.value) || 8));
+        const vStr = buildProg(root, vKey, vBars, "v");
+        const cStr = buildProg(root, vKey, cBars, "c");
+
+        pushUndo(`Chord AI (${mode})`);
         state.key = root;
         if ($("track-key")) $("track-key").value = root;
 
         if (mode === "verse" || mode === "both") {
-          state.verseChordBars = vBars;
-          state.riffUtama = vProg;
-          if ($("riff-utama-input")) $("riff-utama-input").value = vProg;
-          state.blocks.filter(b => b.type === "Verse").forEach(b => {
+          state.verseChordBars = normalizeChordBars(vBars, 4);
+          state.riffUtama = vStr;
+          if ($("riff-utama-input")) $("riff-utama-input").value = vStr;
+          (state.blocks || []).filter(b => b.type === "Verse").forEach(b => {
             b.prevChords = b.chords || "";
-            b.bars = vBars;
-            const mult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.Verse ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
-            b.chords = expandChordsWithTransitions(vProg, vBars, mult, state.loopTransitions);
+            b.bars = state.verseChordBars;
             b.chordRoot = root;
+            b.chords = vStr;
           });
         }
         if (mode === "chorus" || mode === "both") {
-          state.chorusChordBars = cBars;
-          state.riffReff = cProg;
-          if ($("riff-reff-input")) $("riff-reff-input").value = cProg;
-          state.blocks.filter(b => b.type === "Chorus").forEach(b => {
+          state.chorusChordBars = normalizeChordBars(cBars, 4);
+          state.riffReff = cStr;
+          if ($("riff-reff-input")) $("riff-reff-input").value = cStr;
+          (state.blocks || []).filter(b => b.type === "Chorus").forEach(b => {
             b.prevChords = b.chords || "";
-            b.bars = cBars;
-            const mult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.Chorus ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
-            b.chords = expandChordsWithTransitions(cProg, cBars, mult, state.loopTransitions);
+            b.bars = state.chorusChordBars;
             b.chordRoot = root;
+            b.chords = cStr;
           });
         }
-
-        state.autoSelectedChords = mode === "chorus" ? cProg : vProg;
-        pushPatchLog("CHORD AI", `${root} ${vari}`, `mode=${mode} | V(${vBars})=${vProg} | C(${cBars})=${cProg}`);
+        state.autoSelectedChords = mode === "chorus" ? cStr : vStr;
+        pushPatchLog("CHORD AI", `${root} ${vKey}`, `Mode=${mode} V(${vBars})=${vStr} | C(${cBars})=${cStr}`);
         save();
         renderAutoMoodPanel();
         renderBlocks();
         renderOutput();
-        toastMsg(`Chord AI (${root} ${vari}) diterapkan`);
+        toastMsg(`Chord AI (${mode}) diterapkan`);
       }
 
       toggleBtn.addEventListener("click", () => {
-        const open = panelBody.hidden;
-        panelBody.hidden = !open;
-        toggleBtn.setAttribute("aria-expanded", String(open));
-        toggleBtn.textContent = open ? "Tutup Chord AI" : "Buka Chord AI";
-        if (open) refreshPreview();
+        const isOpen = !panelBody.hidden;
+        panelBody.hidden = isOpen;
+        toggleBtn.setAttribute("aria-expanded", String(!isOpen));
+        toggleBtn.textContent = isOpen ? "Buka Chord AI" : "Tutup Chord AI";
+        refreshPreview();
       });
 
-      [rootSel, varSel, verseBarsInp, chorusBarsInp].forEach(el => el.addEventListener("change", refreshPreview));
-      keyDownBtn.addEventListener("click", () => { rootSel.value = shiftNote(rootSel.value, -1); refreshPreview(); });
-      keyUpBtn.addEventListener("click", () => { rootSel.value = shiftNote(rootSel.value, 1); refreshPreview(); });
-      applyBtn.addEventListener("click", () => applyToStudio(targetSel.value || "both"));
-      btnChordVerse.addEventListener("click", () => { targetSel.value = "verse"; applyToStudio("verse"); });
-      btnChordChorus.addEventListener("click", () => { targetSel.value = "chorus"; applyToStudio("chorus"); });
-      btnChordBoth.addEventListener("click", () => { targetSel.value = "both"; applyToStudio("both"); });
+      [rootEl, varEl, vBarsEl, cBarsEl].forEach(el => el?.addEventListener("change", refreshPreview));
+      keyDownBtn?.addEventListener("click", () => {
+        const i = NOTES.indexOf(rootEl.value);
+        rootEl.value = NOTES[(i - 1 + 12) % 12];
+        refreshPreview();
+      });
+      keyUpBtn?.addEventListener("click", () => {
+        const i = NOTES.indexOf(rootEl.value);
+        rootEl.value = NOTES[(i + 1) % 12];
+        refreshPreview();
+      });
 
-      copyVBtn.addEventListener("click", () => copyTextSafe(previewV.textContent.replace(/^V\s*\([^)]*\):\s*/, ""), "Chord Verse disalin"));
-      copyCBtn.addEventListener("click", () => copyTextSafe(previewC.textContent.replace(/^C\s*\([^)]*\):\s*/, ""), "Chord Chorus disalin"));
-      copyBothBtn.addEventListener("click", () => copyTextSafe(`${previewV.textContent}\n${previewC.textContent}`, "Chord V + C disalin"));
+      applyBtn?.addEventListener("click", () => syncToStudio(targetEl.value || "both"));
+      btnVerse?.addEventListener("click", () => syncToStudio("verse"));
+      btnChorus?.addEventListener("click", () => syncToStudio("chorus"));
+      btnBoth?.addEventListener("click", () => syncToStudio("both"));
+
+      copyV?.addEventListener("click", () => copyTextSafe(prevV.textContent, "Chord Verse disalin"));
+      copyC?.addEventListener("click", () => copyTextSafe(prevC.textContent, "Chord Chorus disalin"));
+      copyBoth?.addEventListener("click", () => copyTextSafe(`${prevV.textContent}\n${prevC.textContent}`, "Chord V + C disalin"));
 
       refreshPreview();
     })();
