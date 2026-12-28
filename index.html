@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v4.7.5 (#4.7.5) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.7.6 (#4.7.6) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -338,17 +338,17 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.7.5</span> <span class="ver-pill">#4.7.5</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.7.6</span> <span class="ver-pill">#4.7.6</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Form Pola A–Y (AUTO Ikut Form) • Solo Modes Isolated • Safe Style Trim</div>
+        <div class="brand-sub">Form Pola A–Y • Save Split track/ • Load Multi-Template • Solo Isolated</div>
       </div>
     </div>
     <div class="row">
-      <button type="button" id="btn-export" class="primary">Export JSON</button>
+      <button type="button" id="btn-save-tracks" class="primary">Save</button>
       <button type="button" id="btn-copy-json" class="ok">Copy JSON</button>
       <label style="margin:0;">
-        <span class="btn-chip lavender">Import JSON</span>
-        <input type="file" id="file-import" accept=".json" hidden />
+        <span class="btn-chip lavender">Load</span>
+        <input type="file" id="file-load-tracks" accept=".json" multiple hidden />
       </label>
       <button type="button" id="btn-undo" class="butter" disabled>Undo (0)</button>
       <button type="button" id="btn-reset" class="danger">Reset Blocks</button>
@@ -511,7 +511,7 @@
         <div class="dna-subbox" id="auto-mood-box">
           <div class="dna-subhead">
             <div class="row">
-              <span class="badge">Chord &amp; Vocal Deck (v4.7.5)</span>
+              <span class="badge">Chord &amp; Vocal Deck (v4.7.6)</span>
               <span class="mini-summary" id="auto-mood-summary">Toggle Verse/Chorus Chord • Solo Modes • Bank 5 Mode</span>
             </div>
             <div class="row">
@@ -556,7 +556,7 @@
 
             <div class="vocal-sync-box">
               <div class="row" style="justify-content: space-between;">
-                <strong style="color:var(--accent);">Riff Utama &amp; Riff Reff + Toggle Chord (v4.7.5)</strong>
+                <strong style="color:var(--accent);">Riff Utama &amp; Riff Reff + Toggle Chord (v4.7.6)</strong>
                 <div class="row">
                   <select id="reff-chord-style-select" style="width:auto; min-height:28px; padding:2px 6px; font-size:10.5px;" title="Mode chord Reff">
                     <option value="5">Reff: Power (5)</option>
@@ -865,9 +865,10 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.7.5";
-    const STUDIO_BUILD_NO = "#4.7.5";
+    const STUDIO_VERSION = "v4.7.6";
+    const STUDIO_BUILD_NO = "#4.7.6";
     const STORAGE_KEY = "beatdrenaline_studio_v475_p1_p2";
+    const TRACK_FOLDER_NAME = "track";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const MODES = ["", "Minor", "Major", "Dorian", "Phrygian", "Mixolydian"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
@@ -1516,6 +1517,7 @@
       const soloMode = normalizeSoloMode(src.soloMode);
       return {
         id: src.id || ("trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5)),
+        templateSource: src.templateSource || "",
         title: src.title ?? "", bpm: Number.isFinite(bpmNum) ? Math.max(0, bpmNum) : 0,
         key: rootKey, mode: modeVal, bandId: bandValid, style28Code: src.style28Code ?? "00",
         form: formCode, take: src.take === "B" ? "B" : "A", soloMode,
@@ -1600,6 +1602,78 @@
           collapsedSections: { ...base.collapsedSections, ...(parsed.collapsedSections || {}) }
         };
       } catch { return defaultState(); }
+    }
+
+    /* === Save Split (folder track/) & Load Multi-Template === */
+    let trackFolderHandle = null;
+
+    function safeTrackFileName(index, title) {
+      const num = String(index + 1).padStart(2, "0");
+      const slug = String(title || "track")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "track";
+      return `${num}-${slug}-${STUDIO_VERSION}.json`;
+    }
+
+    function buildSingleTrackPayload(track, index) {
+      const snap = snapshotTrack(track);
+      const fileName = safeTrackFileName(index, snap.title);
+      return JSON.stringify({
+        schema: "beatdrenaline-single-track-v1",
+        folder: TRACK_FOLDER_NAME,
+        filePath: `${TRACK_FOLDER_NAME}/${fileName}`,
+        exportedAt: new Date().toISOString(),
+        version: STUDIO_VERSION,
+        track: snap,
+        customPresets: state.customPresets,
+        customVocals: sanitizeCustomVocals(state.customVocals)
+      }, null, 2);
+    }
+
+    async function getTrackFolderHandle() {
+      if (!("showDirectoryPicker" in window)) return null;
+      if (trackFolderHandle) return trackFolderHandle;
+      const root = await window.showDirectoryPicker({ mode: "readwrite" });
+      trackFolderHandle = await root.getDirectoryHandle(TRACK_FOLDER_NAME, { create: true });
+      return trackFolderHandle;
+    }
+
+    async function writeTrackToFolder(dirHandle, track, index) {
+      const fileName = safeTrackFileName(index, track.title);
+      const fh = await dirHandle.getFileHandle(fileName, { create: true });
+      const writable = await fh.createWritable();
+      await writable.write(buildSingleTrackPayload(track, index));
+      await writable.close();
+    }
+
+    function downloadTrackFallback(track, index) {
+      const flatName = `${TRACK_FOLDER_NAME}--${safeTrackFileName(index, track.title)}`;
+      const blob = new Blob([buildSingleTrackPayload(track, index)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = flatName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function hydrateTrackAsEditableTemplate(rawTrack, sourceFileName = "") {
+      const base = snapshotTrack(rawTrack);
+      return {
+        ...base,
+        id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        templateSource: sourceFileName ? `${TRACK_FOLDER_NAME}/${sourceFileName}` : (base.templateSource || ""),
+        syllState: normalizeSyllState(base.syllState),
+        scorecard: normalizeScorecard(base.scorecard),
+        blocks: (base.blocks || []).map((b, i) => ({
+          ...b,
+          id: `${String(b.type || "blk").toLowerCase()}-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 4)}`,
+          collapsed: false
+        }))
+      };
     }
 
     let state = loadState();
@@ -2080,7 +2154,7 @@
           state.riffReff = btn.dataset.reff;
           state.autoSelectedChords = "";
           $("track-mode").value = state.mode;
-          pushPatchLog("RIFF v4.7.5", state.mode, `Utama: ${state.riffUtama} | Reff: ${state.riffReff}`);
+          pushPatchLog("RIFF v4.7.6", state.mode, `Utama: ${state.riffUtama} | Reff: ${state.riffReff}`);
           save(); renderAutoMoodPanel(); toastMsg(`Bank ${state.mode} diterapkan ke Riff Utama & Reff`);
         };
       });
@@ -2101,7 +2175,7 @@
         b.chordLoop = mult;
         b.chords = expandChordsWithTransitions(fitted, baseBars, mult, state.loopTransitions);
       });
-      pushPatchLog("RIFF v4.7.5", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
+      pushPatchLog("RIFF v4.7.6", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
       save(); renderBlocks(); renderOutput(); renderApplyToggleStates(); toastMsg(`${label} diterapkan ke blok`);
     }
 
@@ -2211,7 +2285,7 @@
 
     function updateSummaries() {
       const activeTrk = (state.tracks || []).find(t => t.id === state.activeTrackId);
-      $("sum-tracks").textContent = activeTrk ? `Aktif: ${activeTrk.title || "(Kosong)"}` : "";
+      $("sum-tracks").textContent = activeTrk ? `Aktif: ${activeTrk.title || "(Kosong)"}${activeTrk.templateSource ? ` • ${activeTrk.templateSource}` : ""}` : "";
       const bandObj = BANDS_7_PRESET.presets.find(p => p.id === state.bandId);
       $("sum-dna").textContent = `${state.title || "(kosong)"} • ${Number(state.bpm) || 0} BPM • V:${normalizeChordBars(state.verseChordBars,4)}c/C:${normalizeChordBars(state.chorusChordBars,4)}c • ${bandObj ? bandObj.band : "Receipt 01"}`;
       const preset = state.customPresets.find(p => p.id === state.activePresetId);
@@ -2983,61 +3057,129 @@
       let body = raw.replace(new RegExp(`\\[Style\\][\\s\\S]*?${tagStop}`, "gi"), "").replace(new RegExp(`\\[Exclude\\][\\s\\S]*?${tagStop}`, "gi"), "").trim();
       const chordMatch = body.match(/^\[Chords:\s*([^\]]+)\]\s*/i);
       if (chordMatch && state.blocks[0] && !state.blocks[0].lyricsLocked) { state.blocks[0].chords = chordMatch[1].trim(); body = body.slice(chordMatch[0].length).trim(); }
-      const sectionRegex = /\[((?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*)\]\s*([\s\S]*?)(?=\n\s*\[(?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*\]|$)/gi;
+      const sectionRegex = /\[((?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*)\]\s*([\s\S]*?)(?=\n\s*\[(?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\b|$)/gi;
       const matches = [...body.matchAll(sectionRegex)];
+      let appliedSections = 0;
       if (matches.length) {
-        matches.forEach((m, idx) => {
-          const secType = m[1].trim().replace(/\s+\d+.*$/, "").split("|")[0].trim();
-          const content = state.syllState.stripHelperTags ? stripHelperTags(m[2].trim()) : m[2].trim();
-          const targetBlock = state.blocks.find((b, i) => i >= idx && b.type.toLowerCase() === secType.toLowerCase() && !b.lyricsLocked) || state.blocks.find(b => b.type.toLowerCase() === secType.toLowerCase() && !b.lyricsLocked) || state.blocks[idx];
-          if (targetBlock && !targetBlock.lyricsLocked) {
-            const secChord = content.match(/^\[Chords:\s*([^\]]+)\]\s*/i);
-            if (secChord) { targetBlock.chords = secChord[1].trim(); targetBlock.lyrics = content.slice(secChord[0].length).trim(); }
-            else { targetBlock.lyrics = content; }
+        const labels = getNumberedBlockLabels(state.blocks), used = new Set();
+        matches.forEach(m => {
+          const header = m[1].trim(), content = m[2].replace(/^\[Chords:[^\]]+\]\s*/i, "").trim();
+          const baseType = (header.match(/^(Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)/i) || [])[1];
+          if (!baseType) return;
+          const exactIdx = labels.findIndex((l, idx) => !used.has(idx) && l.label.toLowerCase() === header.toLowerCase());
+          const fallbackIdx = labels.findIndex((l, idx) => !used.has(idx) && l.type.toLowerCase() === baseType.toLowerCase());
+          const targetIdx = exactIdx !== -1 ? exactIdx : fallbackIdx;
+          if (targetIdx !== -1 && state.blocks[targetIdx]) {
+            used.add(targetIdx);
+            if (!state.blocks[targetIdx].lyricsLocked) { state.blocks[targetIdx].lyrics = content; appliedSections++; }
           }
         });
-      } else if (state.blocks[0] && !state.blocks[0].lyricsLocked) { state.blocks[0].lyrics = state.syllState.stripHelperTags ? stripHelperTags(body) : body; }
-      if (excludeMatch && excludeMatch[1]) pushPatchLog("PASTE AI", "EXCLUDE", excludeMatch[1].replace(/\s*\n+\s*/g, " ").trim());
-      pushPatchLog("PASTE AI", "SYNC", extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Lirik diterapkan");
-      $("paste-ai-panel").style.display = "none";
-      save(); syncUI(); toastMsg(extractedStyle ? "Style masuk ke Style Final & lirik dipisah" : "Hasil AI diterapkan ke blok");
+      }
+      if (!appliedSections && body && state.blocks[0] && !state.blocks[0].lyricsLocked) { state.blocks[0].lyrics = body; appliedSections = 1; }
+      const note = [extractedStyle ? "Style" : "", excludeMatch ? "Exclude" : "", appliedSections ? `${appliedSections} blok` : ""].filter(Boolean).join(" + ") || "Format dikenali";
+      pushPatchLog("PASTE AI", "SYNC", note); save(); renderBlocks(); renderOutput(); renderPresets(); toastMsg(`Diterapkan: ${note}`);
     };
 
-    $("style-prompt").oninput = e => { if (isSyncing) return; state.stylePrompt = e.target.value; if (state.syllState.lockReceipt01 && state.stylePrompt !== RECEIPT_01_LOCKED.style) { state.syllState.lockReceipt01 = false; renderSyllableEngineUI(); } save(); renderOutput(); };
-    $("btn-new-preset").onclick = () => { state.syllState.lockReceipt01 = false; state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; $("preset-name").focus(); renderSyllableEngineUI(); renderPresets(); };
-    $("btn-save-preset").onclick = () => { const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`; const style = ($("style-prompt").value || "").trim(); if (!style) return toastMsg("Isi Style Prompt dulu"); pushUndo("Simpan Preset"); const id = "preset-" + Date.now(); state.customPresets.push({ id, name, style }); state.activePresetId = id; state.stylePrompt = style; pushPatchLog("PRESET", "SAVE", name); save(); renderPresets(); renderOutput(); toastMsg(`Preset "${name}" disimpan`); };
-    $("btn-update-preset").onclick = () => { const name = ($("preset-name").value || "").trim(); const style = ($("style-prompt").value || "").trim(); if (!style) return toastMsg("Style Prompt kosong"); const idx = state.customPresets.findIndex(p => p.id === state.activePresetId); if (idx === -1) return toastMsg("Pilih preset dulu"); pushUndo("Update Preset"); state.customPresets[idx] = { ...state.customPresets[idx], name: name || state.customPresets[idx].name, style }; state.stylePrompt = style; pushPatchLog("PRESET", "UPDATE", state.customPresets[idx].name); save(); renderPresets(); renderOutput(); toastMsg("Preset di-update"); };
-    $("btn-delete-preset").onclick = () => { const idx = state.customPresets.findIndex(p => p.id === state.activePresetId); if (idx === -1) return toastMsg("Pilih preset dulu"); if (state.customPresets[idx].id === "receipt-01") return toastMsg("DeLzy reciept 01 (Locked) tidak bisa dihapus"); pushUndo("Hapus Preset"); const removed = state.customPresets.splice(idx, 1)[0]; const fb = state.customPresets[0] || DEFAULT_PRESETS[0]; state.activePresetId = fb.id; state.stylePrompt = fb.style; $("preset-name").value = fb.name; $("style-prompt").value = fb.style; pushPatchLog("PRESET", "DEL", removed.name); save(); syncUI(); toastMsg(`Preset "${removed.name}" dihapus`); };
-    $("btn-add-vocal").onclick = () => { const v = ($("new-vocal-input").value || "").trim(); if (!v || /^hagsjsj$/i.test(v)) return; state.customVocals = sanitizeCustomVocals(state.customVocals); if (!allVocals().includes(v)) state.customVocals.push(v); $("new-vocal-input").value = ""; save(); renderBlocks(); renderAutoMoodPanel(); };
-    $("btn-del-vocal").onclick = () => { const v = ($("new-vocal-input").value || "").trim(); state.customVocals = sanitizeCustomVocals(state.customVocals).filter(x => x !== v); $("new-vocal-input").value = ""; save(); renderBlocks(); renderAutoMoodPanel(); };
+    $("style-prompt").oninput = e => { if (!isSyncing) { state.syllState.lockReceipt01 = false; state.stylePrompt = e.target.value; state.activePresetId = ""; save(); renderOutput(); } };
+    $("btn-new-preset").onclick = () => { state.activePresetId = ""; $("preset-name").value = ""; $("style-prompt").value = ""; state.stylePrompt = ""; save(); };
+    $("btn-save-preset").onclick = () => { const name = ($("preset-name").value || "").trim() || `Preset ${state.customPresets.length + 1}`; const p = { id: "preset-" + Date.now(), name, style: $("style-prompt").value }; state.customPresets.push(p); state.activePresetId = p.id; state.stylePrompt = p.style; save(); renderPresets(); renderOutput(); };
+    $("btn-update-preset").onclick = () => { const p = state.customPresets.find(x => x.id === state.activePresetId); if (!p) return toastMsg("Pilih preset dulu"); p.name = ($("preset-name").value || "").trim() || p.name; p.style = $("style-prompt").value; state.stylePrompt = p.style; save(); renderPresets(); renderOutput(); };
+    $("btn-delete-preset").onclick = () => { if (!state.activePresetId || state.activePresetId === "receipt-01") return toastMsg("Preset locked tidak bisa dihapus"); state.customPresets = state.customPresets.filter(x => x.id !== state.activePresetId); state.activePresetId = "receipt-01"; state.syllState.lockReceipt01 = true; state.stylePrompt = RECEIPT_01_LOCKED.style; save(); syncUI(); };
+    $("btn-add-vocal").onclick = () => { const v = ($("new-vocal-input").value || "").trim(); if (!v || /^hagsjsj$/i.test(v)) return; state.customVocals = sanitizeCustomVocals([...(state.customVocals || []), v]); $("new-vocal-input").value = ""; save(); renderAutoMoodPanel(); renderBlocks(); };
+    $("btn-del-vocal").onclick = () => { const v = ($("new-vocal-input").value || "").trim(); state.customVocals = sanitizeCustomVocals(state.customVocals).filter(x => x !== v); $("new-vocal-input").value = ""; save(); renderAutoMoodPanel(); renderBlocks(); };
 
-    $("take-a").onclick = () => { state.take = "A"; save(); syncUI(); };
-    $("take-b").onclick = () => { state.take = "B"; save(); syncUI(); };
+    $("take-a").onclick = () => { state.take = "A"; $("take-a").classList.add("active"); $("take-b").classList.remove("active"); save(); renderOutput(); };
+    $("take-b").onclick = () => { state.take = "B"; $("take-b").classList.add("active"); $("take-a").classList.remove("active"); save(); renderOutput(); };
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style Final disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe($("out-lyrics").value, "Lyrics Final disalin");
-
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(state.title || "beatdrenaline").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${STUDIO_VERSION}.json`; a.click(); URL.revokeObjectURL(a.href); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
-    $("file-import").onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          pushUndo("Import JSON");
-          const p = JSON.parse(String(r.result || "{}")); const base = defaultState();
-          const rawTracks = Array.isArray(p.tracks) && p.tracks.length ? p.tracks.map(t => snapshotTrack(t)) : [snapshotTrack({ ...base, ...p })];
-          const activeTrack = rawTracks.find(t => t.id === p.activeTrackId) || rawTracks[0];
-          state = { ...base, ...p, ...activeTrack, controlMode: p.controlMode === "manual" ? "manual" : "auto-ai", activeTrackId: activeTrack.id, tracks: rawTracks, syllState: normalizeSyllState(activeTrack.syllState || p.syllState), scorecard: normalizeScorecard(activeTrack.scorecard || p.scorecard), customPresets: Array.isArray(p.customPresets) && p.customPresets.length ? p.customPresets : base.customPresets, customVocals: sanitizeCustomVocals(p.customVocals), patchLogs: Array.isArray(p.patchLogs) ? p.patchLogs : [], collapsedSections: { ...base.collapsedSections, ...(p.collapsedSections || {}) } };
-          syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON berhasil di-import");
-        } catch { toastMsg("File JSON tidak valid"); }
-      };
-      r.readAsText(f); e.target.value = "";
-    };
-    $("btn-undo").onclick = doUndo;
-    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false, false, state.soloMode)); save(); renderBlocks(); renderOutput(); };
 
-    updateUndoBtn();
-    syncUI();
+    /* Save Split ke track/ */
+    $("btn-save-tracks").onclick = async () => {
+      syncActiveTrackToList();
+      const tracks = state.tracks || [];
+      if (!tracks.length) return toastMsg("Tidak ada track untuk disimpan");
+      try {
+        const dirHandle = await getTrackFolderHandle();
+        if (dirHandle) {
+          for (let i = 0; i < tracks.length; i++) {
+            await writeTrackToFolder(dirHandle, tracks[i], i);
+          }
+          pushPatchLog("SAVE", "SPLIT", `${tracks.length} file disimpan ke ${TRACK_FOLDER_NAME}/`);
+          save();
+          toastMsg(`Tersimpan ${tracks.length} file ke ${TRACK_FOLDER_NAME}/`);
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return toastMsg("Save dibatalkan");
+        trackFolderHandle = null;
+      }
+
+      tracks.forEach((trk, i) => {
+        setTimeout(() => downloadTrackFallback(trk, i), i * 180);
+      });
+      pushPatchLog("SAVE", "SPLIT-DL", `${tracks.length} file diunduh (pindahkan ke ${TRACK_FOLDER_NAME}/)`);
+      save();
+      toastMsg(`Mengunduh ${tracks.length} file (${TRACK_FOLDER_NAME}--*.json)`);
+    };
+
+    /* Load Multi-File ke Track List sebagai Template Editable */
+    $("file-load-tracks").onchange = async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      pushUndo(`Load ${files.length} Template`);
+      syncActiveTrackToList();
+
+      let addedCount = 0;
+      let lastAddedId = "";
+      let importedPresets = null;
+      let importedVocals = null;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed.customPresets) && parsed.customPresets.length) importedPresets = parsed.customPresets;
+          if (Array.isArray(parsed.customVocals)) importedVocals = parsed.customVocals;
+
+          const candidates = parsed.track
+            ? [parsed.track]
+            : Array.isArray(parsed.tracks) && parsed.tracks.length
+              ? parsed.tracks
+              : (parsed.blocks ? [parsed] : []);
+
+          for (const rawTrk of candidates) {
+            const hydrated = hydrateTrackAsEditableTemplate(rawTrk, file.name);
+            state.tracks.push(hydrated);
+            lastAddedId = hydrated.id;
+            addedCount++;
+          }
+        } catch {
+          toastMsg(`File gagal dibaca: ${file.name}`);
+        }
+      }
+
+      if (importedPresets) state.customPresets = importedPresets;
+      if (importedVocals) state.customVocals = sanitizeCustomVocals(importedVocals);
+
+      if (addedCount > 0) {
+        pushPatchLog("LOAD", "MULTI", `${addedCount} template dimuat ke Track List (editable)`);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        switchTrack(lastAddedId);
+        toastMsg(`Berhasil load ${addedCount} template track (siap diedit)`);
+      }
+      e.target.value = "";
+    };
+
+    $("btn-undo").onclick = doUndo;
+    $("btn-reset").onclick = () => {
+      pushUndo("Reset Blocks");
+      const soloMode = normalizeSoloMode(state.soloMode);
+      state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false, false, soloMode));
+      save(); renderBlocks(); renderOutput(); syncSoloControls();
+    };
+
+    syncUI(); updateUndoBtn();
   </script>
 </body>
 </html>
