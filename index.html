@@ -152,12 +152,19 @@
       background: #182030;
       border-color: #3d4d68;
       box-shadow: none;
+      text-shadow: none;
     }
     .apply-toggle.is-on {
-      opacity: 1;
+      opacity: 1 !important;
+      color: #ffffff !important;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
       outline: 2px solid var(--p-butter-bd);
-      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.25);
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35);
     }
+    #btn-apply-verse.is-on { background: #4c3a7a !important; border-color: #ddd6fe !important; }
+    #btn-apply-prechorus.is-on { background: #6b5a1e !important; border-color: #fef08a !important; }
+    #btn-apply-chorus.is-on { background: #7a3f24 !important; border-color: #fed7aa !important; }
+    #btn-apply-all.is-on { background: #1d5775 !important; border-color: #bae6fd !important; }
 
     .v-toggle { font-weight: 800; transition: all 0.15s ease; }
     .v-toggle.is-nyala { color: #dcfce7; background: #144332; border-color: #86efac; box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.45); }
@@ -1373,6 +1380,37 @@
       return list.filter(b => (b.type || "").toLowerCase() === String(targetType).toLowerCase());
     }
 
+    function stripChordMarkers(str) {
+      return String(str || "").replace(/\[[^\]]+\]/g, "").split("|").map(s => s.trim()).filter(Boolean);
+    }
+
+    function getExpectedChordsForBlock(block) {
+      const activeChords = String(state.autoSelectedChords || "").trim();
+      const raw = block.type === "Chorus"
+        ? (state.riffReff || activeChords)
+        : block.type === "Verse"
+          ? (state.riffUtama || activeChords)
+          : activeChords;
+      if (!raw) return "";
+      const targetBars = block.type === "Chorus"
+        ? normalizeChordBars(state.chorusChordBars, block.bars || 4)
+        : block.type === "Verse"
+          ? normalizeChordBars(state.verseChordBars, block.bars || 4)
+          : (block.bars || getEffectiveRecBars());
+      const mult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[block.type] ?? block.chordLoop ?? 1) : normalizeLoopVal(block.chordLoop ?? 1);
+      return expandChordsWithTransitions(fitChordsToBars(raw, targetBars), targetBars, mult, state.loopTransitions);
+    }
+
+    function blockMatchesAppliedChords(block) {
+      const expected = getExpectedChordsForBlock(block);
+      const currentTokens = stripChordMarkers(block.chords);
+      if (!currentTokens.length) return false;
+      if (!expected) return true;
+      const expectedTokens = stripChordMarkers(expected);
+      if (!expectedTokens.length) return true;
+      return currentTokens.join("|") === expectedTokens.join("|");
+    }
+
     function resolveSectionTargets(block, formCode = "DEFAULT") {
       const sec = block.type || "Verse";
       if (sec === "Solo" && !state.syllState.overridePattern) return { mode: "instrumental", source: "INST", letter: "A", targets: [0] };
@@ -1490,16 +1528,15 @@
     function toastMsg(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastMsg._timer); toastMsg._timer = setTimeout(() => t.classList.remove("show"), 2600); }
 
     function getApplyTargetState() {
-      const activeChords = String(state.autoSelectedChords || "").trim();
       const matchType = (type) => {
         const list = state.blocks.filter(b => b.type === type);
-        if (!list.length) return false;
-        if (!activeChords) return list.every(b => Boolean(b.chords));
-        return list.every(b => (b.chords || "").trim() === activeChords);
+        return list.length > 0 && list.every(b => blockMatchesAppliedChords(b));
       };
       return {
-        verse: matchType("Verse"), prechorus: matchType("Pre-Chorus"), chorus: matchType("Chorus"),
-        all: state.blocks.length > 0 && (activeChords ? state.blocks.every(b => (b.chords || "").trim() === activeChords) : state.blocks.every(b => Boolean(b.chords)))
+        verse: matchType("Verse"),
+        prechorus: matchType("Pre-Chorus"),
+        chorus: matchType("Chorus"),
+        all: state.blocks.length > 0 && state.blocks.every(b => blockMatchesAppliedChords(b))
       };
     }
 
@@ -1524,7 +1561,10 @@
     function renderApplyToggleStates() {
       const st = getApplyTargetState();
       [["btn-apply-verse", st.verse], ["btn-apply-prechorus", st.prechorus], ["btn-apply-chorus", st.chorus], ["btn-apply-all", st.all]].forEach(([id, isOn]) => {
-        const btn = $(id); if (!btn) return; btn.classList.toggle("is-on", isOn); btn.classList.toggle("is-off", !isOn);
+        const btn = $(id); if (!btn) return;
+        btn.classList.toggle("is-on", isOn);
+        btn.classList.toggle("is-off", !isOn);
+        btn.setAttribute("aria-pressed", isOn ? "true" : "false");
       });
       syncApplyButtons();
     }
@@ -1663,7 +1703,7 @@
         b.chords = expandChordsWithTransitions(fitted, baseBars, mult, state.loopTransitions);
       });
       pushPatchLog("RIFF v4.7.3", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
-      save(); renderBlocks(); renderOutput(); toastMsg(`${label} diterapkan ke blok`);
+      save(); renderBlocks(); renderOutput(); renderApplyToggleStates(); toastMsg(`${label} diterapkan ke blok`);
     }
 
     function renderVerseSyncToggles() {
@@ -1989,11 +2029,15 @@
       const vBars = normalizeChordBars(state.verseChordBars, getEffectiveRecBars());
       const cBars = normalizeChordBars(state.chorusChordBars, getEffectiveRecBars());
       const activeChords = state.autoSelectedChords || "";
-      const alreadyOn = activeChords ? targets.every(b => (b.chords || "").includes(activeChords.split("|")[0].trim())) : false;
+      const alreadyOn = targets.every(b => blockMatchesAppliedChords(b));
 
       pushUndo(alreadyOn ? `Matikan Apply ${label}` : `Apply ${label}`);
       if (alreadyOn) {
-        targets.forEach(b => { if (b.prevChords !== undefined) b.chords = b.prevChords; b.prevChords = ""; });
+        targets.forEach(b => {
+          if (b.prevChords) b.chords = b.prevChords;
+          else b.chords = "";
+          b.prevChords = "";
+        });
         pushPatchLog("AUTO AI", label, "Dimatikan (redup) & kembali ke chord sebelumnya");
         toastMsg(`${label} dimatikan (redup)`);
       } else {
