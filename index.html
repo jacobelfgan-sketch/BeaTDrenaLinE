@@ -154,6 +154,13 @@
       box-shadow: none;
       text-shadow: none;
     }
+    .apply-toggle.is-partial {
+      opacity: 0.96;
+      color: #fef08a;
+      border-style: dashed;
+      border-color: var(--p-butter-bd);
+      box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.3);
+    }
     .apply-toggle.is-on {
       opacity: 1 !important;
       color: #ffffff !important;
@@ -165,6 +172,21 @@
     #btn-apply-prechorus.is-on { background: #6b5a1e !important; border-color: #fef08a !important; }
     #btn-apply-chorus.is-on { background: #7a3f24 !important; border-color: #fed7aa !important; }
     #btn-apply-all.is-on { background: #1d5775 !important; border-color: #bae6fd !important; }
+
+    .smart-sync-row { width: 100%; display: flex; }
+    .btn-smart-sync {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--p-butter-bd);
+      background: rgba(253, 224, 71, 0.14);
+      color: var(--p-butter-tx);
+      font-weight: 800;
+    }
+    .btn-smart-sync:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
     .v-toggle { font-weight: 800; transition: all 0.15s ease; }
     .v-toggle.is-nyala { color: #dcfce7; background: #144332; border-color: #86efac; box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.45); }
@@ -687,6 +709,11 @@
               <button type="button" id="btn-apply-chorus" class="peach apply-toggle is-off">Terapkan ke Chorus</button>
               <button type="button" id="btn-apply-all" class="primary apply-toggle is-off">Terapkan ke Semua</button>
             </div>
+            <div class="smart-sync-row">
+              <button id="btn-smart-sync" type="button" class="btn-smart-sync" title="Isi atau samakan chord hanya pada blok yang masih kosong atau belum cocok">
+                Penyesuaian Chord
+              </button>
+            </div>
             <div class="row">
               <button type="button" id="btn-copy-auto-chord" class="ok">Copy AI Chord</button>
               <button type="button" id="btn-toggle-paste-chord" class="butter">Paste AI Chord</button>
@@ -868,7 +895,6 @@
       { id: "turn", label: "Turnaround", cue: "turnaround chord into hook" }
     ];
 
-    // PATCHED: Anti-pedal progression bank per mode (avoiding 3-4x root lock)
     const MODE_BANK_5 = [
       { mode: "Minor",      label: "Minor (m)",  utama: "i - bVI - bIII - bVII - iv - v",   reff: "bVI - bIII - bVII - i - bVI" },
       { mode: "Major",      label: "Major",      utama: "I - V - vi - IV - V - vi",         reff: "IV - V - vi - I - V" },
@@ -1135,7 +1161,6 @@
       return lines;
     }
 
-    // PATCHED: Anti-pedal helper for chord strings
     function applyAntiPedal(chordsStr, maxRepeat = 1) {
       const parts = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean);
       if (parts.length <= 2) return parts.join(" | ");
@@ -1234,7 +1259,6 @@
       };
     }
 
-    // PATCHED: Fixed roman numeral semitone mapping for Dorian & Mixolydian
     function transposeRomanToken(tok, rootKey, fallbackVar, mode = "Minor", antiSus4 = true) {
       const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(?:\(([^)]+)\))?(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
       if (!m) return tok;
@@ -1433,6 +1457,50 @@
       return currentTokens.join("|") === expectedTokens.join("|");
     }
 
+    function getSmartSyncTargets() {
+      return (state.blocks || []).filter(b => {
+        const expected = getExpectedChordsForBlock(b);
+        if (!expected) return false;
+        return !blockMatchesAppliedChords(b);
+      });
+    }
+
+    function applySmartSyncToBlocks() {
+      const targets = getSmartSyncTargets();
+      if (!targets.length) return toastMsg("Semua blok chord sudah sinkron");
+      pushUndo("Penyesuaian Chord");
+      const map = normalizeLoopMap(state.autoLoopMap);
+      const tag2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
+      targets.forEach(b => {
+        const expected = getExpectedChordsForBlock(b);
+        if (!expected) return;
+        b.prevChords = b.chords || "";
+        b.chords = expected;
+        b.chordRoot = state.key || "A";
+        b.bars = b.type === "Chorus"
+          ? normalizeChordBars(state.chorusChordBars, b.bars || 4)
+          : b.type === "Verse"
+            ? normalizeChordBars(state.verseChordBars, b.bars || 4)
+            : (b.bars || getEffectiveRecBars());
+        b.chordLoop = state.autoLoopEnabled ? normalizeLoopVal(map[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
+        if (b.type === "Pre-Chorus") b.preChorusDir = normalizePreChorusDir(state.preChorusDir);
+        if (state.controlMode === "auto-ai" && !b.tagManualOverride) {
+          b.mood = state.autoMood;
+          b.tag2 = tag2Obj.cue;
+        }
+      });
+      pushPatchLog("SMART SYNC", "Penyesuaian Chord", `${targets.length} blok diselaraskan`);
+      save(); renderBlocks(); renderOutput(); renderApplyToggleStates(); toastMsg(`Penyesuaian Chord: ${targets.length} blok diselaraskan`);
+    }
+
+    function syncSmartSyncButton() {
+      const btn = $("btn-smart-sync");
+      if (!btn) return;
+      const count = getSmartSyncTargets().length;
+      btn.disabled = count === 0;
+      btn.textContent = count > 0 ? `Penyesuaian Chord (${count})` : "Penyesuaian Chord";
+    }
+
     function resolveSectionTargets(block, formCode = "DEFAULT") {
       const sec = block.type || "Verse";
       if (sec === "Solo" && !state.syllState.overridePattern) return { mode: "instrumental", source: "INST", letter: "A", targets: [0] };
@@ -1549,17 +1617,13 @@
     function save() { state.customVocals = sanitizeCustomVocals(state.customVocals); syncActiveTrackToList(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} renderTracks(); updateSummaries(); }
     function toastMsg(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastMsg._timer); toastMsg._timer = setTimeout(() => t.classList.remove("show"), 2600); }
 
-    function getApplyTargetState() {
-      const matchType = (type) => {
-        const list = state.blocks.filter(b => b.type === type);
-        return list.length > 0 && list.every(b => blockMatchesAppliedChords(b));
-      };
-      return {
-        verse: matchType("Verse"),
-        prechorus: matchType("Pre-Chorus"),
-        chorus: matchType("Chorus"),
-        all: state.blocks.length > 0 && state.blocks.every(b => blockMatchesAppliedChords(b))
-      };
+    function getApplyScopeState(scope) {
+      const list = getTargetBlocks(scope);
+      if (!list.length) return "off";
+      const matched = list.filter(b => blockMatchesAppliedChords(b)).length;
+      if (matched === list.length) return "on";
+      if (matched > 0) return "partial";
+      return "off";
     }
 
     function syncApplyButtons() {
@@ -1581,14 +1645,22 @@
     }
 
     function renderApplyToggleStates() {
-      const st = getApplyTargetState();
-      [["btn-apply-verse", st.verse], ["btn-apply-prechorus", st.prechorus], ["btn-apply-chorus", st.chorus], ["btn-apply-all", st.all]].forEach(([id, isOn]) => {
+      const pairs = [
+        ["btn-apply-verse", "verse"],
+        ["btn-apply-prechorus", "pre-chorus"],
+        ["btn-apply-chorus", "chorus"],
+        ["btn-apply-all", "all"]
+      ];
+      pairs.forEach(([id, scope]) => {
         const btn = $(id); if (!btn) return;
-        btn.classList.toggle("is-on", isOn);
-        btn.classList.toggle("is-off", !isOn);
-        btn.setAttribute("aria-pressed", isOn ? "true" : "false");
+        const st = getApplyScopeState(scope);
+        btn.classList.toggle("is-on", st === "on");
+        btn.classList.toggle("is-partial", st === "partial");
+        btn.classList.toggle("is-off", st === "off");
+        btn.setAttribute("aria-pressed", st === "on" ? "true" : "false");
       });
       syncApplyButtons();
+      syncSmartSyncButton();
     }
 
     function applyControlModeUI() {
@@ -1676,7 +1748,6 @@
       });
     }
 
-    // PATCHED: Anti-pedal applied to MODE_BANK_5 rendering
     function renderRiffBank5() {
       const grid = $("riff-bank-5-grid"); if (!grid) return;
       const vBars = normalizeChordBars(state.verseChordBars, getEffectiveRecBars());
@@ -2384,6 +2455,7 @@
     $("btn-apply-prechorus").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Pre-Chorus", "Pre-Chorus");
     $("btn-apply-chorus").onclick = () => toggleApplyMoodToBlocks(b => b.type === "Chorus", "Chorus");
     $("btn-apply-all").onclick = () => toggleApplyMoodToBlocks(() => true, "Semua Blok");
+    $("btn-smart-sync").onclick = applySmartSyncToBlocks;
 
     $("btn-copy-auto-chord").onclick = () => {
       const ctx = `Key: ${state.key || "A"} ${state.mode || ""} | V:${normalizeChordBars(state.verseChordBars,4)}c C:${normalizeChordBars(state.chorusChordBars,4)}c | Riff Utama: ${state.riffUtama || "-"} | Riff Reff: ${state.riffReff || "-"} | Slot: ${state.autoSelectedChords || ""}`.trim();
@@ -2459,7 +2531,6 @@
     function shiftKey(d) { pushUndo("Shift Key"); const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + d + 12) % 12]; state.blocks.forEach(b => { b.chords = shiftChordText(b.chords, d); b.chordRoot = state.key; }); state.riffUtama = shiftChordText(state.riffUtama, d); state.riffReff = shiftChordText(state.riffReff, d); state.autoSelectedChords = ""; save(); syncUI(); }
     $("btn-key-down").onclick = () => shiftKey(-1); $("btn-key-up").onclick = () => shiftKey(1);
 
-    // PATCHED: VariationSeed added to prompt copy for fresh AI output
     $("btn-copy-prompt-ai").onclick = () => {
       const labels = getNumberedBlockLabels(state.blocks);
       const varSeed = `${Date.now().toString(36).slice(-4)}-${state.autoRot || 0}`;
