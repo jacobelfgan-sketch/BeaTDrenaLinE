@@ -868,12 +868,13 @@
       { id: "turn", label: "Turnaround", cue: "turnaround chord into hook" }
     ];
 
+    // PATCHED: Anti-pedal progression bank per mode (avoiding 3-4x root lock)
     const MODE_BANK_5 = [
-      { mode: "Minor", label: "Minor (m)", utama: "i - i - bVI - bVII", reff: "i - bIII - bVII - bVI" },
-      { mode: "Major", label: "Major", utama: "I - V - IV - I", reff: "I - V - vi - IV" },
-      { mode: "Dorian", label: "Dorian", utama: "i - bVII - i - i", reff: "i - bVI - bVII - i" },
-      { mode: "Phrygian", label: "Phrygian", utama: "i - bII - i - i", reff: "i - bVI - bII - i" },
-      { mode: "Mixolydian", label: "Mixolydian", utama: "I - bVII - I - IV", reff: "I - V - vi - IV" }
+      { mode: "Minor",      label: "Minor (m)",  utama: "i - bVI - bIII - bVII - iv - v",   reff: "bVI - bIII - bVII - i - bVI" },
+      { mode: "Major",      label: "Major",      utama: "I - V - vi - IV - V - vi",         reff: "IV - V - vi - I - V" },
+      { mode: "Dorian",     label: "Dorian",     utama: "i - IV - bVII - v - IV - bIII",    reff: "IV - bVII - i - bIII - IV" },
+      { mode: "Phrygian",   label: "Phrygian",   utama: "i - bII - bIII - bVII - bII - iv", reff: "bII - bIII - bVII - i - bII" },
+      { mode: "Mixolydian", label: "Mixolydian", utama: "I - bVII - IV - v - bVII - IV",    reff: "bVII - IV - I - v - bVII" }
     ];
 
     const FORMULA_META = {
@@ -1134,6 +1135,23 @@
       return lines;
     }
 
+    // PATCHED: Anti-pedal helper for chord strings
+    function applyAntiPedal(chordsStr, maxRepeat = 1) {
+      const parts = String(chordsStr || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (parts.length <= 2) return parts.join(" | ");
+      const out = [];
+      for (let i = 0; i < parts.length; i++) {
+        let tok = parts[i];
+        const prevSame = out.length >= maxRepeat && out.slice(-maxRepeat).every(x => x === tok);
+        if (prevSame) {
+          const alt = parts.find(p => p !== tok && p !== out[out.length - 1]);
+          if (alt) tok = alt;
+        }
+        out.push(tok);
+      }
+      return out.join(" | ");
+    }
+
     function getActiveFormSections() { const fromBlocks = new Set((state.blocks || []).map(b => b.type).filter(Boolean)); return fromBlocks.size ? fromBlocks : new Set(formToTypes(state.form || "DEFAULT")); }
     function copyTextSafe(text, okMsg) {
       const val = String(text || "");
@@ -1216,11 +1234,15 @@
       };
     }
 
+    // PATCHED: Fixed roman numeral semitone mapping for Dorian & Mixolydian
     function transposeRomanToken(tok, rootKey, fallbackVar, mode = "Minor", antiSus4 = true) {
       const m = String(tok || "").trim().match(/^(b|#)?([ivIV]+)(?:\(([^)]+)\))?(5|m7|m|maj7|maj|7|sus2|sus4|add9|dim|aug)?$/);
       if (!m) return tok;
-      const isMinorScale = !mode || /minor|phrygian|dorian/i.test(mode);
-      const degMap = isMinorScale ? { i: 0, ii: 2, iii: 3, iv: 5, v: 7, vi: 8, vii: 10 } : { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
+      const degMap = /major|lydian/i.test(mode)
+        ? { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 }
+        : /mixolydian/i.test(mode)
+          ? { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 10 }
+          : { i: 0, ii: 2, iii: 3, iv: 5, v: 7, vi: 8, vii: 10 };
       let semi = degMap[m[2].toLowerCase()] ?? 0;
       if (m[1] === "b") semi -= 1; if (m[1] === "#") semi += 1;
       const note = KEYS[(Math.max(0, KEYS.indexOf(rootKey || "A")) + semi + 120) % 12];
@@ -1240,8 +1262,8 @@
     function buildDefaultRiffs(root = "A", mode = "Minor", bars = 4, antiSus4 = true) {
       const item = MODE_BANK_5.find(m => m.mode === mode) || MODE_BANK_5[0];
       return {
-        riffUtama: fitChordsToBars(progressionToChords(item.utama, root, mode === "Major" ? "maj" : "m", mode, antiSus4), bars),
-        riffReff: fitChordsToBars(progressionToChords(item.reff, root, "5", mode, antiSus4), bars)
+        riffUtama: applyAntiPedal(fitChordsToBars(progressionToChords(item.utama, root, mode === "Major" ? "maj" : "m", mode, antiSus4), bars), 1),
+        riffReff: applyAntiPedal(fitChordsToBars(progressionToChords(item.reff, root, "5", mode, antiSus4), bars), 1)
       };
     }
 
@@ -1606,7 +1628,7 @@
       buildBtns("verse-chord-bar-toggles", vBars, (n) => {
         pushUndo(`Toggle Verse ${n} Chord`);
         state.verseChordBars = n;
-        state.riffUtama = fitChordsToBars(state.riffUtama || buildDefaultRiffs(state.key, state.mode || "Minor", n, state.syllState.antiSus4).riffUtama, n);
+        state.riffUtama = applyAntiPedal(fitChordsToBars(state.riffUtama || buildDefaultRiffs(state.key, state.mode || "Minor", n, state.syllState.antiSus4).riffUtama, n), 1);
         state.blocks.filter(b => b.type === "Verse").forEach(b => {
           b.prevChords = b.chords || "";
           b.bars = n;
@@ -1621,7 +1643,7 @@
       buildBtns("chorus-chord-bar-toggles", cBars, (n) => {
         pushUndo(`Toggle Chorus ${n} Chord`);
         state.chorusChordBars = n;
-        state.riffReff = fitChordsToBars(state.riffReff || buildDefaultRiffs(state.key, state.mode || "Minor", n, state.syllState.antiSus4).riffReff, n);
+        state.riffReff = applyAntiPedal(fitChordsToBars(state.riffReff || buildDefaultRiffs(state.key, state.mode || "Minor", n, state.syllState.antiSus4).riffReff, n), 1);
         state.blocks.filter(b => b.type === "Chorus").forEach(b => {
           b.prevChords = b.chords || "";
           b.bars = n;
@@ -1654,6 +1676,7 @@
       });
     }
 
+    // PATCHED: Anti-pedal applied to MODE_BANK_5 rendering
     function renderRiffBank5() {
       const grid = $("riff-bank-5-grid"); if (!grid) return;
       const vBars = normalizeChordBars(state.verseChordBars, getEffectiveRecBars());
@@ -1662,8 +1685,14 @@
       const offset = Number(state.riffBankOffset) || 0;
       const ordered = MODE_BANK_5.map((_, idx) => MODE_BANK_5[(idx + offset) % MODE_BANK_5.length]);
       grid.innerHTML = ordered.map(item => {
-        const utama = fitChordsToBars(progressionToChords(item.utama, root, item.mode === "Major" ? "maj" : "m", item.mode, state.syllState.antiSus4), vBars);
-        const reff = fitChordsToBars(progressionToChords(item.reff, root, "5", item.mode, state.syllState.antiSus4), cBars);
+        const utama = applyAntiPedal(
+          fitChordsToBars(progressionToChords(item.utama, root, item.mode === "Major" ? "maj" : "m", item.mode, state.syllState.antiSus4), vBars),
+          1
+        );
+        const reff = applyAntiPedal(
+          fitChordsToBars(progressionToChords(item.reff, root, "5", item.mode, state.syllState.antiSus4), cBars),
+          1
+        );
         const isActive = state.mode === item.mode;
         return `
           <button type="button" class="riff-bank-card ${isActive ? "active" : ""}" data-riff-mode="${escapeHtml(item.mode)}" data-utama="${escapeHtml(utama)}" data-reff="${escapeHtml(reff)}">
@@ -1909,8 +1938,8 @@
       const vBars = normalizeChordBars(state.verseChordBars, getEffectiveRecBars());
       const cBars = normalizeChordBars(state.chorusChordBars, getEffectiveRecBars());
       const defs = buildDefaultRiffs(state.key || "A", state.mode || "Minor", vBars, state.syllState.antiSus4);
-      state.riffUtama = prog.verse ? fitChordsToBars(progressionToChords(prog.verse, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4), vBars) : defs.riffUtama;
-      state.riffReff = prog.chorus ? fitChordsToBars(progressionToChords(prog.chorus, state.key || "A", "5", state.mode || "Minor", state.syllState.antiSus4), cBars) : defs.riffReff;
+      state.riffUtama = prog.verse ? applyAntiPedal(fitChordsToBars(progressionToChords(prog.verse, state.key || "A", effVar === "auto" ? "" : effVar, state.mode || "Minor", state.syllState.antiSus4), vBars), 1) : defs.riffUtama;
+      state.riffReff = prog.chorus ? applyAntiPedal(fitChordsToBars(progressionToChords(prog.chorus, state.key || "A", "5", state.mode || "Minor", state.syllState.antiSus4), cBars), 1) : defs.riffReff;
       const map = normalizeLoopMap(state.autoLoopMap);
       state.blocks.forEach(b => {
         const keySec = b.type === "Pre-Chorus" ? "pre-chorus" : b.type.toLowerCase();
@@ -2430,8 +2459,10 @@
     function shiftKey(d) { pushUndo("Shift Key"); const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + d + 12) % 12]; state.blocks.forEach(b => { b.chords = shiftChordText(b.chords, d); b.chordRoot = state.key; }); state.riffUtama = shiftChordText(state.riffUtama, d); state.riffReff = shiftChordText(state.riffReff, d); state.autoSelectedChords = ""; save(); syncUI(); }
     $("btn-key-down").onclick = () => shiftKey(-1); $("btn-key-up").onclick = () => shiftKey(1);
 
+    // PATCHED: VariationSeed added to prompt copy for fresh AI output
     $("btn-copy-prompt-ai").onclick = () => {
       const labels = getNumberedBlockLabels(state.blocks);
+      const varSeed = `${Date.now().toString(36).slice(-4)}-${state.autoRot || 0}`;
       const blocksText = state.blocks.map((b, i) => {
         const s = resolveSectionTargets(b, state.form);
         const label = labels[i]?.label || b.type;
@@ -2452,14 +2483,14 @@
       ].join("\n\n");
       const excludeText = state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude : "none";
       const promptText = [
-        `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form} (Pre-Chorus wajib sebelum tiap Chorus)`,
+        `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form} (Pre-Chorus wajib sebelum tiap Chorus) | VariationSeed: ${varSeed}`,
         `Riff Utama (${normalizeChordBars(state.verseChordBars,4)}c): ${state.riffUtama || "-"} | Riff Reff (${normalizeChordBars(state.chorusChordBars,4)}c): ${state.riffReff || "-"}`,
         buildSyllablePromptSnippet(), buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(),
         `Style Acuan: ${$("out-style").value}`, `Exclude Acuan: ${excludeText}`, `Struktur Blok:\n${blocksText}`,
         "", "PERINTAH OUTPUT (HASIL SIAP COPY — TANPA CODE BLOCK / TANPA PENJELASAN TAMBAHAN):",
         outputSections
       ].filter(Boolean).join("\n");
-      copyTextSafe(promptText, "Prompt AI (semua blok aktif) disalin");
+      copyTextSafe(promptText, `Prompt AI disalin (Seed: ${varSeed})`);
     };
     $("btn-toggle-paste-ai").onclick = () => { const p = $("paste-ai-panel"); p.style.display = p.style.display === "none" ? "block" : "none"; };
     $("btn-close-paste-ai").onclick = () => $("paste-ai-panel").style.display = "none";
