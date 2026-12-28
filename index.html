@@ -2380,7 +2380,7 @@
     $("track-band").onchange = e => { state.bandId = e.target.value; save(); };
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
     $("track-form").onchange = e => { state.form = e.target.value; save(); updateSummaries(); };
-    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.autoStory = ""; syncBpmUI(); save(); syncUI(); };
+    $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.mode = ""; state.autoStory = ""; syncBpmUI(); save(); syncUI(); };
     $("btn-build-form").onclick = () => { pushUndo("Bangun Blok"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false)); state.blocks.filter(b => b.type === "Pre-Chorus").forEach(b => { b.preChorusDir = normalizePreChorusDir(state.preChorusDir); }); save(); renderBlocks(); renderOutput(); };
     $("btn-random-all").onclick = () => { if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif"); state.blocks.forEach(b => { b.syllPattern = FORMULA_LETTERS[Math.floor(Math.random() * FORMULA_LETTERS.length)]; }); save(); renderBlocks(); renderOutput(); };
     function shiftKey(d) { pushUndo("Shift Key"); const i = KEYS.indexOf(state.key || "A"); state.key = KEYS[(i + d + 12) % 12]; state.blocks.forEach(b => { b.chords = shiftChordText(b.chords, d); b.chordRoot = state.key; }); state.riffUtama = shiftChordText(state.riffUtama, d); state.riffReff = shiftChordText(state.riffReff, d); state.autoSelectedChords = ""; save(); syncUI(); }
@@ -2423,9 +2423,9 @@
       const raw = ($("paste-ai-input").value || "").replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/i, "").trim();
       if (!raw) return toastMsg("Tempel hasil AI dulu");
       pushUndo("Paste AI");
-      const tagStop = "(?=\\n\\s*\\[(?:Exclude|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)";
+      const tagStop = "(?=\\n\\s*\\[(?:Style|Exclude|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)";
       const styleMatch = raw.match(new RegExp(`\\[Style\\]\\s*([\\s\\S]*?)${tagStop}`, "i"));
-      const excludeMatch = raw.match(new RegExp(`\\[Exclude\\]\\s*([\\s\\S]*?)(?=\\n\\s*\\[(?:Style|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)`, "i"));
+      const excludeMatch = raw.match(new RegExp(`\\[Exclude\\]\\s*([\\s\\S]*?)${tagStop}`, "i"));
       let extractedStyle = "";
       if (styleMatch && styleMatch[1]) {
         extractedStyle = styleMatch[1].replace(/\s*\n+\s*/g, ", ").trim();
@@ -2433,7 +2433,7 @@
         if (bpmMatch) { state.bpm = Math.max(0, Math.min(200, Number(bpmMatch[1]) || 0)); syncBpmUI(); }
         state.syllState.lockReceipt01 = false; state.activePresetId = ""; state.stylePrompt = cleanStyleText(extractedStyle); $("style-prompt").value = state.stylePrompt;
       }
-      let body = raw.replace(new RegExp(`\\[Style\\][\\s\\S]*?${tagStop}`, "gi"), "").replace(new RegExp(`\\[Exclude\\][\\s\\S]*?(?=\\n\\s*\\[(?:Style|Chords|Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)\\b|$)`, "gi"), "").trim();
+      let body = raw.replace(new RegExp(`\\[Style\\][\\s\\S]*?${tagStop}`, "gi"), "").replace(new RegExp(`\\[Exclude\\][\\s\\S]*?${tagStop}`, "gi"), "").trim();
       const chordMatch = body.match(/^\[Chords:\s*([^\]]+)\]\s*/i);
       if (chordMatch && state.blocks[0]) { state.blocks[0].chords = chordMatch[1].trim(); body = body.slice(chordMatch[0].length).trim(); }
       const sectionRegex = /\[((?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*)\]\s*([\s\S]*?)(?=\n\s*\[(?:Intro|Verse|Pre-Chorus|Chorus|Post-Chorus|Breakdown|Bridge|Solo|Hook|Outro)(?:\s+\d+)?[^\]]*\]|$)/gi;
@@ -2481,12 +2481,14 @@
         const activeTrack = rawTracks.find(t => t.id === data.activeTrackId) || rawTracks[0];
         state = {
           ...base, ...data, ...activeTrack,
+          controlMode: data.controlMode === "manual" ? "manual" : "auto-ai",
           activeTrackId: activeTrack.id, tracks: rawTracks,
           syllState: normalizeSyllState(activeTrack.syllState || data.syllState),
           scorecard: normalizeScorecard(activeTrack.scorecard || data.scorecard),
           customPresets: Array.isArray(data.customPresets) && data.customPresets.length ? data.customPresets : base.customPresets,
           customVocals: sanitizeCustomVocals(data.customVocals),
-          patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : []
+          patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : [],
+          collapsedSections: { ...base.collapsedSections, ...(data.collapsedSections || {}) }
         };
         syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import (Pre-Chorus & Hagsjsj dibersihkan)");
       } catch { toastMsg("JSON tidak valid"); }
