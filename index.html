@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeaTDrenaLinE Studio v4.7.3 (#4.7.3) — By. DeLZY CL</title>
+  <title>BeaTDrenaLinE Studio v4.7.4 (#4.7.4) — By. DeLZY CL</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -144,6 +144,20 @@
     button.butter, .btn-chip.butter { background: var(--p-butter-bg); border-color: var(--p-butter-bd); color: var(--p-butter-tx); }
     button.danger, .btn-chip.danger { background: var(--p-rose-bg); border-color: var(--p-rose-bd); color: var(--p-rose-tx); }
     button.active { outline: 2px solid var(--p-butter-bd); box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22); }
+
+    .solo-deck-box {
+      background: var(--panel);
+      border: 1px solid var(--p-rose-bd);
+      border-radius: 8px;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+    .solo-mode-btn.active {
+      outline: 2px solid var(--p-butter-bd);
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35);
+      filter: brightness(1.18);
+    }
 
     .apply-toggle { font-weight: 800; transition: all 0.15s ease; }
     .apply-toggle.is-off {
@@ -323,9 +337,9 @@
         <circle cx="66" cy="20" r="5" fill="#fde047"/>
       </svg>
       <div class="brand-text">
-        <div class="brand">BeaTDrenaLinE <span>Studio v4.7.3</span> <span class="ver-pill">#4.7.3</span></div>
+        <div class="brand">BeaTDrenaLinE <span>Studio v4.7.4</span> <span class="ver-pill">#4.7.4</span></div>
         <div class="brand-by"><span class="by-prefix">By.</span><span class="by-name">DeLZY CL</span></div>
-        <div class="brand-sub">Form Pola A–Y (AUTO Ikut Form) • Bonus Suno Cue &amp; Form-Fit Badge</div>
+        <div class="brand-sub">Form Pola A–Y (AUTO Ikut Form) • Solo Modes (Split, Trading, A/B)</div>
       </div>
     </div>
     <div class="row">
@@ -496,8 +510,8 @@
         <div class="dna-subbox" id="auto-mood-box">
           <div class="dna-subhead">
             <div class="row">
-              <span class="badge">Chord &amp; Vocal Deck (v4.7.3)</span>
-              <span class="mini-summary" id="auto-mood-summary">Toggle Verse/Chorus Chord • Arah Pre-Chorus • Bank 5 Mode</span>
+              <span class="badge">Chord &amp; Vocal Deck (v4.7.4)</span>
+              <span class="mini-summary" id="auto-mood-summary">Toggle Verse/Chorus Chord • Solo Modes • Bank 5 Mode</span>
             </div>
             <div class="row">
               <button type="button" id="mode-manual" class="butter">Mode Manual</button>
@@ -507,6 +521,19 @@
             </div>
           </div>
           <div class="dna-subbody">
+            <div class="solo-deck-box" id="solo-mode-deck">
+              <div class="row" style="justify-content:space-between;">
+                <strong style="color:#fda4af;">Solo Mode (Guitar &amp; Bass)</strong>
+                <span class="mini-summary" id="solo-mode-status">Aktif: Split Solo</span>
+              </div>
+              <div class="row" id="solo-mode-buttons">
+                <button type="button" id="btn-solo-split" class="lavender solo-mode-btn" data-solo-mode="split">Split Solo</button>
+                <button type="button" id="btn-solo-trading" class="peach solo-mode-btn" data-solo-mode="trading">Dual Solo Call-and-Response</button>
+                <button type="button" id="btn-solo-ab_guitar" class="butter solo-mode-btn" data-solo-mode="ab_guitar">A/B Test: Gitar</button>
+                <button type="button" id="btn-solo-ab_bass" class="mint solo-mode-btn" data-solo-mode="ab_bass">A/B Test: Bass</button>
+              </div>
+            </div>
+
             <div class="vocal-sync-box">
               <div class="row" style="justify-content: space-between;">
                 <span class="mini-summary" id="mode-status-text">Kontrol Aktif: AUTO AI</span>
@@ -528,7 +555,7 @@
 
             <div class="vocal-sync-box">
               <div class="row" style="justify-content: space-between;">
-                <strong style="color:var(--accent);">Riff Utama &amp; Riff Reff + Toggle Chord (v4.7.3)</strong>
+                <strong style="color:var(--accent);">Riff Utama &amp; Riff Reff + Toggle Chord (v4.7.4)</strong>
                 <div class="row">
                   <button type="button" id="btn-rotate-riff-bank" class="lavender" style="padding:2px 8px; font-size:10.5px;">Putar Bank 5 Mode</button>
                   <button type="button" id="btn-apply-riff-verse" class="ok" style="padding:2px 8px; font-size:10.5px;">Riff Utama → Verse</button>
@@ -829,9 +856,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STUDIO_VERSION = "v4.7.3";
-    const STUDIO_BUILD_NO = "#4.7.3";
-    const STORAGE_KEY = "beatdrenaline_studio_v473_ay_form_auto";
+    const STUDIO_VERSION = "v4.7.4";
+    const STUDIO_BUILD_NO = "#4.7.4";
+    const STORAGE_KEY = "beatdrenaline_studio_v474_solo_modes";
     const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const MODES = ["", "Minor", "Major", "Dorian", "Phrygian", "Mixolydian"];
     const PUNCT_MARKS = [".", ",", "?", "!", "-"];
@@ -841,6 +868,48 @@
     const LOOP_SECTIONS = ["Intro", "Verse", "Chorus", "Bridge", "Solo", "Outro"];
     const LOOP_OPTIONS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
     const DEFAULT_LOOP_MAP = { Intro: 2, Verse: 2, Chorus: 2, Bridge: 1, Solo: 2, Outro: 1 };
+
+    const SOLO_FORMS = [
+      "IVCVBSCO",
+      "IVCSO",
+      "IVCBSO",
+      "ICVSO",
+      "IVCVSCO",
+      "IVCVCSCO",
+      "IVCVCBSCO",
+      "ICVCSCO"
+    ];
+
+    const SOLO_PRESETS = {
+      split: {
+        label: "Split Solo",
+        type: "Solo",
+        tag: "melodic lead guitar solo, wide vibrato, no vocal runs",
+        tag2: "overdrive bass solo, tight syncopation, drums drop to kick-hihat",
+        lyrics: "[Guitar Solo]\nSoaring melodic lead, wide bends - cut the riff!\n[Bass Solo]\nOverdrive bass run, tight groove - drop the guitars!"
+      },
+      trading: {
+        label: "Dual Solo Call-and-Response",
+        type: "Solo",
+        tag: "sharp guitar phrase, rapid slide, no vocal runs",
+        tag2: "fuzz bass fill, heavy bounce, call and response",
+        lyrics: "[Solo Trading]\nSharp guitar phrase, rapid slide - answer it!\nFuzz bass fill, heavy bounce - dead stop!"
+      },
+      ab_guitar: {
+        label: "A/B Test: Gitar",
+        type: "Solo",
+        tag: "melodic lead guitar solo, expressive vibrato, no vocal runs",
+        tag2: "locked groove riff, sub-heavy low-end",
+        lyrics: "[Guitar Solo]\nMelodic lead guitar, expressive vibrato - hold the chord!"
+      },
+      ab_bass: {
+        label: "A/B Test: Bass",
+        type: "Solo",
+        tag: "featured bass solo, groovy slap and overdrive run, no vocal runs",
+        tag2: "dry drums, tight pocket, guitars muted",
+        lyrics: "[Bass Solo]\nGroovy slap and overdrive run, dry drums - lock the pocket!"
+      }
+    };
 
     const PRE_TRANSITIONS = {
       silence_drop: { label: "Silence Drop", styleTag: "sudden silence drop before chorus", lyricCue: "(stop instruments on beat 4)" },
@@ -872,7 +941,6 @@
       { mode: "Mixolydian", label: "Mixolydian", utama: "I - bVII - IV - v - bVII - IV",    reff: "bVII - IV - I - v - bVII" }
     ];
 
-    // Skema Final A–Y (25 Formula) + AUTO (Ikut Form)
     const FORM_CONFIG_AY = {
       form_mode: "AUTO (Ikut Form)",
       fallback_pattern: "H",
@@ -938,7 +1006,6 @@
       Outro: { A:[1,3,1,0], B:[2,2,2,2], C:[3,5,3,2], D:[4,3,2,1], E:[3,2,4,1], F:[5,4,3,0], G:[2,4,2,0], H:[2,5,3,0], I:[6,5,3,2], J:[4,6,4,2] }
     };
 
-    // Auto-fill SYLLABLE_PATTERNS_100 untuk K–Y dari base yang sesuai
     Object.keys(SYLLABLE_PATTERNS_100).forEach((sec) => {
       const table = SYLLABLE_PATTERNS_100[sec];
       FORMULA_LETTERS.forEach((k) => {
@@ -1046,10 +1113,24 @@
       ]
     };
     const FORM_DEFS = [
-      { code: "DEFAULT", seq: ["Intro","Verse","Chorus","Outro"] }, { code: "IVCO", seq: ["Intro","Verse","Chorus","Outro"] }, { code: "IVCVCO", seq: ["Intro","Verse","Chorus","Verse","Chorus","Outro"] },
-      { code: "IVCBO", seq: ["Intro","Verse","Chorus","Bridge","Outro"] }, { code: "IVCVBO", seq: ["Intro","Verse","Chorus","Verse","Bridge","Outro"] }, { code: "IVCVBSCO", seq: ["Intro","Verse","Chorus","Verse","Bridge","Solo","Chorus","Outro"] },
-      { code: "IVCVCBCO", seq: ["Intro","Verse","Chorus","Verse","Chorus","Bridge","Chorus","Outro"] }, { code: "ICVBCO", seq: ["Intro","Chorus","Verse","Bridge","Chorus","Outro"] }, { code: "ICVCBCO", seq: ["Intro","Chorus","Verse","Chorus","Bridge","Chorus","Outro"] },
-      { code: "ICVCO", seq: ["Intro","Chorus","Verse","Chorus","Outro"] }, { code: "IBCVCVCO", seq: ["Intro","Bridge","Chorus","Verse","Chorus","Verse","Chorus","Outro"] }
+      { code: "DEFAULT", seq: ["Intro","Verse","Chorus","Outro"] },
+      { code: "IVCO", seq: ["Intro","Verse","Chorus","Outro"] },
+      { code: "IVCVCO", seq: ["Intro","Verse","Chorus","Verse","Chorus","Outro"] },
+      { code: "IVCBO", seq: ["Intro","Verse","Chorus","Bridge","Outro"] },
+      { code: "IVCVBO", seq: ["Intro","Verse","Chorus","Verse","Bridge","Outro"] },
+      { code: "IVCVBSCO", seq: ["Intro","Verse","Chorus","Verse","Bridge","Solo","Chorus","Outro"] },
+      { code: "IVCVCBCO", seq: ["Intro","Verse","Chorus","Verse","Chorus","Bridge","Chorus","Outro"] },
+      { code: "ICVBCO", seq: ["Intro","Chorus","Verse","Bridge","Chorus","Outro"] },
+      { code: "ICVCBCO", seq: ["Intro","Chorus","Verse","Chorus","Bridge","Chorus","Outro"] },
+      { code: "ICVCO", seq: ["Intro","Chorus","Verse","Chorus","Outro"] },
+      { code: "IBCVCVCO", seq: ["Intro","Bridge","Chorus","Verse","Chorus","Verse","Chorus","Outro"] },
+      { code: "IVCSO", seq: ["Intro","Verse","Chorus","Solo","Chorus","Outro"] },
+      { code: "IVCBSO", seq: ["Intro","Verse","Chorus","Bridge","Solo","Chorus","Outro"] },
+      { code: "ICVSO", seq: ["Intro","Chorus","Verse","Solo","Chorus","Outro"] },
+      { code: "IVCVSCO", seq: ["Intro","Verse","Chorus","Verse","Solo","Chorus","Outro"] },
+      { code: "IVCVCSCO", seq: ["Intro","Verse","Chorus","Verse","Chorus","Solo","Chorus","Outro"] },
+      { code: "IVCVCBSCO", seq: ["Intro","Verse","Chorus","Verse","Chorus","Bridge","Solo","Chorus","Outro"] },
+      { code: "ICVCSCO", seq: ["Intro","Chorus","Verse","Chorus","Solo","Chorus","Outro"] }
     ];
     const VAR_LABELS = { auto: "Auto (Ikut Mode/Mood)", "": "Campuran", "5": "5 — Power Riff (Berat)", "m": "m — Minor / Gelap", "maj": "maj — Major / Cerah", "sus2": "sus2 — Mengambang", "sus4": "sus4 — Gantung (Guard)", "add9": "add9 — Luas", "7": "7 — Menarik", "maj7": "maj7 — Lembut", "dim": "dim — Tegang", "aug": "aug — Tajam" };
     const MOOD_OPTIONS = [ { value: "", label: "— Kosong —" }, { value: "Dark", label: "Dark" }, { value: "Raw", label: "Raw" }, { value: "Aggressive", label: "Aggressive" }, { value: "Emotional", label: "Emotional" }, { value: "Defiant", label: "Defiant" }, { value: "Triumphant", label: "Triumphant" }, { value: "Cathartic", label: "Cathartic" }, { value: "Uplifting", label: "Uplifting" }, { value: "Hopeful", label: "Hopeful" } ];
@@ -1062,7 +1143,7 @@
       "Post-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Chant Tag", prompt: "repetitive vocal chant, no vocal runs" }, { label: "Echo Hook", prompt: "echoed hook tag, no vocal runs" }],
       Breakdown: [{ label: "— Kosong —", prompt: "" }, { label: "Impact Shout", prompt: "heavy impact shout, no vocal runs" }, { label: "Cut Call-Out", prompt: "sharp dry call-out on cut, no vocal runs" }],
       Bridge: [{ label: "— Kosong —", prompt: "" }, { label: "Tension Lift", prompt: "tension lift, no vocal runs" }, { label: "Dynamic Shift", prompt: "dynamic vocal shift, no vocal runs" }],
-      Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Instrumental Lead", prompt: "guitar lead, no vocal runs" }],
+      Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Instrumental Lead", prompt: "guitar lead, no vocal runs" }, { label: "Split Guitar/Bass", prompt: "melodic lead guitar solo, wide vibrato, no vocal runs" }],
       Hook: [{ label: "— Kosong —", prompt: "" }, { label: "Signature Hook", prompt: "signature hook chant, no vocal runs" }],
       Outro: [{ label: "— Kosong —", prompt: "" }, { label: "Hard Stop", prompt: "hard stop on final chord" }, { label: "Final Shout", prompt: "final unison shout, hard stop" }]
     };
@@ -1074,7 +1155,7 @@
       "Post-Chorus": [{ label: "— Kosong —", prompt: "" }, { label: "Groove Echo", prompt: "echoed riff tag, sub-heavy low-end" }, { label: "Cut (Jeda Mati)", prompt: "abrupt cut to silence" }],
       Breakdown: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }, { label: "Cut (Jeda Mati)", prompt: "abrupt cut to half-time breakdown" }, { label: "Drop (Hantam Penuh)", prompt: "crushing chugs, booming kick and sub bass" }],
       Bridge: [{ label: "— Kosong —", prompt: "" }, { label: "Slot 2 — Arp Bridge", prompt: "arpeggio tension swell, sub-heavy low-end, deep sub bass" }, { label: "Build Up (Riser)", prompt: "rising tension swell, snare roll" }],
-      Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }, { label: "Drop (Hantam Penuh)", prompt: "full band riff slam" }],
+      Solo: [{ label: "— Kosong —", prompt: "" }, { label: "Ide B — Cut-Impact", prompt: "stop-start impact riff, drum fill into guitar lead" }, { label: "Drop (Hantam Penuh)", prompt: "full band riff slam" }, { label: "Bass Overdrive Run", prompt: "overdrive bass solo, tight syncopation, drums drop to kick-hihat" }],
       Hook: [{ label: "— Kosong —", prompt: "" }, { label: "Hook Lock", prompt: "locked hook riff, tight kick pocket" }, { label: "Drop (Hantam Penuh)", prompt: "hard impact riff drop" }],
       Outro: [{ label: "— Kosong —", prompt: "" }, { label: "Hard Stop (Tutup Mati)", prompt: "stop-start drums, abrupt drum cutoff, hard stop" }, { label: "Cut (Jeda Mati)", prompt: "final riff slam, sudden silence, hard stop" }]
     };
@@ -1086,7 +1167,7 @@
       "Post-Chorus": { vocal: "High Power Shout (Mike)", mood: "Aggressive", tag: TAG_1_PRESETS["Post-Chorus"][1].prompt, tag2: TAG_2_PRESETS["Post-Chorus"][1].prompt },
       Breakdown: { vocal: "Fry Scream Climax (Chester)", mood: "Aggressive", tag: TAG_1_PRESETS.Breakdown[1].prompt, tag2: TAG_2_PRESETS.Breakdown[1].prompt },
       Bridge: { vocal: "Tension Lift (Chester)", mood: "Emotional", tag: TAG_1_PRESETS.Bridge[1].prompt, tag2: TAG_2_PRESETS.Bridge[1].prompt },
-      Solo: { vocal: "Default", mood: "Dark", tag: TAG_1_PRESETS.Solo[1].prompt, tag2: TAG_2_PRESETS.Solo[1].prompt },
+      Solo: { vocal: "Default", mood: "Dark", tag: SOLO_PRESETS.split.tag, tag2: SOLO_PRESETS.split.tag2 },
       Hook: { vocal: "High Power Hook (Anne)", mood: "Defiant", tag: TAG_1_PRESETS.Hook[1].prompt, tag2: TAG_2_PRESETS.Hook[1].prompt },
       Outro: { vocal: "Mid Baritone (Scott)", mood: "Defiant", tag: TAG_1_PRESETS.Outro[1].prompt, tag2: TAG_2_PRESETS.Outro[1].prompt }
     };
@@ -1159,6 +1240,9 @@
       return words.reduce((sum, w) => sum + countWordSyllablesEN(w), 0);
     }
     function stripHelperTags(text) { return String(text || "").replace(/\s*\(\d+\s*s(?:yl)?\)/gi, "").replace(/\s*\[(?:Syllable|Target|Pattern)[^\]]*\]/gi, "").trim(); }
+
+    function normalizeSoloMode(v) { return SOLO_PRESETS[v] ? v : "split"; }
+    function isSoloForm(formKey) { return SOLO_FORMS.includes(formKey); }
 
     function normalizeTransitionType(v) { return PRE_TRANSITIONS[v] ? v : "silence_drop"; }
     function normalizePreChorusDir(v) { return PRE_CHORUS_DIRECTIONS[v] ? v : "lift"; }
@@ -1297,22 +1381,24 @@
       blocks.forEach(b => { counts[b.type] = (counts[b.type] || 0) + 1; });
       return blocks.map((b, i) => { seen[b.type] = (seen[b.type] || 0) + 1; return { index: i + 1, type: b.type, label: `${b.type}${counts[b.type] > 1 ? ` ${seen[b.type]}` : ""}` }; });
     }
-    function makeBlock(type, idx, empty = false, collapsed = false) {
+    function makeBlock(type, idx, empty = false, collapsed = false, soloMode = "split") {
       const p = ONE_CLICK_PRESETS[type] || ONE_CLICK_PRESETS.Verse;
+      const sCfg = SOLO_PRESETS[normalizeSoloMode(soloMode)];
       return {
         id: `${type.toLowerCase()}-${Date.now()}-${idx}`, type, collapsed,
         transitionType: "silence_drop",
         preChorusDir: "lift",
         cueMode: "style_only",
         vocal: empty ? "Default" : p.vocal, mood: empty ? "" : p.mood,
-        tag: empty ? "" : p.tag, tag2: empty ? "" : (p.tag2 || ""),
+        tag: empty ? "" : (type === "Solo" ? sCfg.tag : p.tag),
+        tag2: empty ? "" : (type === "Solo" ? sCfg.tag2 : (p.tag2 || "")),
         tagManualOverride: false, lyricsLocked: false,
         chordRoot: "A", chordVar: empty ? "" : (type === "Chorus" ? "5" : "m"),
         chordOverride: false, bars: empty ? 0 : (type === "Solo" ? 8 : 4),
         chordLoop: 1, chordRot: 0, chordSeed: idx + 1, syllPattern: getSafeFormFallback(type),
         chords: empty ? "" : "Am | F | C | G",
         prevChords: "",
-        lyrics: empty ? "" : (type === "Solo" ? "(instrumental / guitar lead, no vocal runs)" : (type === "Pre-Chorus" ? "Hold the breath, let it drop" : "Heavy in the wire, counting every scar"))
+        lyrics: empty ? "" : (type === "Solo" ? sCfg.lyrics : (type === "Pre-Chorus" ? "Hold the breath, let it drop" : "Heavy in the wire, counting every scar"))
       };
     }
 
@@ -1382,11 +1468,12 @@
       const syllNorm = normalizeSyllState(src.syllState);
       const defaults = buildDefaultRiffs(rootKey, modeVal || "Minor", verseBars, syllNorm.antiSus4);
       const bandValid = BANDS_7_PRESET.presets.some(p => p.id === src.bandId) ? src.bandId : "LP01";
+      const soloMode = normalizeSoloMode(src.soloMode);
       return {
         id: src.id || ("trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5)),
         title: src.title ?? "", bpm: Number.isFinite(bpmNum) ? Math.max(0, bpmNum) : 0,
         key: rootKey, mode: modeVal, bandId: bandValid, style28Code: src.style28Code ?? "00",
-        form: formCode, take: src.take === "B" ? "B" : "A",
+        form: formCode, take: src.take === "B" ? "B" : "A", soloMode,
         stylePrompt: src.stylePrompt ?? RECEIPT_01_LOCKED.style, activePresetId: src.activePresetId ?? "receipt-01",
         autoTag1: src.autoTag1 ?? AUTO_AI_TAG1_NEUTRAL, autoTag2Key: src.autoTag2Key ?? "slot1",
         verseSync: normalizeVerseSync(src.verseSync), syllState: syllNorm, scorecard: normalizeScorecard(src.scorecard),
@@ -1423,7 +1510,7 @@
               chordRot: Number(b.chordRot) || 0, chordLoop: normalizeLoopVal(b.chordLoop ?? 1),
               chordSeed: Number(b.chordSeed) || (i + 1)
             }))
-          : formToTypes(formCode).map((t, i) => makeBlock(t, i, false))
+          : formToTypes(formCode).map((t, i) => makeBlock(t, i, false, false, soloMode))
       };
     }
 
@@ -1433,7 +1520,7 @@
         id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         title: "", bpm: 0, key: "A", mode: "", bandId: "", style28Code: "00", form: formCode, take: "A",
         autoMood: "", autoStory: "", autoSelectedChords: "", autoCollapsed: true, autoLoopEnabled: false, recBarsEnabled: false,
-        blocks: formToTypes(formCode).map((t, i) => makeBlock(t, i, true, true))
+        blocks: formToTypes(formCode).map((t, i) => makeBlock(t, i, true, true, "split"))
       });
     }
 
@@ -1448,7 +1535,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v473_pc_chord_toggle");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("beatdrenaline_studio_v473_ay_form_auto");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1474,6 +1561,95 @@
     let showAllBandStyles = false;
     const undoStack = [];
     const MAX_UNDO = 20;
+
+    function syncSoloControls() {
+      const modeKey = normalizeSoloMode(state.soloMode);
+      state.soloMode = modeKey;
+      const deck = $("solo-mode-deck");
+      const active = isSoloForm(state.form) || (state.blocks || []).some(b => b.type === "Solo");
+      if (deck) deck.style.display = active ? "grid" : "none";
+      document.querySelectorAll(".solo-mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.soloMode === modeKey);
+      });
+      const status = $("solo-mode-status");
+      if (status) status.textContent = `Aktif: ${SOLO_PRESETS[modeKey]?.label || modeKey}`;
+    }
+
+    function applySoloMode(modeKey) {
+      const key = normalizeSoloMode(modeKey);
+      const cfg = SOLO_PRESETS[key];
+      if (!cfg) return;
+      pushUndo(`Solo: ${cfg.label}`);
+
+      let blk = (state.blocks || []).find(b => b.type === "Solo");
+      if (!blk) {
+        blk = makeBlock("Solo", state.blocks.length, false, false, key);
+        const outroIdx = state.blocks.findIndex(b => b.type === "Outro");
+        if (outroIdx >= 0) state.blocks.splice(outroIdx, 0, blk);
+        else state.blocks.push(blk);
+      }
+      blk.tag = cfg.tag;
+      blk.tag2 = cfg.tag2;
+      if (!blk.lyricsLocked) blk.lyrics = cfg.lyrics;
+      state.soloMode = key;
+
+      pushPatchLog("SOLO", key.toUpperCase(), `Blok Solo diperbarui (${cfg.label})`);
+      save();
+      renderBlocks();
+      renderOutput();
+      syncSoloControls();
+      toastMsg(`Solo Mode: ${cfg.label}`);
+    }
+
+    function onFormChange(nextFormKey) {
+      if (!FORM_DEFS.some(f => f.code === nextFormKey)) return;
+      pushUndo(`Form: ${nextFormKey}`);
+      state.form = nextFormKey;
+
+      const prevByType = {};
+      for (const b of (state.blocks || [])) {
+        prevByType[b.type] = prevByType[b.type] || [];
+        prevByType[b.type].push(b);
+      }
+
+      const baseTypes = formToTypes(nextFormKey);
+      const rebuilt = [];
+      const soloKey = normalizeSoloMode(state.soloMode);
+      const soloCfg = SOLO_PRESETS[soloKey];
+
+      for (let i = 0; i < baseTypes.length; i++) {
+        const type = baseTypes[i];
+        if (type === "Chorus" && rebuilt[rebuilt.length - 1]?.type !== "Pre-Chorus") {
+          const reusedPC = prevByType["Pre-Chorus"]?.shift();
+          rebuilt.push(reusedPC || makeBlock("Pre-Chorus", rebuilt.length, false, false, soloKey));
+        }
+        const reused = prevByType[type]?.shift();
+        const blk = reused || makeBlock(type, rebuilt.length, false, false, soloKey);
+        if (type === "Pre-Chorus") blk.preChorusDir = normalizePreChorusDir(state.preChorusDir);
+        if (type === "Solo" && soloCfg) {
+          if (!blk.tag) blk.tag = soloCfg.tag;
+          if (!blk.tag2) blk.tag2 = soloCfg.tag2;
+          if (!blk.lyrics && !blk.lyricsLocked) blk.lyrics = soloCfg.lyrics;
+        }
+        rebuilt.push(blk);
+      }
+
+      state.blocks = rebuilt;
+
+      if (isSoloForm(nextFormKey) && !state.blocks.some(b => b.type === "Solo")) {
+        const soloBlk = makeBlock("Solo", state.blocks.length, false, false, soloKey);
+        const outroIdx = state.blocks.findIndex(b => b.type === "Outro");
+        if (outroIdx >= 0) state.blocks.splice(outroIdx, 0, soloBlk);
+        else state.blocks.push(soloBlk);
+      }
+
+      pushPatchLog("FORM", nextFormKey, isSoloForm(nextFormKey) ? `Solo aktif (${soloCfg.label})` : "Form diperbarui");
+      save();
+      renderBlocks();
+      renderOutput();
+      syncSoloControls();
+      toastMsg(`Form ${nextFormKey} siap`);
+    }
 
     function getTargetBlocks(scope) {
       const list = Array.isArray(state.blocks) ? state.blocks : [];
@@ -1543,7 +1719,7 @@
         if (b.type === "Pre-Chorus") b.preChorusDir = normalizePreChorusDir(state.preChorusDir);
         if (state.controlMode === "auto-ai" && !b.tagManualOverride) {
           b.mood = state.autoMood;
-          b.tag2 = tag2Obj.cue;
+          if (b.type !== "Solo") b.tag2 = tag2Obj.cue;
         }
       });
       pushPatchLog("SMART SYNC", "Penyesuaian Chord", `${targets.length} blok diselaraskan`);
@@ -1585,7 +1761,6 @@
         const targets = (pool[letter] || pool.A).map(n => n === 0 ? 0 : Math.max(1, Math.min(20, n + lift)));
         return { mode: "lyric", source: lift ? "HYBRID+LIFT" : "HYBRID", letter, targets };
       }
-      // AUTO (Ikut Form)
       const letter = safeDefault;
       const factor = Math.min(1.2, Math.max(0.75, vMod));
       const targets = (pool[letter] || pool.A).map(n => n === 0 ? 0 : Math.max(1, Math.min(20, Math.round(n * factor))));
@@ -1613,6 +1788,7 @@
       const ss = normalizeSyllState(state.syllState);
       const meta = getFormulaMeta(ss.letter);
       const pcDir = PRE_CHORUS_DIRECTIONS[normalizePreChorusDir(state.preChorusDir)];
+      const soloLabel = SOLO_PRESETS[normalizeSoloMode(state.soloMode)]?.label || "Split Solo";
       const parts = [
         `FormMode=${FORM_CONFIG_AY.form_mode}`,
         `SyllableEngine=v1.0 (A–Y ${ss.mode}:${ss.letter}-${meta.label}, soft +-2)`,
@@ -1621,6 +1797,7 @@
         `VerseBars=${normalizeChordBars(state.verseChordBars, 4)}`,
         `ChorusBars=${normalizeChordBars(state.chorusChordBars, 4)}`,
         `PreChorusDir=${pcDir.label}`,
+        `SoloMode=${soloLabel}`,
         `PC=REQUIRED_ALL_CHORUS`
       ];
       if (ss.includeRhymeInPrompt) parts.push(`Rhyme=${ss.rhyme}`);
@@ -1848,7 +2025,7 @@
           state.riffReff = btn.dataset.reff;
           state.autoSelectedChords = "";
           $("track-mode").value = state.mode;
-          pushPatchLog("RIFF v4.7.3", state.mode, `Utama: ${state.riffUtama} | Reff: ${state.riffReff}`);
+          pushPatchLog("RIFF v4.7.4", state.mode, `Utama: ${state.riffUtama} | Reff: ${state.riffReff}`);
           save(); renderAutoMoodPanel(); toastMsg(`Bank ${state.mode} diterapkan ke Riff Utama & Reff`);
         };
       });
@@ -1869,7 +2046,7 @@
         b.chordLoop = mult;
         b.chords = expandChordsWithTransitions(fitted, baseBars, mult, state.loopTransitions);
       });
-      pushPatchLog("RIFF v4.7.3", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
+      pushPatchLog("RIFF v4.7.4", label, `Utama=${state.riffUtama} | Reff=${state.riffReff}`);
       save(); renderBlocks(); renderOutput(); renderApplyToggleStates(); toastMsg(`${label} diterapkan ke blok`);
     }
 
@@ -2008,7 +2185,8 @@
       const sel = $("track-form"); if (!sel) return;
       sel.innerHTML = FORM_DEFS.map(f => {
         const lockedSeq = enforcePreChorusBeforeChorus(f.seq);
-        return `<option value="${f.code}">${f.code} (${lockedSeq.join("-")})</option>`;
+        const soloMark = isSoloForm(f.code) ? " [SOLO]" : "";
+        return `<option value="${f.code}">${f.code}${soloMark} (${lockedSeq.join("-")})</option>`;
       }).join("");
       const valid = FORM_DEFS.some(f => f.code === state.form) ? state.form : "DEFAULT";
       state.form = valid;
@@ -2159,6 +2337,7 @@
       renderChordBarToggles();
       renderPreChorusDirToggles();
       renderRiffBank5();
+      syncSoloControls();
       $("auto-mood-select").innerHTML = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${state.autoMood === m.value ? "selected" : ""}>${escapeHtml(m.label)}</option>`).join("");
       const varList = ["auto", "", "5", "m", "maj", "sus2", "sus4", "add9", "7", "maj7"];
       $("auto-mood-var").innerHTML = varList.map(v => `<option value="${v}" ${state.autoVar === v ? "selected" : ""}>${escapeHtml(VAR_LABELS[v] || v)}</option>`).join("");
@@ -2221,7 +2400,8 @@
             b.chordRoot = state.key || "A";
           }
           if (b.type === "Pre-Chorus") b.preChorusDir = normalizePreChorusDir(state.preChorusDir);
-          b.mood = state.autoMood; if (!b.tagManualOverride) b.tag2 = tag2Obj.cue;
+          b.mood = state.autoMood;
+          if (!b.tagManualOverride && b.type !== "Solo") b.tag2 = tag2Obj.cue;
         });
         applyAutoVocalsToBlocks(); applyAutoLoopsToBlocks();
         pushPatchLog("AUTO AI", label, `Diterapkan (nyala) • ${tag2Obj.label}`);
@@ -2240,6 +2420,10 @@
         ? `${PRE_TRANSITIONS[normalizeTransitionType(b.transitionType)].styleTag}, ${pcDirObj.styleTag}`
         : "";
       if (state.controlMode === "auto-ai" && !b.tagManualOverride) {
+        if (b.type === "Solo") {
+          const sCfg = SOLO_PRESETS[normalizeSoloMode(state.soloMode)] || SOLO_PRESETS.split;
+          return dedupCommaList([b.tag || sCfg.tag, b.tag2 || sCfg.tag2, transCue].filter(Boolean).join(", "));
+        }
         const t2Obj = AUTO_TAG2_BINDING.find(s => s.key === state.autoTag2Key) || AUTO_TAG2_BINDING[0];
         return dedupCommaList([state.autoTag1, t2Obj.cue, pcTrans, deliveryCue, transCue].filter(Boolean).join(", "));
       }
@@ -2297,7 +2481,7 @@
         const vocalOpts = vocals.map(v => `<option value="${escapeHtml(v)}" ${b.vocal === v ? "selected" : ""}>${escapeHtml(v)}</option>`).join("");
         const moodOpts = MOOD_OPTIONS.map(m => `<option value="${m.value}" ${b.mood === m.value ? "selected" : ""}>${escapeHtml(m.label)}</option>`).join("");
         const tag1Opts = TAG_1_PRESETS[b.type] || TAG_1_PRESETS.Verse; const tag2Opts = TAG_2_PRESETS[b.type] || TAG_2_PRESETS.Verse;
-        const isManualTagEditable = !isAuto || Boolean(b.tagManualOverride);
+        const isManualTagEditable = !isAuto || Boolean(b.tagManualOverride) || b.type === "Solo";
         const tagButtons1 = tag1Opts.map(t => `<button type="button" class="tag-opt" data-prompt="${escapeHtml(t.prompt)}">${escapeHtml(t.label)}</button>`).join("");
         const tagButtons2 = tag2Opts.map(t => `<button type="button" class="tag-opt" data-prompt="${escapeHtml(t.prompt)}">${escapeHtml(t.label)}</button>`).join("");
         const pcDirObj = PRE_CHORUS_DIRECTIONS[normalizePreChorusDir(b.preChorusDir ?? state.preChorusDir)];
@@ -2329,6 +2513,7 @@
               <span class="badge">${escapeHtml(blockLabel)}</span>
               ${!fitInfo.fit ? `<span class="syl-pill syl-warn" title="Cocok untuk: ${escapeHtml(fitInfo.allowed.join(", "))}">Out-of-form (fit: ${escapeHtml(fitInfo.allowed.join(",") || "-")})</span>` : ""}
               ${b.type === "Pre-Chorus" ? `<span class="syl-pill syl-inst">${escapeHtml(pcDirObj.label)} • ${escapeHtml(PRE_TRANSITIONS[normalizeTransitionType(b.transitionType)].label)}</span>` : ""}
+              ${b.type === "Solo" ? `<span class="syl-pill syl-inst">Solo: ${escapeHtml(SOLO_PRESETS[normalizeSoloMode(state.soloMode)]?.label || "Split Solo")}</span>` : ""}
               <select data-c="syllpat" style="width:auto; max-width:260px; padding:3px 6px; font-size:11px;">${patOpts}</select>
               <button type="button" data-act="tag-override" class="${b.tagManualOverride ? "primary active" : ""}">${b.tagManualOverride ? "Manual Blok: ON" : "Manual Blok: OFF"}</button>
               <button type="button" data-act="lock-lyrics" class="butter">${b.lyricsLocked ? "Unlock Lirik" : "Lock Lirik"}</button>
@@ -2344,8 +2529,8 @@
             <div class="grid-2">
               <label>Vocal Mode <select data-field="vocal">${vocalOpts}</select></label>
               <label>Mood AI <select data-field="mood">${moodOpts}</select></label>
-              <label>Tag 1 — Vocal <textarea data-field="tag" class="tag-field js-manual-tag" data-override="${b.tagManualOverride ? "1" : "0"}" rows="2" ${isManualTagEditable ? "" : "disabled"}>${escapeHtml(b.tag || "")}</textarea><div class="tag-picker" data-picker="1">${tagButtons1}</div></label>
-              <label>Tag 2 — Aransemen <textarea data-field="tag2" class="tag-field js-manual-tag" data-override="${b.tagManualOverride ? "1" : "0"}" rows="2" ${isManualTagEditable ? "" : "disabled"}>${escapeHtml(b.tag2 || "")}</textarea><div class="tag-picker" data-picker="2">${tagButtons2}</div></label>
+              <label>Tag 1 — Vocal / Lead <textarea data-field="tag" class="tag-field js-manual-tag" data-override="${isManualTagEditable ? "1" : "0"}" rows="2" ${isManualTagEditable ? "" : "disabled"}>${escapeHtml(b.tag || "")}</textarea><div class="tag-picker" data-picker="1">${tagButtons1}</div></label>
+              <label>Tag 2 — Aransemen / Bass <textarea data-field="tag2" class="tag-field js-manual-tag" data-override="${isManualTagEditable ? "1" : "0"}" rows="2" ${isManualTagEditable ? "" : "disabled"}>${escapeHtml(b.tag2 || "")}</textarea><div class="tag-picker" data-picker="2">${tagButtons2}</div></label>
             </div>
             <label>Chords (${loopMult}x • ${barCount} bar${escapeHtml(transNote)}${escapeHtml(densityPreview)}) <input data-field="chords" type="text" value="${escapeHtml(b.chords || "")}" /></label>
             <label>Lyrics ${b.lyricsLocked ? "(TERKUNCI)" : ""} <textarea data-field="lyrics" rows="4">${escapeHtml(b.lyrics || "")}</textarea></label>
@@ -2354,7 +2539,7 @@
 
         const tagInput1 = el.querySelector('[data-field="tag"]'), picker1 = el.querySelector('[data-picker="1"]');
         const tagInput2 = el.querySelector('[data-field="tag2"]'), picker2 = el.querySelector('[data-picker="2"]');
-        const wirePicker = (inp, picker) => inp.addEventListener("click", (e) => { if (isAuto && !b.tagManualOverride) return; e.stopPropagation(); picker.classList.toggle("open"); });
+        const wirePicker = (inp, picker) => inp.addEventListener("click", (e) => { if (isAuto && !b.tagManualOverride && b.type !== "Solo") return; e.stopPropagation(); picker.classList.toggle("open"); });
         wirePicker(tagInput1, picker1); wirePicker(tagInput2, picker2);
         picker1.querySelectorAll(".tag-opt").forEach(btn => btn.onclick = () => { b.tag = btn.dataset.prompt; picker1.classList.remove("open"); save(); renderBlocks(); renderOutput(); });
         picker2.querySelectorAll(".tag-opt").forEach(btn => btn.onclick = () => { b.tag2 = btn.dataset.prompt; picker2.classList.remove("open"); save(); renderBlocks(); renderOutput(); });
@@ -2373,10 +2558,10 @@
         el.querySelector('[data-act="copy-ai"]').onclick = () => copyTextSafe(buildBlockPrompt(b, i), `Copy AI ${blockLabel}`);
         el.querySelector('[data-act="up"]').onclick = () => { if (i > 0) { pushUndo("Pindah Blok ↑"); [state.blocks[i-1], state.blocks[i]] = [state.blocks[i], state.blocks[i-1]]; save(); renderBlocks(); renderOutput(); } };
         el.querySelector('[data-act="down"]').onclick = () => { if (i < state.blocks.length - 1) { pushUndo("Pindah Blok ↓"); [state.blocks[i+1], state.blocks[i]] = [state.blocks[i], state.blocks[i+1]]; save(); renderBlocks(); renderOutput(); } };
-        el.querySelector('[data-act="del"]').onclick = () => { if (state.blocks.length > 1) { pushUndo("Hapus Blok"); state.blocks.splice(i, 1); save(); renderBlocks(); renderOutput(); } };
+        el.querySelector('[data-act="del"]').onclick = () => { if (state.blocks.length > 1) { pushUndo("Hapus Blok"); state.blocks.splice(i, 1); save(); renderBlocks(); renderOutput(); syncSoloControls(); } };
         box.appendChild(el);
       });
-      applyControlModeUI(); updateSummaries();
+      applyControlModeUI(); updateSummaries(); syncSoloControls();
     }
 
     function buildBlockPrompt(b, i) {
@@ -2385,11 +2570,12 @@
       const loopMult = state.autoLoopEnabled ? normalizeLoopVal(state.autoLoopMap?.[b.type] ?? b.chordLoop ?? 1) : normalizeLoopVal(b.chordLoop ?? 1);
       const pcDir = PRE_CHORUS_DIRECTIONS[normalizePreChorusDir(b.preChorusDir ?? state.preChorusDir)];
       const pcInfo = b.type === "Pre-Chorus" ? ` | Transition: ${b.transitionType} | Dir: ${pcDir.label} (${b.cueMode})` : "";
+      const soloInfo = b.type === "Solo" ? ` | SoloMode: ${SOLO_PRESETS[normalizeSoloMode(state.soloMode)]?.label}` : "";
       return [
         `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form}`,
         `Riff Utama (${normalizeChordBars(state.verseChordBars,4)}c): ${state.riffUtama || "-"} | Riff Reff (${normalizeChordBars(state.chorusChordBars,4)}c): ${state.riffReff || "-"} | Loop: ${loopMult}x`,
         buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(), buildSyllablePromptSnippet(),
-        `Blok #${i + 1} [${b.type}${pcInfo} | ${b.vocal} | ${b.mood} | ${sylInfo.source} | Delivery: ${fMeta.label} — ${fMeta.desc} | Tags: ${mergedBlockTags(b)}]`,
+        `Blok #${i + 1} [${b.type}${pcInfo}${soloInfo} | ${b.vocal} | ${b.mood} | ${sylInfo.source} | Delivery: ${fMeta.label} — ${fMeta.desc} | Tags: ${mergedBlockTags(b)}]`,
         `Target Syllable (${sylInfo.letter} — ${fMeta.label}): ${sylInfo.mode === "instrumental" ? "0 (instrumental)" : sylInfo.targets.join("-")}`,
         `Chords: ${b.chords || "-"}`, `Draft:\n${stripHelperTags(b.lyrics) || "(kosong)"}`
       ].filter(Boolean).join("\n");
@@ -2412,7 +2598,11 @@
       const baseStyle = cleanStyleText(state.stylePrompt);
       const liftTag = state.take === "B" ? ", explosive final lift, wider stereo" : "";
       const pcCues = collectPreChorusStyleCues().join(", ");
-      const finalStyle = dedupCommaList(`${bpmPrefix}${baseStyle}${pcCues ? `, ${pcCues}` : ""}, instrumental DJ turntable scratches only, no DJ vocals${liftTag}`);
+      const hasSolo = state.blocks.some(b => b.type === "Solo");
+      const soloCue = hasSolo
+        ? (state.soloMode === "ab_bass" ? ", featured bass solo" : state.soloMode === "ab_guitar" ? ", melodic guitar solo" : ", featured bass solo, melodic guitar solo")
+        : "";
+      const finalStyle = dedupCommaList(`${bpmPrefix}${baseStyle}${pcCues ? `, ${pcCues}` : ""}${soloCue}, instrumental DJ turntable scratches only, no DJ vocals${liftTag}`);
       $("out-style").value = finalStyle;
       const len = finalStyle.length;
       $("style-meter").classList.toggle("over", len > STYLE_CHAR_SOFT_LIMIT);
@@ -2426,7 +2616,7 @@
 
       const labels = getNumberedBlockLabels(state.blocks);
       const rawOut = state.blocks.map((b, i) => {
-        const meta = [b.mood, vocalCue(b.vocal), mergedBlockTags(b)].filter(Boolean).join(" | ");
+        const meta = [b.mood, b.type === "Solo" ? "" : vocalCue(b.vocal), mergedBlockTags(b)].filter(Boolean).join(" | ");
         const chordLine = b.chords ? `[Chords: ${b.chords}]\n` : "";
         const pcDir = PRE_CHORUS_DIRECTIONS[normalizePreChorusDir(b.preChorusDir ?? state.preChorusDir)];
         const cueLine = (b.type === "Pre-Chorus" && normalizeCueMode(b.cueMode) === "with_cue")
@@ -2448,9 +2638,13 @@
       if (activePreset) $("preset-name").value = activePreset.name;
       $("style-prompt").value = state.syllState.lockReceipt01 ? RECEIPT_01_LOCKED.style : (state.stylePrompt ?? "");
       $("take-a").classList.toggle("active", state.take === "A"); $("take-b").classList.toggle("active", state.take === "B");
-      applySectionCollapseUI(); renderSyllableEngineUI(); renderAutoMoodPanel(); renderTracks(); renderPresets(); renderBlocks(); renderOutput(); renderLogs(); updateSummaries();
+      applySectionCollapseUI(); renderSyllableEngineUI(); renderAutoMoodPanel(); renderTracks(); renderPresets(); renderBlocks(); renderOutput(); renderLogs(); updateSummaries(); syncSoloControls();
       isSyncing = false;
     }
+
+    document.querySelectorAll(".solo-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => applySoloMode(btn.dataset.soloMode));
+    });
 
     $("toggle-lock-receipt").onchange = e => { state.syllState.lockReceipt01 = e.target.checked; if (e.target.checked) { state.stylePrompt = RECEIPT_01_LOCKED.style; state.activePresetId = "receipt-01"; } save(); syncUI(); };
     $("toggle-exclude-antiflat").onchange = e => { state.syllState.excludeAntiFlat = e.target.checked; save(); renderOutput(); };
@@ -2599,9 +2793,9 @@
     $("track-mode").onchange = e => { state.mode = e.target.value; state.autoSelectedChords = ""; save(); renderAutoMoodPanel(); };
     $("track-band").onchange = e => { state.bandId = e.target.value; save(); };
     $("btn-apply-band").onclick = () => applyBandPreset($("track-band").value || state.bandId);
-    $("track-form").onchange = e => { state.form = e.target.value; save(); updateSummaries(); };
+    $("track-form").onchange = e => onFormChange(e.target.value);
     $("btn-reset-dna").onclick = () => { pushUndo("Reset DNA"); state.title = ""; state.bpm = 0; state.mode = ""; state.autoStory = ""; syncBpmUI(); save(); syncUI(); };
-    $("btn-build-form").onclick = () => { pushUndo("Bangun Blok"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, false)); state.blocks.filter(b => b.type === "Pre-Chorus").forEach(b => { b.preChorusDir = normalizePreChorusDir(state.preChorusDir); }); save(); renderBlocks(); renderOutput(); };
+    $("btn-build-form").onclick = () => onFormChange(state.form || "DEFAULT");
     $("btn-random-all").onclick = () => {
       if (state.controlMode !== "auto-ai") return toastMsg("Mode MANUAL aktif");
       state.blocks.forEach(b => {
@@ -2637,7 +2831,7 @@
       ].join("\n\n");
       const excludeText = state.syllState.excludeAntiFlat ? RECEIPT_01_LOCKED.exclude : "none";
       const promptText = [
-        `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form} (Pre-Chorus wajib sebelum tiap Chorus) | VariationSeed: ${varSeed}`,
+        `Track: "${state.title || "(kosong)"}" | ${Number(state.bpm) || 0} BPM | Key ${state.key} ${state.mode} | Form ${state.form} (Pre-Chorus wajib sebelum tiap Chorus) | SoloMode: ${SOLO_PRESETS[normalizeSoloMode(state.soloMode)]?.label} | VariationSeed: ${varSeed}`,
         `Riff Utama (${normalizeChordBars(state.verseChordBars,4)}c): ${state.riffUtama || "-"} | Riff Reff (${normalizeChordBars(state.chorusChordBars,4)}c): ${state.riffReff || "-"}`,
         buildSyllablePromptSnippet(), buildLangLockInstruction(), buildPunctInstruction(), buildStoryInstruction(),
         `Style Acuan: ${$("out-style").value}`, `Exclude Acuan: ${excludeText}`, `Struktur Blok:\n${blocksText}`,
@@ -2699,7 +2893,7 @@
     $("btn-copy-style").onclick = () => copyTextSafe($("out-style").value, "Style disalin");
     $("btn-copy-lyrics").onclick = () => copyTextSafe(stripHelperTags($("out-lyrics").value), "Lyrics bersih disalin");
 
-    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "beatdrenaline-v4.7.3.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    $("btn-export").onclick = () => { syncActiveTrackToList(); const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "beatdrenaline-v4.7.4.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("btn-copy-json").onclick = () => { syncActiveTrackToList(); copyTextSafe(JSON.stringify(state, null, 2), "JSON disalin"); };
     $("file-import").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
@@ -2719,11 +2913,11 @@
           patchLogs: Array.isArray(data.patchLogs) ? data.patchLogs : [],
           collapsedSections: { ...base.collapsedSections, ...(data.collapsedSections || {}) }
         };
-        syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import (A–Y & Pre-Chorus dibersihkan)");
+        syncStyle28BandFromState(); save(); syncUI(); toastMsg("JSON di-import (Solo Modes & Pre-Chorus sinkron)");
       } catch { toastMsg("JSON tidak valid"); }
       e.target.value = "";
     };
-    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, true)); save(); renderBlocks(); renderOutput(); };
+    $("btn-reset").onclick = () => { pushUndo("Reset Blocks"); state.blocks = formToTypes(state.form || "DEFAULT").map((t, i) => makeBlock(t, i, true, false, state.soloMode)); save(); renderBlocks(); renderOutput(); syncSoloControls(); };
     $("btn-undo").onclick = doUndo;
     updateUndoBtn();
     syncUI();
